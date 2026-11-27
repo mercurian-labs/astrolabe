@@ -1,3 +1,6 @@
+---
+import WikiLink from "./WikiLink.astro";
+---
           <!-- ───────────────────────────────────────── [06] Skills -->
           <section class="surfaces" id="skills" aria-labelledby="skills-title">
             <div class="head">
@@ -6,9 +9,9 @@
                 <h2 id="skills-title" class="h2" data-reveal>Bring the skills you already have.</h2>
               </div>
               <p class="body head__aside" data-reveal>
-                Keep the skills your team already wrote, right where your agents load them. Inside Astrolabe,
-                a skill gets a live knowledge backend: it can query a Base to pull the exact wiki notes its
-                workflow needs, inspect the code index for evidence, and draw a visual story of what it
+                Keep the skills your team already wrote, right where your <WikiLink to="agents">agents</WikiLink> load them. Inside Astrolabe,
+                a skill gets a live knowledge backend: it can query <WikiLink to="bases" rel="queries">Bases</WikiLink> to pull the exact wiki notes its
+                workflow needs, inspect the <WikiLink to="code-index" rel="verifies-with">code index</WikiLink> for evidence, and draw a <WikiLink to="visual-stories" rel="outputs">visual story</WikiLink> of what it
                 verified.
               </p>
             </div>

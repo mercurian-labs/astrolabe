@@ -1,5 +1,6 @@
 ---
 import Frontispiece from "./Frontispiece.astro";
+import WikiLink from "./WikiLink.astro";
 import plate from "../data/lasilla-plate.json";
 ---
           <!-- ───────────────────────────────────────── [04] Code -->
@@ -11,7 +12,7 @@ import plate from "../data/lasilla-plate.json";
               </div>
               <p class="body head__aside" data-reveal>
                 An explanation is only useful if you can verify it. You and your agents query the same
-                language servers and branch-aware code index, so every symbol in a work log or canvas card
+                <WikiLink to="language-servers">language servers</WikiLink> and branch-aware <WikiLink to="code-index">code index</WikiLink>, so every symbol in a work log or canvas card
                 links straight to the code. Reading a program is still the fastest way to be sure, and a
                 small fix by hand stays small.
               </p>
@@ -133,14 +134,14 @@ import plate from "../data/lasilla-plate.json";
               </div>
               <div class="surface__desc">
                 <p>
-                  Point at a name and its language server shows what it is. Go to its definition, or find
+                  Point at a name and its <WikiLink to="language-servers">language server</WikiLink> shows what it is. Go to its definition, or find
                   every place it is used. An agent that needs the same answer asks the same server at the
                   same checkout, and its work log shows what it found.
                 </p>
                 <p>
-                  The code index holds each file’s definitions and imports for every branch. Agents search it
-                  in place of grep, and a file’s local graph draws from it what the file imports and what
-                  imports it.
+                  The <WikiLink to="code-index">code index</WikiLink> holds each file’s definitions and imports for every branch across isolated
+                  <WikiLink to="worktrees" rel="tracks">git worktrees</WikiLink>. Agents search it in place of grep, and a file’s local graph draws from it
+                  what the file imports and what imports it.
                 </p>
                 <p>
                   Edit a file and it saves a moment after you stop typing. It says when an agent is working

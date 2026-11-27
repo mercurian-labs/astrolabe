@@ -25,26 +25,27 @@ interface Props {
     licenseUrl: string;
   };
   class?: string;
+  staticPrint?: boolean;
 }
-const { plate, class: modifier } = Astro.props;
+const { plate, class: modifier, staticPrint = false } = Astro.props;
 const [x, y, w, h] = plate.box;
 const box = `--x:${x / 10};--y:${y / 10};--w:${w / 10};--h:${h / 10}`;
 const art = (name: string) => `--art:url("${plate.assets}/${name}.webp")`;
 ---
 <figure
-  class:list={["plate", modifier]}
-  data-plate-assets={plate.assets}
-  data-plate-size={plate.size.join(" ")}
-  data-plate-relief={plate.relief}
-  data-plate-moonlight={plate.moonlight}
-  data-plate-albedo={plate.albedo}
-  data-plate-ground={plate.ground}
+  class:list={["plate", { "plate--near": staticPrint, "plate--still": staticPrint }, modifier]}
+  data-plate-assets={staticPrint ? undefined : plate.assets}
+  data-plate-size={staticPrint ? undefined : plate.size.join(" ")}
+  data-plate-relief={staticPrint ? undefined : plate.relief}
+  data-plate-moonlight={staticPrint ? undefined : plate.moonlight}
+  data-plate-albedo={staticPrint ? undefined : plate.albedo}
+  data-plate-ground={staticPrint ? undefined : plate.ground}
 >
   <div class="plate__sheet">
     <div class="plate__art" role="img" aria-label={plate.alt} style={box}>
       <i class="plate__still plate__still--olive" style={art("still-olive")}></i>
       <i class="plate__still plate__still--ink" style={art("still-ink")}></i>
-      <canvas class="plate__canvas"></canvas>
+      {!staticPrint && <canvas class="plate__canvas"></canvas>}
       <i class="plate__lines" style={art("lines")}></i>
       <i class="plate__outline" style={art("outline")}></i>
     </div>

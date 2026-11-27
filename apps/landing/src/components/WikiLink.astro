@@ -1,0 +1,13 @@
+---
+import { getNote } from "../lib/notes";
+
+interface Props {
+  to: string;
+  rel?: string;
+}
+
+const { to, rel } = Astro.props;
+const note = getNote(to);
+---
+
+<a class="wl" href={`/notes/${note.slug}`} data-wl={note.slug} data-wl-rel={rel}><slot>{note.title}</slot></a>

@@ -2,6 +2,7 @@
 import Sprite from "../components/Sprite.astro";
 import "../styles/drafting.css";
 import { description as siteDescription, headline } from "../site.js";
+import { getPopoverManifest } from "../lib/notes";
 import bootSource from "../scripts/sky-boot.js?raw";
 import placesSource from "../scripts/places.js?raw";
 import skySource from "../scripts/sky.js?raw";
@@ -29,6 +30,7 @@ const {
 // The page's one address (no trailing slash, as the site links), and its card's, on the public origin.
 const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, "$1"), Astro.site).href;
 const imageUrl = new URL(image.src, Astro.site).href;
+const popoverJson = JSON.stringify(getPopoverManifest()).replaceAll("</", "<\\/");
 
 // The modules as one classic script for the head (scripts/sky-boot.js): imports, exports, comment
 // lines and indentation dropped, in a block so its names stay out of the page's scope.
@@ -79,7 +81,7 @@ const boot = `{\n${[skySource, placesSource, twilightSource, bootSource].map(cla
       document.documentElement.classList.add("js");
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
     </script>
-    <script is:inline set:html={boot} />
+    <script is:inline set:html={boot}></script>
   </head>
   <body>
     <Sprite />
@@ -93,6 +95,8 @@ const boot = `{\n${[skySource, placesSource, twilightSource, bootSource].map(cla
     </div>
     <script>
       import "../scripts/drafting.js";
+      import "../scripts/wikilinks.js";
     </script>
+    <script is:inline type="application/json" id="wl-data" set:html={popoverJson}></script>
   </body>
 </html>

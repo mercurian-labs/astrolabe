@@ -1,4 +1,6 @@
 ---
+import WikiLink from "./WikiLink.astro";
+
 // A canvas an agent drew of its change and kept in the wiki, as the app's canvas tab shows one while
 // you edit it: the tool row, sections labelled above, cards, sharp, curved and elbow arrows, the
 // changed cards marked, one arrow selected with its bends. Drawn twice: wide, and stacked for a
@@ -40,8 +42,8 @@ const toolRow = tools.map((name) => {
               </div>
               <p class="body head__aside" data-reveal>
                 A diff shows which lines moved, not what happened. An agent can explain its work as an
-                interactive visual story on a canvas: step by step, showing how the parts fit, what moved
-                and what changes for the people who use it. Keep the board and it lands in the wiki beside
+                interactive <WikiLink to="visual-stories">visual story</WikiLink> on a canvas: step by step, showing how the parts fit, what moved
+                and what changes for the people who use it. Keep the board and it lands in the <WikiLink to="wikis" rel="kept-in">wiki</WikiLink> beside
                 the change.
               </p>
             </div>
@@ -251,16 +253,16 @@ const toolRow = tools.map((name) => {
                   requests moved and what a shopper sees.
                 </p>
                 <p>
-                  Every card is backed by evidence. While drawing, the agent queries the code index and
-                  language servers to cite exact files and lines. Click a card to open the code there; once
-                  kept in the wiki, any card whose cited file changes or disappears marks itself stale.
+                  Every card is backed by evidence. While drawing, the agent queries the <WikiLink to="code-index" rel="uses">code index</WikiLink> and
+                  <WikiLink to="language-servers" rel="uses">language servers</WikiLink> to cite exact files and lines. Click a card to open the code there; once
+                  kept in the <WikiLink to="wikis" rel="kept-in">wiki</WikiLink>, <WikiLink to="staleness-markers" rel="guards">staleness markers</WikiLink> flag any card whose cited file changes or disappears.
                 </p>
                 <p>
                   Refine the board by hand on your computer or phone, then keep it in the wiki as a pull
                   request you merge alongside the code.
                 </p>
                 <p class="surface__note">
-                  Canvases are standard JSON Canvas files, so the same board opens in Obsidian. Verified with
+                  Canvases are standard <WikiLink to="json-canvas" rel="format">JSON Canvas</WikiLink> files, so the same board opens in Obsidian. Verified with
                   Claude Code today.
                 </p>
                 <a class="link" href="/download">Download Astrolabe<svg class="arw" aria-hidden="true"><use href="#i-arrow" /></svg></a>

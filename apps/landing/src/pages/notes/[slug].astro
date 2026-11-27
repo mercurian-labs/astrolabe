@@ -1,0 +1,226 @@
+---
+import Agents from "../../components/Agents.astro";
+import Anywhere from "../../components/Anywhere.astro";
+import Automations from "../../components/Automations.astro";
+import Changes from "../../components/Changes.astro";
+import Footer from "../../components/Footer.astro";
+import Header from "../../components/Header.astro";
+import Walkthrough from "../../components/Walkthrough.astro";
+import WikiLink from "../../components/WikiLink.astro";
+import Layout from "../../layouts/Layout.astro";
+import { getAllNotes, type NoteRecord } from "../../lib/notes";
+import "../../styles/notes.css";
+
+export function getStaticPaths() {
+  return getAllNotes().map((note) => ({
+    params: { slug: note.slug },
+    props: { note },
+  }));
+}
+
+interface Props {
+  note: NoteRecord;
+}
+
+const { note } = Astro.props;
+
+// Deterministic layout for the local link graph SVG (incoming left, current center, outgoing right).
+const nodeW = 96;
+const nodeH = 26;
+const rowGap = 8;
+const rowStep = nodeH + rowGap;
+const topPad = 32;
+const bottomPad = 14;
+const maxRows = Math.max(note.backlinks.length, note.outgoing.length, 1);
+const bodyHeight = maxRows * rowStep - rowGap;
+const svgHeight = topPad + bodyHeight + bottomPad;
+const centerX = 122;
+const centerY = topPad + (bodyHeight - nodeH) / 2;
+const centerMidY = centerY + nodeH / 2;
+
+const inX = 10;
+const inGroupH = Math.max(note.backlinks.length * rowStep - rowGap, 0);
+const inStartY = topPad + (bodyHeight - inGroupH) / 2;
+const incomingNodes = note.backlinks.map((item, index) => {
+  const y = inStartY + index * rowStep;
+  const midY = y + nodeH / 2;
+  return { ...item, x: inX, y, midY };
+});
+
+const outX = 234;
+const outGroupH = Math.max(note.outgoing.length * rowStep - rowGap, 0);
+const outStartY = topPad + (bodyHeight - outGroupH) / 2;
+const outgoingNodes = note.outgoing.map((item, index) => {
+  const y = outStartY + index * rowStep;
+  const midY = y + nodeH / 2;
+  return { ...item, x: outX, y, midY };
+});
+
+const shortLabel = (text: string) => (text.length > 15 ? `${text.slice(0, 14)}…` : text);
+---
+
+<Layout title={`${note.title} · Astrolabe`} description={note.summary}>
+  <Header />
+
+  <main id="main" class="note" data-note-slug={note.slug} data-note-title={note.title}>
+    <div class="note__head">
+      <div class="note__meta">
+        <nav class="note__trail" aria-label="Reading trail" data-note-trail>
+          <a href="/">Home</a>
+          <span class="note__sep" aria-hidden="true">/</span>
+          <a href="/notes">Notes</a>
+          <span class="note__sep" aria-hidden="true">/</span>
+          <span class="note__here" aria-current="page">{note.title}</span>
+        </nav>
+        <p class="tag note__pillar">
+          {note.pillar} · Note {String(note.order).padStart(2, "0")}
+        </p>
+      </div>
+
+      <div class="note__title-row">
+        <h1 class="note__title">{note.title}</h1>
+        <div class="note__toggle" role="group" aria-label="Note view">
+          <button type="button" data-note-mode="rendered" aria-pressed="true">Rendered</button>
+          <button type="button" data-note-mode="raw" aria-pressed="false">Raw .md</button>
+        </div>
+      </div>
+
+      <p class="note__lead">{note.summary}</p>
+    </div>
+
+    <div class="note__body">
+      <aside class="note__rail" aria-label="Note graph and connections">
+        <div class="note__panel">
+          <p class="tag">Local graph</p>
+          <svg
+            class="note__graph"
+            viewBox={`0 0 340 ${svgHeight}`}
+            role="img"
+            aria-label={`Local link graph for ${note.title}: ${note.backlinks.length} incoming and ${note.outgoing.length} outgoing links`}
+          >
+            <text class="ng__col" x={inX + nodeW / 2} y="18" text-anchor="middle">Incoming</text>
+            <text class="ng__col" x={centerX + nodeW / 2} y="18" text-anchor="middle">This note</text>
+            <text class="ng__col" x={outX + nodeW / 2} y="18" text-anchor="middle">Outgoing</text>
+
+            {
+              incomingNodes.map((item) => (
+                <path
+                  class="ng__edge ng__edge--in"
+                  d={`M ${inX + nodeW} ${item.midY} C ${inX + nodeW + 10} ${item.midY}, ${centerX - 10} ${centerMidY}, ${centerX} ${centerMidY}`}
+                />
+              ))
+            }
+            {
+              outgoingNodes.map((item) => (
+                <path
+                  class="ng__edge ng__edge--out"
+                  d={`M ${centerX + nodeW} ${centerMidY} C ${centerX + nodeW + 10} ${centerMidY}, ${outX - 10} ${item.midY}, ${outX} ${item.midY}`}
+                />
+              ))
+            }
+
+            {
+              incomingNodes.map((item) => (
+                <a href={`/notes/${item.slug}`} class="ng__node">
+                  <title>{item.title}</title>
+                  <rect x={item.x} y={item.y} width={nodeW} height={nodeH} />
+                  <text x={item.x + nodeW / 2} y={item.midY + 3.5} text-anchor="middle">
+                    {shortLabel(item.title)}
+                  </text>
+                </a>
+              ))
+            }
+
+            <g class="ng__center">
+              <rect x={centerX} y={centerY} width={nodeW} height={nodeH} />
+              <text x={centerX + nodeW / 2} y={centerMidY + 3.5} text-anchor="middle">
+                {shortLabel(note.title)}
+              </text>
+            </g>
+
+            {
+              outgoingNodes.map((item) => (
+                <a href={`/notes/${item.slug}`} class="ng__node">
+                  <title>{item.title}</title>
+                  <rect x={item.x} y={item.y} width={nodeW} height={nodeH} />
+                  <text x={item.x + nodeW / 2} y={item.midY + 3.5} text-anchor="middle">
+                    {shortLabel(item.title)}
+                  </text>
+                </a>
+              ))
+            }
+          </svg>
+        </div>
+
+        {
+          note.outgoing.length > 0 && (
+            <div class="note__panel">
+              <p class="tag">Links to ({note.outgoing.length})</p>
+              <ul class="note__list">
+                {note.outgoing.map((item) => (
+                  <li>
+                    <WikiLink to={item.slug} rel={item.rel}>{item.title}</WikiLink>
+                    {item.rel && <span class="note__rel">@{item.rel}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
+        {
+          note.backlinks.length > 0 && (
+            <div class="note__panel">
+              <p class="tag">Referenced by ({note.backlinks.length})</p>
+              <ul class="note__list">
+                {note.backlinks.map((item) => (
+                  <li>
+                    <WikiLink to={item.slug} rel={item.rel}>{item.title}</WikiLink>
+                    {item.rel && <span class="note__rel">@{item.rel}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </aside>
+
+      <div class="note__main">
+        <article class="note__doc" data-note-rendered set:html={note.html} />
+        <pre class="note__raw" data-note-raw hidden><code>{note.raw}</code></pre>
+      </div>
+    </div>
+
+    {
+      (note.slug === "agents" ||
+        note.slug === "worktrees" ||
+        note.slug === "change-groups" ||
+        note.slug === "automations") && (
+        <div class="note__plates">
+          {note.slug === "agents" && (
+            <>
+              <Agents embedded />
+              <Anywhere embedded />
+            </>
+          )}
+          {note.slug === "worktrees" && <Walkthrough embedded />}
+          {note.slug === "change-groups" && <Changes embedded />}
+          {note.slug === "automations" && <Automations embedded />}
+        </div>
+      )
+    }
+
+    <div class="note__foot">
+      <a class="link" href="/#map">
+        Browse all concepts in the Product Map
+        <svg class="arw" aria-hidden="true"><use href="#i-arrow" /></svg>
+      </a>
+      <a class="link" href="/download">
+        Download Astrolabe
+        <svg class="arw" aria-hidden="true"><use href="#i-arrow" /></svg>
+      </a>
+    </div>
+  </main>
+
+  <Footer />
+</Layout>

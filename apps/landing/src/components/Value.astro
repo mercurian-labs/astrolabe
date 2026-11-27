@@ -1,4 +1,5 @@
 ---
+import WikiLink from "./WikiLink.astro";
 import marks from "../data/agent-marks.json";
 ---
           <!-- ───────────────────────────────────────── [02] Value: the manifesto beside the agents it works with -->
@@ -8,8 +9,8 @@ import marks from "../data/agent-marks.json";
               <h2 id="value-title" class="sr-only">Why Astrolabe</h2>
               <p class="manifesto" data-ink-words>
                 Agents can write more code than you can read. You still answer for what ships. Astrolabe gives
-                your agents the tools to show their work as visual stories you step through, back every claim
-                with live evidence from your code index, and build linked Markdown knowledge that scales with
+                your agents the tools to show their work as <WikiLink to="visual-stories">visual stories</WikiLink> you step through, back every claim
+                with live evidence from your <WikiLink to="code-index">code index</WikiLink>, and build <WikiLink to="wikis">linked Markdown knowledge</WikiLink> that scales with
                 your codebase.
               </p>
               <a class="btn px" href="#understanding">

@@ -1,3 +1,6 @@
+---
+import WikiLink from "./WikiLink.astro";
+---
           <!-- ───────────────────────────────────────── [05] Knowledge -->
           <section class="surfaces" id="wikis" aria-labelledby="wikis-title">
             <div class="head">
@@ -8,7 +11,7 @@
               <p class="body head__aside" data-reveal>
                 Giant prompt files rot fast. In Astrolabe, your team’s decisions, invariants and plans live
                 as small, linked Markdown notes in git, modeled on Obsidian. Agents read the links before
-                they start, write down what they worked out as pull requests, and never merge without you.
+                they start, write down what they worked out as reviewable <WikiLink to="amendments">amendments</WikiLink> in pull requests, and never merge without you.
               </p>
             </div>
 
@@ -112,8 +115,8 @@
                   overwrites the other.
                 </p>
                 <p>
-                  Each edit lands as an amendment in a pull request, and you can revert any one on its own.
-                  The wiki changes only when a person merges.
+                  Each edit lands as an <WikiLink to="amendments" rel="governs">amendment</WikiLink> in a pull request, and you can revert any one on its own.
+                  The wiki changes only when a person merges, or alongside code inside <WikiLink to="change-groups" rel="merges-with">change groups</WikiLink>.
                 </p>
                 <p class="surface__note">
                   Agents edit through the app’s wiki tools, none of which can merge. Verified with Claude Code
@@ -221,9 +224,9 @@
                   The type reads as a mark beside the words and stays in the Markdown.
                 </p>
                 <p>
-                  A base is a live filter over the wiki that reads those typed links. This one lists every
+                  <WikiLink to="bases" rel="queries">Bases</WikiLink> are live filters over the wiki that read those <WikiLink to="typed-links" rel="structures">typed links</WikiLink>. This one lists every
                   note that links to Rounding as depends-on or decided-in. People run it before changing a
-                  core invariant, and agent skills query it at runtime to pull only the knowledge a specific
+                  core invariant, and agent <WikiLink to="skills">skills</WikiLink> query it at runtime to pull only the knowledge a specific
                   workflow needs.
                 </p>
                 <p class="surface__note">

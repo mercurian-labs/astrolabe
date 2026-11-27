@@ -1,5 +1,6 @@
 ---
 import HeroWindow from "./HeroWindow.astro";
+import WikiLink from "./WikiLink.astro";
 import { phases, scenarios } from "../scripts/tour-scenes.js";
 import { headline } from "../site.js";
 ---
@@ -12,9 +13,8 @@ import { headline } from "../site.js";
                 <h1 id="hero-title" class="hero__title">{headline}</h1>
                 <p class="hero__lede">
                   Run Claude Code, Codex, Cursor and other coding agents side by side in one workspace.
-                  Astrolabe gives them the tools to explain changes as interactive visual stories, back every
-                  step with live evidence from your code index and language servers, and grow a linked git
-                  wiki that powers your skills.
+                  Astrolabe gives them the tools to explain changes as interactive <WikiLink to="visual-stories">visual stories</WikiLink>, back every
+                  step with live evidence from your <WikiLink to="code-index">code index</WikiLink> and language servers, and grow a <WikiLink to="wikis">linked git wiki</WikiLink> that powers your skills.
                 </p>
                 <div class="hero__actions">
                   <a class="btn btn--rust px px--on-rust" href="/download">
