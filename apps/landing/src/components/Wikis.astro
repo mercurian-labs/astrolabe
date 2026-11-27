@@ -1,9 +1,11 @@
 ---
+import Frontispiece from "./Frontispiece.astro";
 import WikiLink from "./WikiLink.astro";
+import plate from "../data/gemini-plate.json";
 ---
           <!-- ───────────────────────────────────────── [05] Knowledge -->
           <section class="surfaces" id="wikis" aria-labelledby="wikis-title">
-            <div class="head">
+            <div class="head head--plate">
               <div class="head__main">
                 <p class="tag">[05] Knowledge</p>
                 <h2 id="wikis-title" class="h2" data-reveal>Linked knowledge that scales with your agents.</h2>
@@ -13,6 +15,7 @@ import WikiLink from "./WikiLink.astro";
                 as small, linked Markdown notes in git, modeled on Obsidian. Agents read the links before
                 they start, write down what they worked out as reviewable <WikiLink to="amendments">amendments</WikiLink> in pull requests, and never merge without you.
               </p>
+              <Frontispiece plate={plate} />
             </div>
 
             <article class="surface" aria-labelledby="surface-wikis">

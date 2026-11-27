@@ -1,5 +1,7 @@
 ---
+import Frontispiece from "./Frontispiece.astro";
 import WikiLink from "./WikiLink.astro";
+import plate from "../data/sphinx-plate.json";
 import { getAllNotes, PILLARS } from "../lib/notes";
 
 interface Props {
@@ -20,7 +22,7 @@ for (const pillar of PILLARS) {
   aria-labelledby="map-title"
   data-base
 >
-  <div class="head">
+  <div class:list={["head", { "head--plate head--plate-left": !standalone }]}>
     <div class="head__main">
       {
         standalone ? (
@@ -46,6 +48,7 @@ for (const pillar of PILLARS) {
       concept note: hover any title for an index card, filter by pillar, or open the note to inspect its
       local graph, backlinks, and raw Markdown source.
     </p>
+    {!standalone && <Frontispiece plate={plate} />}
   </div>
 
   <div class="pbase__controls">
