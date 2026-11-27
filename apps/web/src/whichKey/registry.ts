@@ -1,3 +1,4 @@
+/* oxlint-disable t3code/no-untranslated-copy -- Astrolabe-only copy, shipped in English. */
 import type { KeybindingCommand, ResolvedKeybindingTrigger } from "@t3tools/contracts";
 
 import type { AppCommand } from "./commands";
@@ -16,7 +17,6 @@ const GROUP_LABELS: Readonly<Record<string, string>> = {
   t: "Tabs",
   p: "Panes",
   s: "Sidebar",
-  w: "Wikis",
   e: "Editor",
   r: "Projects",
 };

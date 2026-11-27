@@ -1,3 +1,4 @@
+/* oxlint-disable t3code/no-untranslated-copy -- Astrolabe-only copy, shipped in English. */
 import { repositoryMoveOfSurface } from "~/components/repositories/openInRepositories";
 import {
   Link2,
@@ -27,13 +28,14 @@ import { parseRepositoryTabKey } from "~/components/repositories/repositoryTabs"
 import { Button } from "~/components/ui/button";
 import { ComboboxTrigger } from "~/components/ui/combobox";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "~/components/ui/tooltip";
-import { closeAskingFirst } from "~/components/wiki/WikiTabView";
 import { useClosedViewStore } from "~/closedViewStore";
 import { isElectron } from "~/env";
+import { ensureLocalApi } from "~/localApi";
 import { useTheme } from "~/hooks/useTheme";
 import { resolveShortcutCommand } from "~/keybindings";
 import { focusActiveDrawerTerminal, isTerminalFocused } from "~/lib/terminalFocus";
 import { cn } from "~/lib/utils";
+import { requestWorkspaceFocus } from "~/lib/workspaceFocus";
 import {
   selectThreadRightPanelState,
   useRightPanelStore,
@@ -51,6 +53,7 @@ import { primaryServerKeybindingsAtom } from "~/state/server";
 import { followedGraphFiles, linkMarkKeyOf, linkMarkOf } from "./linkMarks";
 import { focusedPane, isEmptyTab, newTab } from "./arrangement";
 import { getLayoutBehavior } from "./layoutBehavior";
+import { hasUnsavedEdits } from "./unsavedEdits";
 import type { PanelProps } from "./panesController";
 import type { PaneTabLabel, PaneTabLabelProps, PaneTabMenuItem, PaneTabs } from "./panesHost";
 import { keptFromPane } from "./linkedTabs";
@@ -59,7 +62,7 @@ import { LinkedTabsMarkMenu } from "./LinkedTabsFilter";
 import { TabIconButton } from "./TabParts";
 import type { Leaf } from "./tree";
 import { useChatTabLabel } from "~/chatTabs/chatTabLabel";
-import { readProject, readThreadShell } from "~/state/entities";
+import { readProject, readThreadShell, useQuietThreadShell } from "~/state/entities";
 import { TabLauncher } from "./TabLauncher";
 import {
   standaloneKeyOf,
@@ -103,6 +106,7 @@ export function createWorkspaceHost(): WorkspaceHost {
             : getLayoutBehavior().sidePanePlacement) === "new-tab",
       ),
     close: closeWorkspaceTab,
+    selected: focusSideChatComposer,
     minimize: workspace.minimizeLinkedTab,
     NewTab: NewTabButton,
     place: (slot, leaf) => {
@@ -143,6 +147,16 @@ export function createWorkspaceHost(): WorkspaceHost {
   };
 }
 
+/** As T3 Code's panel tab does, a side chat's tab hands focus to its composer. */
+function focusSideChatComposer(key: string) {
+  const surface = surfaceOfKey(key);
+  if (surface?.kind !== "thread") return;
+  requestWorkspaceFocus({
+    area: "pane",
+    selector: `[data-side-chat-pane="${CSS.escape(surface.threadId)}"] [data-workspace-area="composer"] [contenteditable="true"]`,
+  });
+}
+
 function focusMovedTerminal(key: string) {
   const ref = parseChatTabKey(parseChatTerminalKey(key) ?? "");
   if (ref) focusActiveDrawerTerminal(ref);
@@ -171,8 +185,9 @@ function useSurface(tabKey: string): RightPanelSurface | null {
 }
 
 /**
- * What a tab's menu offers of its own: a thread's surface opened as its own tab, then a workspace
- * file's Copy path and a browser tab's Mute or Unmute, as T3 Code's panel tabs do; then a local
+ * What a tab's menu offers of its own: a thread's surface opened as its own tab, then a side
+ * thread's Open in main view, a workspace file's Copy path and a browser tab's Mute or Unmute, as
+ * T3 Code's panel tabs do; then a local
  * graph's link, or unlinking a tab still linked.
  */
 function tabMenuItems(tabKey: string): PaneTabMenuItem[] {
@@ -240,6 +255,10 @@ function surfaceMenuItems(tabKey: string): PaneTabMenuItem[] {
   const parsed = parseChatSurfaceKey(tabKey);
   const panel = parsed ? panelOf(parsed.chatKey) : null;
   if (!surface || !panel) return [];
+  const { onOpenInMainView } = panel;
+  if ((surface.kind === "thread" || surface.kind === "linked-thread") && onOpenInMainView) {
+    return [{ label: "Open in main view", run: () => onOpenInMainView(surface) }];
+  }
   if (surface.kind === "file" && surface.attachment === undefined) {
     return [{ label: "Copy path", run: () => panel.onCopyFilePath(surface.relativePath) }];
   }
@@ -263,6 +282,19 @@ function surfaceMenuItems(tabKey: string): PaneTabMenuItem[] {
       },
     },
   ];
+}
+
+/** Closes a tab with `close`, asking first when it holds unsaved edits. */
+function closeAskingFirst(tabKey: string, close: () => void) {
+  if (!hasUnsavedEdits(tabKey)) {
+    close();
+    return;
+  }
+  void ensureLocalApi()
+    .dialogs.confirm("Close this tab? Your unsaved edits will be lost.", { variant: "destructive" })
+    .then((confirmed) => {
+      if (confirmed) close();
+    });
 }
 
 /**
@@ -323,6 +355,13 @@ function useTabLabel(tabKey: string): PaneTabLabel {
   const livePanel = usePanel();
   const panel = parsed !== null && parsed.chatKey === front ? livePanel : null;
   const surface = useSurface(tabKey);
+  const owner = parsed ? parseChatTabKey(parsed.chatKey) : null;
+  // A side chat is named by its thread, as T3 Code's panel tab names it.
+  const sideChatShell = useQuietThreadShell(
+    surface?.kind === "thread" && owner !== null
+      ? { environmentId: owner.environmentId, threadId: surface.threadId }
+      : null,
+  );
   const chat = useChatTabLabel(tabKey);
   const section = useSectionTabLabel(tabKey);
   const { resolvedTheme } = useTheme();
@@ -334,7 +373,8 @@ function useTabLabel(tabKey: string): PaneTabLabel {
   if (!surface) return { title: "New tab", icon: <SquareDashed className="size-3 shrink-0" /> };
   const sessions = panel?.previewSessions ?? {};
   const favicon = previewFaviconOf(surface, sessions, panel?.desktopByTabId ?? {});
-  const title = surfaceTitle(surface, sessions, panel?.terminalLabelsById ?? new Map());
+  const title =
+    sideChatShell?.title ?? surfaceTitle(surface, sessions, panel?.terminalLabelsById ?? new Map());
   const environmentId = panel?.environmentId ?? null;
   const previewTabId = previewTabIdOf(surface, sessions);
   const audio = tabAudioState(previewTabId ? (panel?.desktopByTabId[previewTabId] ?? null) : null);

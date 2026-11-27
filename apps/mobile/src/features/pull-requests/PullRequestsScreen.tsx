@@ -7,9 +7,11 @@ import {
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 import { LegendList, type LegendListRef } from "@legendapp/list/react-native";
 import { useNavigation } from "@react-navigation/native";
+import { useGT } from "gt-react-native";
 import { use, useMemo, useRef, useState, type ReactNode } from "react";
 import { useAtomValue } from "@effect/atom-react";
-import { Keyboard, Platform, Pressable, RefreshControl, View } from "react-native";
+import { Keyboard, Platform, Pressable, View } from "react-native";
+import { RefreshControl } from "../../components/ui/RefreshControl";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -28,19 +30,12 @@ import {
   usePullRequestListFilters,
   type PullRequestFilterMenu,
 } from "./PullRequestListFilters";
+import { SavedViewsMenu } from "../layout/workspace/SavedViewsMenu";
+import { pullRequestViewMatches } from "./pullRequestSavedViews";
 import { usePullRequestList } from "./usePullRequestList";
 import { usePullRequestListControls } from "./usePullRequestListControls";
 import { usePullRequestListActions } from "./usePullRequestListActions";
-import { useChangeRequestProjectFilter } from "../wikis/useChangeRequestProjectFilter";
 import { ChangeGroupsSection } from "../changeGroups/ChangeGroupsSection";
-import {
-  hostedPullRequestKeys,
-  hostedWikis,
-  isHostedPullRequest,
-} from "@t3tools/client-runtime/wikiLogic";
-import type { EnvironmentId } from "@t3tools/contracts";
-import { useWikiOverviews } from "../wikis/useWikiOverviews";
-import { WikiChangesSection } from "../wikis/WikiChangesSection";
 import {
   filterPullRequestList,
   pullRequestListFacets,
@@ -55,8 +50,6 @@ import { useDebouncedValue } from "../../state/queries";
 import { useWorkspaceTabs } from "../layout/workspace/WorkspaceTabsContext";
 import { useSearchScrollRestoration } from "../layout/workspace/useSearchScrollRestoration";
 import { useSelectWorkspaceDetail } from "../layout/workspace/useSelectWorkspaceDetail";
-
-const NO_ENTRIES: EnvironmentPullRequestListEntry[] = [];
 
 function PullRequestListError(props: { readonly message: string }) {
   const [expanded, setExpanded] = useState(false);
@@ -105,6 +98,7 @@ export function PullRequestsScreen(
   } = {},
 ) {
   const navigation = useNavigation();
+  const gt = useGT();
   const primaryColumn = use(NativePrimaryColumnContext);
   const workspace = useWorkspaceTabs()!;
   const { environments } = useWorkspaceState();
@@ -189,30 +183,18 @@ export function PullRequestsScreen(
   const sidebar = props.sidebar === true || (primaryColumn !== null && paneRole === "sidebar");
   const selectedKey = props.selectedPullRequestKey ?? primaryColumn?.selectedPullRequestKey;
   const connectedKey = connectedTargets.map((target) => target.environmentId).join("\n");
-  // Astrolabe: the project filter's kind: the wikis picked list only the wikis' change requests,
-  // the repositories only the pull requests.
-  const wikiSource = useChangeRequestProjectFilter();
-  // Astrolabe: where the wiki changes list above these, a host wiki's change shows once, there.
-  const wikiEnvironmentIds = useMemo(
-    () => (connectedKey === "" ? [] : (connectedKey.split("\n") as EnvironmentId[])),
-    [connectedKey],
+  const entries = useMemo(
+    () =>
+      filterPullRequestList(
+        result.entries,
+        controls,
+        result.data?.viewers ?? {},
+        query,
+        result.data.localSearchHosts,
+        new Set(connectedKey.split("\n")),
+      ),
+    [result.entries, controls, query, result.data, connectedKey],
   );
-  const { overviews: wikiOverviews } = useWikiOverviews(wikiEnvironmentIds);
-  const hostedSignature =
-    wikiSource.kind === "all" && !controls.projectId
-      ? [...hostedPullRequestKeys(hostedWikis(wikiOverviews))].join("\n")
-      : "";
-  const entries = useMemo(() => {
-    const hosted = new Set(hostedSignature.split("\n").filter(Boolean));
-    return filterPullRequestList(
-      result.entries,
-      controls,
-      result.data?.viewers ?? {},
-      query,
-      result.data.localSearchHosts,
-      new Set(connectedKey.split("\n")),
-    ).filter((entry) => !isHostedPullRequest(hosted, entry));
-  }, [result.entries, controls, query, result.data, connectedKey, hostedSignature]);
   const facets = pullRequestListFacets(result.entries);
   const [knownFacets, setKnownFacets] = useState({ environmentId, source: facets, ...facets });
   if (knownFacets.environmentId !== environmentId || knownFacets.source !== facets) {
@@ -271,10 +253,6 @@ export function PullRequestsScreen(
     labels: knownFacets.environmentId === environmentId ? knownFacets.labels : facets.labels,
     labelColors,
     projects,
-    wikis: wikiSource.choices,
-    wikiValue: wikiSource.selected,
-    repositoriesOnly: wikiSource.repositoriesOnly,
-    onSource: wikiSource.select,
     onSearch: (kind) =>
       navigation.navigate("PullRequestFilterSearch", {
         kind,
@@ -299,7 +277,7 @@ export function PullRequestsScreen(
     <View className={sidebar ? "flex-1 bg-drawer" : "flex-1 bg-screen"}>
       <LegendList
         ref={listRef}
-        data={wikiSource.wikisOnly ? NO_ENTRIES : entries}
+        data={entries}
         extraData={`${selectedKey}:${busyKey}`}
         keyExtractor={pullRequestKey}
         itemsAreEqual={pullRequestListRowsAreEqual}
@@ -346,26 +324,55 @@ export function PullRequestsScreen(
         ListHeaderComponentStyle={{ zIndex: 1 }}
         ListHeaderComponent={
           <>
-            <PullRequestListFilters sidebar={sidebar} filters={filters} />
+            <PullRequestListFilters
+              sidebar={sidebar}
+              savedViewsMenu={
+                <SavedViewsMenu
+                  read={(preferences) => preferences.pullRequestSavedViews}
+                  write={(pullRequestSavedViews) => ({ pullRequestSavedViews })}
+                  list="pullRequest"
+                  suggestedName={
+                    controls.involvement === "reviewing" ? gt("PRs Requesting My Review") : ""
+                  }
+                  matches={pullRequestViewMatches}
+                  scope={{
+                    environmentId,
+                    controls,
+                    query: tab.searchMode === "resting" ? "" : tab.query,
+                  }}
+                  onApply={async (view) => {
+                    await listControls.applyView(view);
+                    workspace.dispatch(
+                      view.query.trim()
+                        ? { type: "search", tab: "pullRequests" }
+                        : { type: "cancel", tab: "pullRequests", scrollToTop: true },
+                    );
+                    workspace.dispatch({
+                      type: "query",
+                      tab: "pullRequests",
+                      query: view.query.trim(),
+                    });
+                    void listRef.current?.scrollToOffset({
+                      offset: Platform.OS === "ios" ? -insets.top : 0,
+                      animated: false,
+                    });
+                  }}
+                />
+              }
+              filters={filters}
+            />
             {result.data?.errors.length ? (
               <View key={JSON.stringify(targets)}>
                 {result.data.errors.map((error) => (
                   <PullRequestListError
                     key={`${error.environmentId} ${error.projectTitle} ${error.message}`}
-                    message={`${error.projectTitle || environments.find((environment) => environment.environmentId === error.environmentId)?.environmentLabel || "Environment"}: ${error.message}`}
+                    message={`${error.projectTitle || environments.find((environment) => environment.environmentId === error.environmentId)?.environmentLabel || gt("Environment", { $context: "fallback name for a server" })}: ${error.message}`}
                   />
                 ))}
               </View>
             ) : null}
-            {/* Astrolabe: the wikis' change requests, a group of their own above. */}
+            {/* Astrolabe: change groups, a group of their own above. */}
             <ChangeGroupsSection query={query} />
-            {wikiSource.wikisOnly || (wikiSource.kind === "all" && !controls.projectId) ? (
-              <WikiChangesSection
-                query={query}
-                scope={wikiSource.scope}
-                pullRequestsFollow={!wikiSource.wikisOnly}
-              />
-            ) : null}
           </>
         }
         ListFooterComponent={
@@ -373,15 +380,15 @@ export function PullRequestsScreen(
             <View className="items-center py-5">
               <AppActivityIndicator
                 colorClassName="accent-icon"
-                accessibilityLabel="Loading more pull requests"
+                accessibilityLabel={gt("Loading more pull requests")}
               />
             </View>
           ) : result.loadMoreError ? (
             <View className="items-center gap-2 px-8 py-4">
               <Text className="text-xs text-foreground-muted">{result.loadMoreError}</Text>
               <Button
-                label="Try again"
-                accessibilityLabel="Retry loading more pull requests"
+                label={gt("Try again")}
+                accessibilityLabel={gt("Retry loading more pull requests")}
                 onPress={() => void result.loadMore(true)}
               />
             </View>
@@ -389,15 +396,15 @@ export function PullRequestsScreen(
             // A filtered page can be too short to scroll, which leaves nothing to reach the end of.
             <View className="items-center py-4">
               <Button
-                label="Load more"
-                accessibilityLabel="Load more pull requests"
+                label={gt("Load more")}
+                accessibilityLabel={gt("Load more pull requests")}
                 onPress={() => void result.loadMore()}
               />
             </View>
           ) : undefined
         }
         ListEmptyComponent={
-          wikiSource.wikisOnly ? null : result.isPending && connectedTargets.length > 0 ? (
+          result.isPending && connectedTargets.length > 0 ? (
             <View className="items-center py-12">
               <AppActivityIndicator colorClassName="accent-icon" />
             </View>
@@ -406,22 +413,22 @@ export function PullRequestsScreen(
               <EmptyState
                 title={
                   result.error
-                    ? "Couldn't load pull requests"
+                    ? gt("Couldn't load pull requests")
                     : targets.length && connectedTargets.length === 0
-                      ? "Environment offline"
+                      ? gt("Environment offline")
                       : targets.length
                         ? query
-                          ? "No results"
-                          : "No matching pull requests"
-                        : "Connect an environment"
+                          ? gt("No results")
+                          : gt("No matching pull requests")
+                        : gt("Connect an environment")
                 }
                 detail={
                   result.error ??
                   (targets.length && connectedTargets.length === 0
-                    ? "Reconnect to load pull requests that aren't saved on this device."
+                    ? gt("Reconnect to load pull requests that aren't saved on this device.")
                     : targets.length
-                      ? "Pull requests from the selected environments' projects appear here."
-                      : "Add an environment in Settings to browse its pull requests.")
+                      ? gt("Pull requests from the selected environments' projects appear here.")
+                      : gt("Add an environment in Settings to browse its pull requests."))
                 }
                 variant="plain"
               />

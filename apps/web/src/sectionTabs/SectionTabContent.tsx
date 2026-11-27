@@ -1,3 +1,4 @@
+/* oxlint-disable t3code/no-untranslated-copy -- Astrolabe-only copy, shipped in English. */
 import { ChangeGroupView } from "~/components/changeRequests/groups/ChangeGroupView";
 import {
   changeGroupTabKey,
@@ -10,17 +11,24 @@ import {
   useRepositoryTabLabel,
 } from "~/components/repositories/RepositoryTabView";
 import type { EnvironmentChangeGroup } from "@t3tools/client-runtime/changeGroups";
-import {
-  parseScopedThreadKey,
-  scopedThreadKey,
-  scopeThreadRef,
-} from "@t3tools/client-runtime/environment";
+import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { ThreadId, type ProjectId, type ScopedThreadRef } from "@t3tools/contracts";
-import type { NavigateFn } from "@tanstack/react-router";
+import { useAtomValue } from "@effect/atom-react";
+import { Link, useLocation, type NavigateFn } from "@tanstack/react-router";
+import { T } from "gt-react";
 import { MessageSquareIcon } from "lucide-react";
-import { useEffect, useState } from "react";
 
 import ChatView from "~/components/ChatView";
+import { HiddenThreadContext } from "~/components/chat/backgroundThread";
+import { isAppModalPage } from "~/components/sidebar/mainAppLocation";
+import { Button } from "~/components/ui/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "~/components/ui/empty";
 import { PullRequestDetailPanel } from "~/components/pullRequest/PullRequestDetailPanel";
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import {
@@ -33,9 +41,8 @@ import {
   pullRequestTargetOfKey,
   type FullPullRequestTarget,
 } from "~/components/pullRequest/pullRequestTabs";
-import { useWikiTabLabel, WikiTabView, type WikiTabNav } from "~/components/wiki/WikiTabView";
-import { useWikiChangeRequestPullRequest } from "~/components/wiki/wikiEnvironment";
-import { parseWikiTabKey, type WikiTab } from "~/components/wiki/wikiTabs";
+import { LegacyWikiTab, useLegacyWikiTabLabel } from "~/components/wiki/LegacyWikiTab";
+import { parseWikiTabKey } from "~/components/wiki/wikiTabs";
 import { isElectron } from "~/env";
 import { isTerminalFocused } from "~/lib/terminalFocus";
 import {
@@ -53,12 +60,12 @@ import { workspace } from "~/panes/workspace";
 import { leafWithTab } from "~/panes/tree";
 import { pullRequestSurface } from "~/rightPanelStore";
 import { useComposerDraftStore } from "~/composerDraftStore";
-import { appAtomRegistry } from "~/rpc/atomRegistry";
 import { useQuietThreadShell, useThreadShell } from "~/state/entities";
+import { environmentUnreachableAtom } from "~/state/presentation";
 import { useEnvironmentShellStatus } from "~/state/shell";
-import { threadFamilies } from "~/state/threads";
 import { isThreadRouteSnapshotAuthoritative } from "~/threadRoutes";
 import { chatTabKey, parseChatTabKey } from "./sectionTabs";
+import { useOpenThreadFamily } from "./useOpenThreadFamily";
 
 /** An arrangement showing `key`: brought forward where it is, else opened in the focused pane. */
 function showKeyIn(
@@ -72,31 +79,6 @@ function showKeyIn(
     : openTab(arrangement, key, arrangement.focused);
 }
 
-/** Where a wiki tab's links lead: into the same panes, each tab standing on its own. */
-function paneTabNav(
-  store: PaneArrangementStore,
-  openPullRequest?: (target: FullPullRequestTarget) => void,
-): WikiTabNav {
-  const open = (key: string, placement: "tab" | "beside" = "tab") =>
-    store.update((arrangement) => showKeyIn(arrangement, key, placement));
-  return {
-    // A pull request opens beside, named in full so its tab reads on its own.
-    openPullRequest:
-      openPullRequest ?? ((target) => open(surfaceKey(pullRequestSurface(target).id), "beside")),
-    open,
-    replace: (from, key) =>
-      store.update((arrangement) =>
-        leafWithTab(arrangement.root, key)
-          ? activateTab(arrangement, key)
-          : replaceTab(arrangement, from, key),
-      ),
-    openThread: (ref: ScopedThreadRef) =>
-      store === workspace.store
-        ? workspace.openChat(chatTabKey(ref))
-        : store.update((arrangement) => showKeyIn(arrangement, chatTabKey(ref), "beside")),
-  };
-}
-
 /** "Open in <section>" for a tab whose home section has more to show of it. */
 export interface SectionTabMove {
   readonly label: string;
@@ -107,7 +89,7 @@ export interface SectionTabMove {
 export function useSectionTabLabel(key: string): PaneTabLabel | null {
   const chat = parseChatTabKey(key);
   const thread = useThreadShell(chat);
-  const wikiLabel = useWikiTabLabel(key);
+  const legacyWikiLabel = useLegacyWikiTabLabel(key);
   const repositoryLabel = useRepositoryTabLabel(key);
   const groupLabel = useChangeGroupTabLabel(key);
   if (repositoryLabel !== null) return repositoryLabel;
@@ -118,7 +100,7 @@ export function useSectionTabLabel(key: string): PaneTabLabel | null {
       icon: <MessageSquareIcon className="size-3.5 shrink-0" />,
     };
   }
-  if (parseWikiTabKey(key) !== null) return wikiLabel;
+  if (legacyWikiLabel !== null) return legacyWikiLabel;
   const pullRequest = pullRequestTargetOfKey(key);
   if (pullRequest !== null) {
     return {
@@ -138,14 +120,11 @@ export function SectionTabContent({
   tabKey,
   store,
   active,
-  openPullRequest,
   openAll,
 }: {
   readonly tabKey: string;
   readonly store: PaneArrangementStore;
   readonly active: boolean;
-  /** Where a change request's pull request opens, for panes that hold them their own way. */
-  readonly openPullRequest?: (target: FullPullRequestTarget) => void;
   /** How tabs open together (a change group's tab group), for panes that hold them their own way. */
   readonly openAll?: (keys: ReadonlyArray<string>, group: EnvironmentChangeGroup) => void;
 }) {
@@ -198,17 +177,7 @@ export function SectionTabContent({
     );
   }
   const wiki = parseWikiTabKey(tabKey);
-  if (wiki !== null) {
-    return (
-      <PaneWiki
-        tabKey={tabKey}
-        tab={wiki}
-        store={store}
-        active={active}
-        {...(openPullRequest ? { openPullRequest } : {})}
-      />
-    );
-  }
+  if (wiki !== null) return <LegacyWikiTab tabKey={tabKey} tab={wiki} store={store} />;
   const pullRequest = pullRequestTargetOfKey(tabKey);
   if (pullRequest !== null) {
     return <PanePullRequest tabKey={tabKey} target={pullRequest} store={store} active={active} />;
@@ -246,24 +215,6 @@ function openTabGroup(keys: ReadonlyArray<string>, group: EnvironmentChangeGroup
 }
 
 /**
- * Keeps the family of an open thread the shell leaves out (an older settled thread) in the shell
- * rows until the chat leaves it, so every reader of its shell row finds it.
- */
-function useOpenThreadFamily(threadRef: ScopedThreadRef, missing: boolean) {
-  const key = scopedThreadKey(threadRef);
-  // Sticks to the chat's thread, so the row the family brings in does not release it.
-  const [mountedKey, setMountedKey] = useState<string | null>(null);
-  const nextKey = missing || mountedKey === key ? key : null;
-  if (nextKey !== mountedKey) setMountedKey(nextKey);
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- holds the open thread's family in the thread family registry until the chat leaves it
-  useEffect(() => {
-    const ref = mountedKey === null ? null : parseScopedThreadKey(mountedKey);
-    if (ref === null) return;
-    return threadFamilies.mount(appAtomRegistry, ref.environmentId, ref.threadId);
-  }, [mountedKey]);
-}
-
-/**
  * A thread's chat in a pane: its tab is the pane's, and its surfaces are tabs linked to it
  * (`LinkedPanel`). A thread with a draft shows the draft, as the draft's route does, until the
  * draft becomes the thread; one unkeyed ChatView carries the chat through that change.
@@ -272,26 +223,55 @@ export function PaneChat({ threadRef }: { readonly threadRef: ScopedThreadRef })
   const draftId = useComposerDraftStore((store) => store.getDraftIdByRef(threadRef));
   const shell = useQuietThreadShell(threadRef);
   const shellStatus = useEnvironmentShellStatus(threadRef.environmentId);
+  const environmentUnreachable = useAtomValue(environmentUnreachableAtom(threadRef.environmentId));
+  const coveredByModal = useLocation({ select: (location) => isAppModalPage(location.pathname) });
   useOpenThreadFamily(
     threadRef,
     isThreadRouteSnapshotAuthoritative(shellStatus) && shell === null && draftId === null,
   );
-  return draftId ? (
-    <ChatView
-      draftId={draftId}
-      environmentId={threadRef.environmentId}
-      threadId={threadRef.threadId}
-      routeKind="draft"
-      reserveTitleBarControlInset={false}
-      forceExpandedMobileComposer
-    />
-  ) : (
-    <ChatView
-      environmentId={threadRef.environmentId}
-      threadId={threadRef.threadId}
-      routeKind="server"
-      reserveTitleBarControlInset={false}
-    />
+  // A link to a thread on an environment this app has no connection to says why, not a blank pane.
+  if (!draftId && shell === null && environmentUnreachable) return <UnreachableEnvironmentState />;
+  // Settings and Usage open over the panes, which stay mounted; their composer menus close.
+  return (
+    <HiddenThreadContext value={coveredByModal}>
+      {draftId ? (
+        <ChatView
+          draftId={draftId}
+          environmentId={threadRef.environmentId}
+          threadId={threadRef.threadId}
+          routeKind="draft"
+          reserveTitleBarControlInset={false}
+          forceExpandedMobileComposer
+        />
+      ) : (
+        <ChatView
+          environmentId={threadRef.environmentId}
+          threadId={threadRef.threadId}
+          routeKind="server"
+          reserveTitleBarControlInset={false}
+        />
+      )}
+    </HiddenThreadContext>
+  );
+}
+
+function UnreachableEnvironmentState() {
+  return (
+    <Empty className="flex-1">
+      <EmptyHeader>
+        <EmptyTitle>
+          <T>Thread unavailable</T>
+        </EmptyTitle>
+        <EmptyDescription>
+          <T>This thread is on an environment this app is not connected to.</T>
+        </EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <Button render={<Link to="/settings/connections" />} size="sm">
+          <T>Open Environments</T>
+        </Button>
+      </EmptyContent>
+    </Empty>
   );
 }
 
@@ -305,31 +285,6 @@ function shortcutContext() {
     isWeb: !isElectron,
     isDesktop: isElectron,
   };
-}
-
-/** A wiki tab; a host wiki's change request on the host reads as the pull request it is. */
-function PaneWiki({
-  tabKey,
-  tab,
-  store,
-  active,
-  openPullRequest,
-}: {
-  readonly tabKey: string;
-  readonly tab: WikiTab;
-  readonly store: PaneArrangementStore;
-  readonly active: boolean;
-  readonly openPullRequest?: (target: FullPullRequestTarget) => void;
-}) {
-  const pullRequest = useWikiChangeRequestPullRequest(
-    tab.environmentId,
-    tab.wikiId,
-    tab.kind === "change-request" ? tab.changeRequestId : null,
-  );
-  if (pullRequest !== null) {
-    return <PanePullRequest tabKey={tabKey} target={pullRequest} store={store} active={active} />;
-  }
-  return <WikiTabView tabKey={tabKey} tab={tab} nav={paneTabNav(store, openPullRequest)} />;
 }
 
 /**

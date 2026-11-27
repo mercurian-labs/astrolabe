@@ -1,3 +1,4 @@
+/* oxlint-disable t3code/no-untranslated-copy -- Astrolabe-only copy, shipped in English. */
 import { isProviderSkillUserInvocable } from "@t3tools/client-runtime/providerSkills";
 import type { ComposerContextClipboardFragment, ServerProviderSkill } from "@t3tools/contracts";
 import {
@@ -72,6 +73,10 @@ export interface ComposerEditorHost {
     expandedCursor: number,
     suppressTrigger: boolean,
     contextIds: string[],
+    /** False when only the caret or selection moved. */
+    textChanged: boolean,
+    /** True when the change came from undo or redo. */
+    fromHistory?: boolean,
   ) => void;
   onVisibleSelectionChange?: (() => void) | undefined;
   onCommandKeyDown?:
@@ -434,6 +439,8 @@ export class ComposerEditor {
       next.expandedCursor,
       this.suppressesTrigger(update.state, next),
       next.contextIds,
+      previous.value !== next.value,
+      update.transactions.some((tr) => tr.isUserEvent("undo") || tr.isUserEvent("redo")),
     );
   }
 
@@ -539,6 +546,7 @@ export class ComposerEditor {
       expandedCursor,
       this.mode === "literal",
       this.snapshot.contextIds,
+      false,
     );
   }
 

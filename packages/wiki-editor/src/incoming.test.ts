@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { ambiguousLink, resolveIncomingNote, wikiEmbeds, wikilinkNoteName } from "./incoming";
+import {
+  ambiguousLink,
+  linkFitsSeveral,
+  resolveIncomingNote,
+  wikiEmbeds,
+  wikilinkNoteName,
+  wikilinkTarget,
+} from "./incoming";
 
 describe("wikiEmbeds", () => {
   it("holds one address per target until it runs out, and a missing one for a while", async () => {
@@ -57,6 +64,19 @@ describe("wikilinkNoteName", () => {
   });
 });
 
+describe("wikilinkTarget", () => {
+  it("preserves #Group fragments on .canvas targets and strips headings on regular notes", () => {
+    expect(wikilinkTarget("Architecture.canvas#Storage")).toBe("Architecture.canvas#Storage");
+    expect(wikilinkTarget("Architecture.canvas#Storage|DB layer")).toBe(
+      "Architecture.canvas#Storage",
+    );
+    expect(wikilinkTarget("Architecture.canvas|Full board")).toBe("Architecture.canvas");
+    expect(wikilinkTarget("Architecture.canvas#")).toBe("Architecture.canvas");
+    expect(wikilinkTarget("Note#Heading|Alias")).toBe("Note");
+    expect(wikilinkTarget(" #Heading")).toBeNull();
+  });
+});
+
 describe("resolveIncomingNote", () => {
   it("keeps the buffer when nothing changed underneath", () => {
     expect(resolveIncomingNote({ baseline: "a", buffer: "ab", incoming: "a" })).toBe("keep");
@@ -69,5 +89,13 @@ describe("resolveIncomingNote", () => {
   });
   it("never clobbers edits when the note changed underneath", () => {
     expect(resolveIncomingNote({ baseline: "a", buffer: "ab", incoming: "c" })).toBe("conflict");
+  });
+});
+
+describe("linkFitsSeveral", () => {
+  it("names every folder's match and how to write the link to choose one", () => {
+    expect(linkFitsSeveral(["api:Release train.md", "web:notes/Release train.md"])).toBe(
+      "Fits api:Release train, web:notes/Release train. Put a folder's name first, as api:Release train, to choose one.",
+    );
   });
 });

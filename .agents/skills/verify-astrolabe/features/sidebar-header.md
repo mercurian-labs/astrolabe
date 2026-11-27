@@ -11,7 +11,7 @@ sidebar colour. There is no sidebar artwork: the identification setting offers
 the version pill or none, and a stored "artwork" shows the pill.
 
 Below it, the sidebar opens on its **section title**, as ChatGPT's does: a large
-"Agents" (or "Wikis", "Projects", "Changes"; see [wikis.md](wikis.md)) heading with the section's
+"Agents" (or "Projects", "Changes") heading with the section's
 actions at its right end.
 
 ## Sub-features
@@ -29,7 +29,7 @@ actions at its right end.
   popup has a `Search filters` field (placeholder `Filter...`; "No matching filters." when
   nothing matches), then a **Status** group (Needs you, Working, Errored, each with the count
   of visible threads in the picked projects) and a **Projects** group: All projects, then each
-  project (wikis are not projects, so none is listed); All projects drops out while the field
+  project; All projects drops out while the field
   holds a query. Under the list, `button "New project"` is a plain button, not an option.
   Every option is a checkbox and picking keeps the popup open. Values in one group widen, the
   two groups narrow. With no project picked, All projects and every project show ticked;
@@ -70,8 +70,12 @@ actions at its right end.
 - **Rail mark**: the small monogram on a bordered rounded tile (`[data-app-rail-mark]`) is the rail's first item, above Agents, on web and desktop alike. The cap above the rail (`[data-app-rail-cap]`) is an empty, aria-hidden cell. The sidebar toggle is a separate fixed element drawn over it (`[data-app-rail-toggle]`, centred, x ≈ 6), not a child of the cap: locate it by `[data-app-rail-toggle]` or `role=button[name='Toggle main sidebar']`, never scoped under the cap. In the macOS desktop app (not fullscreen), whose window buttons take that corner, the toggle sits just after them (`--rail-toggle-left`, 90px, outside the cap's 44px) and the header row's content starts after the toggle.
 - **Icon rail** (`nav[aria-label='Sections']`, at wide widths on web and desktop; absent in a
   narrow window, 700px for one): the sections on top
-  (Agents, Wikis, Projects, Changes when the server supports pull requests),
-  the current one marked with a bar and `aria-current="page"`; the update control
+  (Agents, Projects, Changes when the server supports pull requests, Issues when it
+  supports issues), the current one marked with a bar and `aria-current="page"`. **Issues**
+  opens upstream's `/issues` page (`routes/_chat.issues.tsx`) in place of the panes: the rail
+  lights Issues (never Agents), the sidebar keeps the Agents list with no row lit, and the
+  arrangement comes back unchanged on leaving. There is no Issues link in the sidebar's own
+  chrome. It is also the palette's **Open issues** and Section: Issues (`g i`); the update control
   (a rail list row named `Check for updates` on desktop, or the pending summary such as
   `Update 1 provider`, which web shows too), then Usage and Settings, sit at the foot. Where cloud sign-in is
   configured, Settings is the account menu instead of a plain button (see
@@ -93,8 +97,8 @@ actions at its right end.
   update notices on desktop. On narrow windows (sheet sidebar) the rail, and with it the
   monogram, is absent; the header row carries no brand at any width, and below 768px it starts
   with the sheet's own Toggle main sidebar (`md:hidden`). The footer keeps Settings (or the
-  account menu), Wikis, Projects, Changes (when the server supports pull requests) and
-  Usage; while on Wikis, Projects or Changes, that section's button reads Agents
+  account menu), Projects, Changes (when the server supports pull requests) and
+  Usage; while on Projects or Changes, that section's button reads Agents
   instead. Only legacy `/projects/…` pages show Back there (beside the account menu when
   there is one); Settings and Usage keep the footer of the section underneath, and their modal
   covers the sheet.
@@ -109,9 +113,9 @@ actions at its right end.
   the filter. Settings and Usage have no tabs: their headers
   (Settings / page, Usage / environment / provider) sit inside their modals.
 - **Thread rows** (`[data-testid=sidebar-row-card]`): upstream's three lines with the first two
-  swapped. The title leads, with the age or status beside it (hover swaps it for Snooze, Settle
-  and Unpin); then the project picture and name, a repository-named project without its owner;
-  then upstream's branch line (worktree glyph, branch, terminal, pull request, machine and agent
+  swapped. The title leads; then the project picture and name (a repository-named project
+  without its owner) with the age or status at the line's end (hover swaps it for Snooze, Settle
+  and Unpin); then upstream's branch line (worktree glyph, branch, terminal, pull request, machine and agent
   icons), which a row with none of those drops, moving the icons up a line. A row's context
   menu has **Pin thread**. Pinned rows sit under a resting **Pinned** heading
   (`[data-testid=sidebar-pinned-header]`, 24px tall, holding a `role=heading` `aria-level=3`
@@ -145,7 +149,10 @@ preview_act click  role=button[name='New thread']           # picker with >1 pro
 ```
 
 The trigger is a `role=combobox` button, and status rows carry their count in their name
-(`Working3`), so match them with a leading regex. Clicking the trigger through
+(`Working3`), so match them with a leading regex. A role click on an option can time out
+with the popup closed under it, and the trigger sometimes needs a second click to open right
+after the search field closes; read `aria-expanded`, then click an option at its measured
+centre. Clicking the trigger through
 `preview_evaluate` (`.click()`) does not open Base UI's popup; use `preview_act click`. Read
 the boxes from the drawn checkbox: `[...document.querySelectorAll('[role=option]')].map(o =>
 [o.textContent, o.querySelector('svg.lucide-check') ? 'x' : ' '])` (there is no partial
@@ -164,14 +171,15 @@ the first search result, take the `getBoundingClientRect` centre (nonzero height
 `document.elementFromPoint(cx, cy).closest(...)` returns that element. The borders are visual-only:
 read `getComputedStyle` widths on the header row (a bottom border) and `[data-app-rail-cap]` (none: the border stops above the rail). Colours: `[data-sidebar-chrome-header]` and `[data-app-rail]` share a `backgroundColor`; `[data-slot=sidebar-inner]` matches `main[data-slot=sidebar-inset]` (light and dark, Mercurian and another theme), and a hovered and the current row still show a fill. The edge: `getComputedStyle(document.querySelector('[data-app-sidebar]'), '::after').top` is `0px`. Check the pill is not clipped at the default sidebar width,
 and again after dragging `Resize Sidebar` narrower. Thread rows: a `sidebar-row-card`'s
-`getBoundingClientRect().height` is 78 with a branch line and 56 without (its `li` adds 4).
+`getBoundingClientRect().height` is 72 with a branch line and 54 without (its `li` adds 2:
+74 and 56, the `contain-intrinsic-size` hints in `SidebarCard.tsx` and `SidebarThreadRow.tsx`).
 
 ## Gotchas
 
 - The order of the title row's actions is a design decision still open (search,
   filter, new today). Assert presence, not order, unless the change is about order.
 - Scope locators: `navigation "Agents"` (the sidebar), the rail's `button "Agents"`
-  and `heading "Agents"` share the name, and so do Projects', Wikis' and Changes'. A diff
+  and `heading "Agents"` share the name, and so do Projects' and Changes'. A diff
   tab's header breadcrumb also renders `nav[aria-label="Changes"]`. Scope to
   `nav[aria-label="Sections"]` for the rail and to the sidebar for a section's lists. The
   sidebar is `div[role=navigation][aria-label=Agents]` (or the section's name), so

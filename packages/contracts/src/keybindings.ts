@@ -98,9 +98,10 @@ export const ASTROLABE_KEYBINDING_COMMANDS = [
   "commandLine.open",
   "section.new",
   "section.threads",
-  "section.wikis",
   "section.repositories",
   "section.pullRequests",
+  "section.issues",
+  "section.workflows",
   "section.usage",
   "section.settings",
   "chatTab.next",
@@ -122,7 +123,6 @@ export const ASTROLABE_KEYBINDING_COMMANDS = [
   "focus.right",
   "scroll.down",
   "scroll.up",
-  "wiki.findDocument",
   "tab.close",
   "draft.write",
   "buffer.open",
@@ -214,6 +214,8 @@ export const STATIC_KEYBINDING_COMMANDS = [
   "terminal.splitVertical",
   "terminal.new",
   "terminal.close",
+  "terminal.previous",
+  "terminal.next",
   "rightPanel.toggle",
   "rightPanel.new",
   "threadPanel.toggle",
@@ -228,6 +230,7 @@ export const STATIC_KEYBINDING_COMMANDS = [
   "preview.zoomIn",
   "preview.zoomOut",
   "preview.resetZoom",
+  "preview.find",
   "commandPalette.toggle",
   // Astrolabe: the keyboard (which-key) menu, which `mod+k` opens; the palette is inside it.
   "whichKey.open",
@@ -324,8 +327,14 @@ export const KeybindingsConfig = Schema.Array(KeybindingRule).check(
 );
 export type KeybindingsConfig = typeof KeybindingsConfig.Type;
 
+// Untrimmed: the `space` token resolves to the key " ".
+const KeybindingShortcutKey = Schema.String.check(
+  Schema.isMinLength(1),
+  Schema.isMaxLength(MAX_KEYBINDING_VALUE_LENGTH),
+);
+
 export const KeybindingShortcut = Schema.Struct({
-  key: KeybindingValue,
+  key: KeybindingShortcutKey,
   metaKey: Schema.Boolean,
   ctrlKey: Schema.Boolean,
   shiftKey: Schema.Boolean,

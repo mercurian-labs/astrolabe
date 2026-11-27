@@ -1,22 +1,29 @@
-import { canvasBounds, type CanvasCodeReference } from "@mercurian/wiki/canvas";
+/* oxlint-disable t3code/no-untranslated-copy -- Astrolabe-only copy, shipped in English. */
+import { canvasBounds, type CanvasCodeReference, type CanvasData } from "@mercurian/wiki/canvas";
 import type { CanvasView } from "@t3tools/client-runtime/canvasViews";
 import type { ScopedThreadRef, ThreadId, TurnItemId } from "@t3tools/contracts";
 import { SquareArrowOutUpRightIcon } from "lucide-react";
-import type { CanvasBoardHandle } from "@mercurian/wiki-editor/canvas-board";
-import { lazy, Suspense, useRef } from "react";
+import { lazy, Suspense } from "react";
+
+import { useGT } from "gt-react";
 
 import { readLocalApi } from "~/localApi";
+import { workspace } from "~/panes/workspace";
 import { useRightPanelStore } from "~/rightPanelStore";
+import { useThreadShell } from "~/state/entities";
+import { projectRootsEnvironment } from "~/state/projectRoots";
+import { useEnvironmentQuery } from "~/state/query";
+import { repositoryFileReveal } from "../repositories/repositoryFileReveal";
+import { repositoryTabKey } from "../repositories/repositoryTabs";
+import { toastManager } from "../ui/toast";
 
 import { Button } from "../ui/button";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
-import { CanvasFramePopover } from "./CanvasFramePopover";
-import { CanvasStoryPill, onStepKey } from "./CanvasStoryPill";
-import { canvasMenuItems } from "./canvasMenuItems";
+import { useCanvasMenuItems } from "./canvasMenuItems";
+import { codeCardTarget } from "./codeCardTarget";
 import { useKeepCanvas } from "./KeepCanvas";
 import { showThreadCanvas } from "./threadCanvasStore";
-import { useCanvasWalk } from "./useCanvasWalk";
-import { useCanvasDocumentData, useThreadCanvasDocument } from "./useThreadCanvasDocument";
+import { useThreadCanvasDocument } from "./useThreadCanvasDocument";
 
 // The board brings the Markdown parser; a thread with no canvas shouldn't load it.
 export const LazyCanvasBoard = lazy(() =>
@@ -31,20 +38,63 @@ const openUrl = (href: string) => {
   else window.open(href, "_blank", "noopener,noreferrer");
 };
 
-/** What a canvas's cards can reach from a thread; a guest page has no thread to open files in. */
-export const canvasHost = (threadRef: ScopedThreadRef | null) => ({
-  onOpenUrl: openUrl,
-  ...(threadRef === null
-    ? {}
-    : {
-        onOpenCode: (code: CanvasCodeReference) =>
-          useRightPanelStore.getState().openFile(threadRef, code.path, code.lines?.[0]),
-      }),
-});
+const namesFolder = (data: CanvasData) =>
+  data.nodes.some((node) => node.type === "link" && node.astrolabe?.code?.root !== undefined);
 
 /**
- * A canvas in a thread: the whole board, sized by its own shape so the row never shifts when the
- * board loads. It pans and zooms in place; the wheel scrolls the thread until the board is clicked.
+ * What a canvas's cards can reach from a thread; a guest page has no thread to open files in. A
+ * card naming another of the project's folders opens that folder's file, as the thread has it.
+ */
+export function useCanvasHost(threadRef: ScopedThreadRef | null, data: CanvasData) {
+  const gt = useGT();
+  const shell = useThreadShell(threadRef);
+  const listed = useEnvironmentQuery(
+    threadRef === null || shell === null || !namesFolder(data)
+      ? null
+      : projectRootsEnvironment.list({
+          environmentId: threadRef.environmentId,
+          input: { projectId: shell.projectId, worktreePath: shell.worktreePath },
+        }),
+  );
+  const roots = listed.data?.roots ?? null;
+  if (threadRef === null) return { onOpenUrl: openUrl };
+  const onOpenCode = (code: CanvasCodeReference) => {
+    const line = code.lines?.[0];
+    // The thread's own folder needs nothing read: its cards open in the thread's file panel.
+    const target =
+      code.root === undefined
+        ? ({ kind: "panel", path: code.path } as const)
+        : shell === null
+          ? null
+          : codeCardTarget({
+              environmentId: threadRef.environmentId,
+              projectId: shell.projectId,
+              roots,
+              code,
+            });
+    if (target === null) {
+      toastManager.add({
+        type: "warning",
+        title: gt("Couldn't find {place} in this project", {
+          place: `${code.root ?? ""}:${code.path}`,
+        }),
+      });
+      return;
+    }
+    if (target.kind === "panel") {
+      useRightPanelStore.getState().openFile(threadRef, target.path, line);
+      return;
+    }
+    const key = repositoryTabKey(target.tab);
+    workspace.show(key);
+    if (line !== undefined) repositoryFileReveal.request(key, line);
+  };
+  return { onOpenUrl: openUrl, onOpenCode };
+}
+
+/**
+ * A canvas in a thread, live: the whole board, sized by its own shape so the row never shifts when
+ * the board loads. It pans and zooms in place; the wheel scrolls the thread until it's clicked.
  */
 export function CanvasFrame({
   id,
@@ -59,23 +109,22 @@ export function CanvasFrame({
   readonly source: { readonly threadId: ThreadId; readonly itemId: TurnItemId };
 }) {
   const { width, height } = canvasBounds(view.data);
+  const host = useCanvasHost(threadRef, view.data);
   const canvas = useThreadCanvasDocument(
     view,
     threadRef === null ? null : { environmentId: threadRef.environmentId, ...source },
   );
-  const data = useCanvasDocumentData(canvas, view.data);
-  const walk = useCanvasWalk({ title: view.title, data }, threadRef === null ? null : source);
-  const board = useRef<CanvasBoardHandle>(null);
   const keep = useKeepCanvas(
     threadRef === null
       ? null
       : { environmentId: threadRef.environmentId, ...source, title: view.title },
   );
+  const menuItems = useCanvasMenuItems(
+    threadRef === null ? null : { ...source, title: view.title },
+    keep.item,
+  );
   return (
-    <figure
-      className="m-0 overflow-hidden rounded-lg border border-border"
-      onKeyDown={(event) => onStepKey(event, walk.steps.length, walk.step, walk.go)}
-    >
+    <figure className="m-0 overflow-hidden rounded-lg border border-border">
       <figcaption className="flex h-8 items-center gap-2 border-b border-border pr-1 pl-3 text-xs text-muted-foreground">
         <span className="min-w-0 flex-1 truncate">{view.title}</span>
         <div className="flex shrink-0 items-center gap-0.5">
@@ -98,9 +147,8 @@ export function CanvasFrame({
           )}
         </div>
       </figcaption>
-      {/* A story's note and controls float over the board, which keeps room to show it beside them. */}
       <div
-        className={`max-h-[520px] w-full ${walk.steps.length === 0 ? "min-h-40" : "min-h-80"}`}
+        className="max-h-[520px] min-h-40 w-full"
         style={{ aspectRatio: `${width} / ${height}` }}
       >
         <Suspense fallback={null}>
@@ -108,14 +156,9 @@ export function CanvasFrame({
             data={view.data}
             mode="free"
             wheelOnceFocused
-            host={canvasHost(threadRef)}
+            host={host}
             label={view.title}
-            story={walk.story}
-            step={walk.step}
-            openFrame={walk.frame?.step ?? null}
-            onFrame={walk.toggleFrame}
-            onPresent={() => walk.go(0)}
-            menuItems={canvasMenuItems(walk, keep.item)}
+            menuItems={menuItems}
             {...(canvas === null || threadRef === null
               ? {}
               : {
@@ -123,16 +166,12 @@ export function CanvasFrame({
                   // The chat column is too narrow to edit in: Edit opens the board in its tab.
                   readOnly: true,
                   onReadOnly: (readOnly: boolean) => {
-                    if (!readOnly) showThreadCanvas(threadRef, id, true);
+                    if (!readOnly) showThreadCanvas(threadRef, id, { edit: true });
                   },
                 })}
-            ref={board}
-          >
-            <CanvasStoryPill walk={walk} />
-          </LazyCanvasBoard>
+          />
         </Suspense>
       </div>
-      <CanvasFramePopover view={view} walk={walk} onCard={(id) => board.current?.focusCard(id)} />
       {keep.dialog}
     </figure>
   );

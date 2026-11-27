@@ -20,7 +20,6 @@ import * as CheckpointStore from "../checkpointing/CheckpointStore.ts";
 import * as ServerConfig from "../config.ts";
 import { removeThreadProviderEventLogs } from "../provider/EventNdjsonLogger.ts";
 import { forkParked } from "../serverActivation.ts";
-import * as ThreadWikiCheckouts from "../wiki/ThreadWikiCheckouts.ts";
 import { OrchestrationEffectRequestV2 } from "./EffectOutbox.ts";
 import { DELETED_THREAD_TITLE, threadTombstone } from "./ThreadDeletion.ts";
 
@@ -110,6 +109,14 @@ const THREAD_CONTENT_TABLES = [
   "projection_thread_sessions",
   "provider_session_runtime",
   "mcp_app_model_context",
+  // Feedback reports quote what happened in the thread.
+  "agent_feedback",
+] as const;
+
+// Kept by triggers on turn items, a row per run; WITHOUT ROWID, so not deleted in rowid batches.
+const THREAD_COUNT_TABLES = [
+  "orchestration_v2_projection_turn_item_counts",
+  "orchestration_v2_projection_thread_item_counts",
 ] as const;
 
 const decodeThreadJson = Schema.decodeUnknownEffect(
@@ -142,7 +149,6 @@ const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   const config = yield* ServerConfig.ServerConfig;
   const checkpointStore = yield* CheckpointStore.CheckpointStore;
-  const wikiCheckouts = yield* Effect.serviceOption(ThreadWikiCheckouts.ThreadWikiCheckouts);
 
   /**
    * None while the thread is live or a live thread still reads it: a pending
@@ -175,19 +181,34 @@ const make = Effect.gen(function* () {
         LIMIT 1
       `;
       if (pendingTransfers.length > 0) return Option.none();
-      // A fork shows the history of every fork above it.
+      // A fork shows the history of every fork above it, and so does a thread forked from a run;
+      // subagents are deleted with their parent instead.
       const liveForks = yield* sql<{ readonly count: number }>`
         WITH RECURSIVE forks(thread_id, deleted_at) AS (
           SELECT thread_id, deleted_at
           FROM orchestration_v2_projection_threads
-          WHERE json_extract(payload_json, '$.lineage.parentThreadId') = ${threadId}
-            AND json_extract(payload_json, '$.lineage.relationshipToParent') = 'fork'
+          WHERE (
+              json_extract(payload_json, '$.lineage.parentThreadId') = ${threadId}
+              AND json_extract(payload_json, '$.lineage.relationshipToParent') = 'fork'
+            ) OR (
+              json_extract(payload_json, '$.forkedFrom.threadId') = ${threadId}
+              AND json_extract(payload_json, '$.forkedFrom.type') = 'run'
+              AND coalesce(json_extract(payload_json, '$.lineage.relationshipToParent'), '')
+                <> 'subagent'
+            )
           UNION
           SELECT child.thread_id, child.deleted_at
           FROM orchestration_v2_projection_threads AS child
           JOIN forks
-            ON json_extract(child.payload_json, '$.lineage.parentThreadId') = forks.thread_id
-          WHERE json_extract(child.payload_json, '$.lineage.relationshipToParent') = 'fork'
+            ON (
+              json_extract(child.payload_json, '$.lineage.parentThreadId') = forks.thread_id
+              AND json_extract(child.payload_json, '$.lineage.relationshipToParent') = 'fork'
+            ) OR (
+              json_extract(child.payload_json, '$.forkedFrom.threadId') = forks.thread_id
+              AND json_extract(child.payload_json, '$.forkedFrom.type') = 'run'
+              AND coalesce(json_extract(child.payload_json, '$.lineage.relationshipToParent'), '')
+                <> 'subagent'
+            )
         )
         SELECT COUNT(*) AS count FROM forks WHERE deleted_at IS NULL
       `;
@@ -373,6 +394,9 @@ const make = Effect.gen(function* () {
           for (const table of THREAD_CONTENT_TABLES) {
             yield* deleteInBatches(table, sql`thread_id = ${threadId}`);
           }
+          for (const table of THREAD_COUNT_TABLES) {
+            yield* sql`DELETE FROM ${sql(table)} WHERE thread_id = ${threadId}`;
+          }
           // Transfers live in their target's stream; one this thread sent
           // belongs to the thread that received it.
           yield* deleteInBatches(
@@ -540,7 +564,6 @@ const make = Effect.gen(function* () {
           }),
         ),
       );
-      if (Option.isSome(wikiCheckouts)) yield* wikiCheckouts.value.removeThread(threadId);
     }
   });
 

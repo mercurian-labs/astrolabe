@@ -1,3 +1,4 @@
+/* oxlint-disable t3code/no-untranslated-copy -- Astrolabe-only copy, shipped in English. */
 import type {
   WikiBaseEdit,
   WikiBaseFilter,
@@ -686,7 +687,8 @@ function LayoutSettings({
             "https://tiles.openfreemap.org/styles/liberty",
           )}
           <p className="text-muted-foreground text-xs">
-            Saved in this file. Tiles that need a key belong in Settings → Wikis.
+            Saved in this file. Tiles that need a key belong in Settings → Projects, under Map
+            backgrounds.
           </p>
         </>
       ) : null}

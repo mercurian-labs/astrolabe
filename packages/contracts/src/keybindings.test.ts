@@ -41,6 +41,21 @@ it.effect("drops resolved rules with commands this build does not know", () =>
   }),
 );
 
+it.effect("round-trips resolved Space shortcuts", () =>
+  Effect.gen(function* () {
+    const codec = Schema.fromJsonString(ResolvedKeybindingsConfig);
+    const rules = [
+      {
+        command: "composer.dictation" as const,
+        shortcut: { ...shortcut, key: " ", metaKey: true, modKey: false },
+      },
+    ];
+    const encoded = yield* Schema.encodeEffect(codec)(rules);
+    const parsed = yield* decode(codec, encoded);
+    assert.deepEqual(parsed, rules);
+  }),
+);
+
 it.effect("drops malformed resolved rule entries", () =>
   Effect.gen(function* () {
     const parsed = yield* decode(ResolvedKeybindingsConfig, [
@@ -69,16 +84,16 @@ it.effect("drops triggers whose command this build does not know", () =>
   Effect.gen(function* () {
     const parsed = yield* decode(ResolvedKeybindingTriggers, {
       triggers: [
-        { kind: "menu", command: "section.wikis", sequence: ["g", "w"] },
+        { kind: "menu", command: "section.settings", sequence: ["g", "w"] },
         { kind: "menu", command: "future.command", sequence: ["x"] },
-        { kind: "chord", command: "section.wikis", keys: ["x"] },
+        { kind: "chord", command: "section.settings", keys: ["x"] },
         { kind: "alias", command: "tab.close", name: "quit", shortest: 1 },
       ],
       unboundCommands: ["usage.open", "future.command"],
     });
     assert.deepEqual(parsed, {
       triggers: [
-        { kind: "menu", command: "section.wikis", sequence: ["g", "w"] },
+        { kind: "menu", command: "section.settings", sequence: ["g", "w"] },
         { kind: "alias", command: "tab.close", name: "quit", shortest: 1 },
       ],
       unboundCommands: ["usage.open"],
