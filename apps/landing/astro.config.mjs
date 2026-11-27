@@ -5,6 +5,11 @@ export default defineConfig({
   site: "https://astrolabe.sh",
   // The page was written as hand-set HTML; keep its whitespace as written.
   compressHTML: false,
+  // Notes renamed when projects replaced wikis.
+  redirects: {
+    "/notes/wikis": "/notes/project-docs",
+    "/notes/amendments": "/notes/drafts",
+  },
   server: {
     port: Number(process.env.PORT ?? 4174),
   },

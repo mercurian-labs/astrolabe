@@ -1,12 +1,16 @@
 ---
 title: Code index
 pillar: Code
-summary: A branch-aware symbol, definition, and import index shared by people in the editor and agents running in threads.
-order: 2
+summary: Each file's definitions and imports, kept per branch, that you and your agents search instead of grepping.
+order: 7
+from: Astrolabe
+surfaces: [web, desktop]
+reach: Settings → Projects → a project → Code index
+walk: [code-graph, repositories]
 ---
 
-Searching a large repository with plain text grep wastes tokens and misses structure. Astrolabe maintains a branch-aware code index that records definitions, imports, and references across every file so both you and your agents start from the same structural map.
+Searching a large repository with plain text wastes an agent's time and misses structure. Astrolabe keeps an index of every file's definitions and imports, for each branch across your [[worktrees|worktrees @tracks]], so a worktree never sees another branch's symbols.
 
-The index works alongside [[language-servers|language servers @pairs-with]]: the index gives fast repository-wide outlines, callers, and file dependency graphs, while the language server supplies exact compiler types and diagnostics. Because the index tracks each checkout independently, parallel [[worktrees|git worktrees @tracks]] never pollute each other with symbols from the wrong branch.
+Agents use it to find where a name is defined and who uses it, to outline a file or folder, and to see how files import each other, before they read a single line. You see the same facts as the [[code-graph|code graph @feeds]] and a file's local graph.
 
-Agents query the code index when grounding [[visual-stories|visual stories @grounds]] in real file and symbol citations. The same indexed facts also feed [[bases|Bases @feeds]], letting teams combine wiki documentation with live code structure in a single queryable view.
+In [[bases|Bases @feeds]], each code file carries what the index read: its language, line count, package, whether it's a test, and its definitions, and its imports become links you can filter on. Turn indexing on per project, and see its storage under Maintenance.

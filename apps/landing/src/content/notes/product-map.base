@@ -1,0 +1,91 @@
+filters:
+  and:
+    - file.ext == "md"
+formulas:
+  links: file.links.length + file.backlinks.length
+properties:
+  file.name:
+    displayName: Note
+  note.pillar:
+    displayName: Pillar
+  note.from:
+    displayName: From
+  note.surfaces:
+    displayName: Surfaces
+  note.reach:
+    displayName: Where
+  note.walked:
+    displayName: Walked
+  formula.links:
+    displayName: Links
+views:
+  - type: table
+    name: Product map
+    order:
+      - file.name
+      - note.pillar
+      - note.from
+      - note.surfaces
+      - note.reach
+      - note.walked
+      - formula.links
+    sort:
+      - property: note.order
+        direction: ASC
+  - type: table
+    name: By pillar
+    groupBy:
+      property: note.pillar
+      direction: ASC
+    order:
+      - file.name
+      - note.summary
+    sort:
+      - property: note.order
+        direction: ASC
+  - type: table
+    name: Walked live
+    filters:
+      and:
+        - note.walked
+    order:
+      - file.name
+      - note.walked
+      - note.walk
+    sort:
+      - property: note.walked
+        direction: DESC
+  - type: table
+    name: Astrolabe's layer
+    filters:
+      and:
+        - note.from == "Astrolabe"
+    order:
+      - file.name
+      - note.pillar
+      - note.reach
+    sort:
+      - property: note.order
+        direction: ASC
+  - type: table
+    name: On the phone
+    filters:
+      and:
+        - note.surfaces.contains("mobile")
+    order:
+      - file.name
+      - note.reach
+    sort:
+      - property: note.order
+        direction: ASC
+  - type: table
+    name: Links to project docs
+    filters:
+      and:
+        - file.links.contains(link("project-docs"))
+    order:
+      - file.name
+      - note.pillar
+    sort:
+      - property: note.order
+        direction: ASC

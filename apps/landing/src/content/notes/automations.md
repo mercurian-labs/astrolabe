@@ -1,12 +1,15 @@
 ---
 title: Automations
 pillar: Shipping
-summary: Scheduled runs, signed GitHub webhooks, and pull request babysitting that wake agents automatically when work arrives.
-order: 14
+summary: Agents that start on a schedule or a webhook, and wake when their pull request's checks finish or someone comments.
+order: 21
+from: T3 Code
+surfaces: [web, desktop]
+reach: Settings → Scheduled tasks
 ---
 
-Not every task needs you to open a chat tab first. Automations let [[agents|agents @triggers]] start on three predictable triggers: a recurring schedule such as weekday mornings, a signed GitHub webhook when a pull request opens, or a watch on an open pull request that wakes the agent when checks fail or a reviewer comments.
+Not every task needs you to open a chat first. A scheduled task runs a prompt on a timer, such as every weekday morning, or when a webhook calls it. An [[agents|agent @started_by]] can also watch its own pull request and wake when checks finish or a reviewer comments.
 
-Automated threads run the same reusable [[skills|skills @executes]] you use interactively, so triage, code review, and test fixes follow your team's documented conventions rather than ad hoc prompts.
+Scheduled runs use the same [[skills|skills @runs]] you use by hand, so triage, review and test fixes follow your team's conventions instead of one-off prompts. Each run is an ordinary thread, with its work log, branch and pull requests, which join their [[change-groups|change groups @lands_in]].
 
-Every automated run stays visible in the workspace with its full work log, branch checkout, and resulting pull requests linked into [[change-groups|change groups @tracks]]. You keep review and merge authority while routine follow-ups happen while you focus elsewhere.
+For work in stages, such as triage, a fix, your approval and a release, workflows chain agents, plain code, schedules, webhooks, issue and pull request events, and questions to you into one run that survives restarts. Workflows are an early Labs feature.

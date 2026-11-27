@@ -12,16 +12,17 @@ import plate from "../data/gemini-plate.json";
               </div>
               <p class="body head__aside" data-reveal>
                 Giant prompt files rot fast. In Astrolabe, your team’s decisions, invariants and plans live
-                as small, linked Markdown notes in git, modeled on Obsidian. Agents read the links before
-                they start, write down what they worked out as reviewable <WikiLink to="amendments">amendments</WikiLink> in pull requests, and never merge without you.
+                as small, linked Markdown <WikiLink to="project-docs">notes beside the code</WikiLink>, in any folder of a
+                project, in Obsidian’s formats. Agents read the links before they start, and what they work out
+                reaches review with the code it describes.
               </p>
               <Frontispiece plate={plate} />
             </div>
 
             <article class="surface" aria-labelledby="surface-wikis">
               <div class="surface__title">
-                <p class="tag">Live edits</p>
-                <h3 id="surface-wikis" class="h3">Every edit is an amendment.</h3>
+                <p class="tag">Agent edits</p>
+                <h3 id="surface-wikis" class="h3">Docs are reviewed with the code.</h3>
               </div>
               <div class="surface__ui">
           <figure class="window">
@@ -113,17 +114,18 @@ import plate from "../data/gemini-plate.json";
               </div>
               <div class="surface__desc">
                 <p>
-                  Ask Claude to bring a page up to date and you watch it edit: its words tinted, what it
-                  removes ghosted, its cursor named. Your own edits wait until its turn finishes, so neither
-                  overwrites the other.
+                  Ask Claude to bring a page up to date and it edits the note like code, with its own file
+                  tools, on the thread’s branch. If a turn leaves a base broken or a link ambiguous, Astrolabe
+                  tells the agent, and it fixes them in its next turn.
                 </p>
                 <p>
-                  Each edit lands as an <WikiLink to="amendments" rel="governs">amendment</WikiLink> in a pull request, and you can revert any one on its own.
-                  The wiki changes only when a person merges, or alongside code inside <WikiLink to="change-groups" rel="merges-with">change groups</WikiLink>.
+                  Those edits reach review in the thread’s pull request, beside the code they describe. Your own
+                  edits on a hosted main branch wait in a <WikiLink to="drafts" rel="governs">draft</WikiLink> until you open one, and docs and code
+                  that make one effort travel together in <WikiLink to="change-groups" rel="reviewed_in">change groups</WikiLink>.
                 </p>
                 <p class="surface__note">
-                  Agents edit through the app’s wiki tools, none of which can merge. Verified with Claude Code
-                  today; any agent that calls Astrolabe’s wiki tools can use them.
+                  Agents use their own file tools in the folders their thread has, so any agent that can edit
+                  files can keep docs current.
                 </p>
                 <a class="link" href="/download">Download Astrolabe<svg class="arw" aria-hidden="true"><use href="#i-arrow" /></svg></a>
               </div>

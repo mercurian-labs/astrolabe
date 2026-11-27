@@ -56,6 +56,9 @@ const outgoingNodes = note.outgoing.map((item, index) => {
   return { ...item, x: outX, y, midY };
 });
 
+// Each walk is a feature file of verify-astrolabe, the skill that drives the app to prove it.
+const walkUrl = (feature: string) =>
+  `https://github.com/mercurian-labs/astrolabe/blob/main/.agents/skills/verify-astrolabe/features/${feature}.md`;
 const shortLabel = (text: string) => (text.length > 15 ? `${text.slice(0, 14)}â€¦` : text);
 ---
 
@@ -86,6 +89,30 @@ const shortLabel = (text: string) => (text.length > 15 ? `${text.slice(0, 14)}â€
       </div>
 
       <p class="note__lead">{note.summary}</p>
+      <dl class="note__props" aria-label="Properties">
+        <div><dt>pillar</dt><dd>{note.pillar}</dd></div>
+        <div><dt>from</dt><dd>{note.from}</dd></div>
+        <div>
+          <dt>surfaces</dt>
+          <dd class="note__chips">{note.surfaces.map((surface) => <span class="note__chip">{surface}</span>)}</dd>
+        </div>
+        <div><dt>reach</dt><dd>{note.reach}</dd></div>
+        {
+          note.walk && (
+            <div>
+              <dt>walk</dt>
+              <dd class="note__chips">
+                {note.walk.map((feature) => (
+                  <a class="note__chip note__chip--link" href={walkUrl(feature)}>
+                    {feature}.md
+                  </a>
+                ))}
+              </dd>
+            </div>
+          )
+        }
+        <div><dt>walked</dt><dd>{note.walked ?? "not yet"}</dd></div>
+      </dl>
     </div>
 
     <div class="note__body">

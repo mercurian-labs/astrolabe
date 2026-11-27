@@ -1,12 +1,16 @@
 ---
 title: Staleness markers
 pillar: Understanding
-summary: Automatic drift detection on kept visual stories that flags any card whose cited file or symbol has changed or disappeared.
-order: 13
+summary: A kept board marks any code card whose cited file has changed since, or is gone from the project.
+order: 5
+from: Astrolabe
+surfaces: [web, desktop]
+reach: Code cards on a kept canvas
+walk: [canvas, project-docs]
 ---
 
-Most architecture diagrams die within a month of being drawn because nobody notices when the code underneath moves on. Staleness markers close that loop automatically on every board kept from [[visual-stories|visual stories @guards]].
+Diagrams die quietly: the code moves on and nobody notices the picture is wrong. Once you keep a [[canvases|canvas @guards]], each code card on it checks its citation against the project.
 
-Each card on a kept canvas records the files, symbols, and line spans cited when the agent or author built it. As commits land in the repository, Astrolabe checks those citations against the [[code-index|code index @watches]]. If a referenced function is renamed, edited substantially, or deleted, the affected card marks itself stale right on the board.
+A card whose file changed since the commit it cites says **Changed since this commit**. One whose file left the project's head says **Gone from the project's head**. Cards that still match stay quiet.
 
-Because boards live inside [[wikis|wikis @kept-in]], stale markers show up during review and maintenance, letting you ask an agent to re-verify the diagram against the new code instead of trusting an outdated picture.
+That makes a kept board safe to come back to. When a card is marked, ask an agent to redraw that part from today's code, and the [[json-canvas|JSON Canvas @reads]] file in the project gets the update like any other change.

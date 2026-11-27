@@ -1,12 +1,16 @@
 ---
 title: Change groups
 pillar: Shipping
-summary: Bundle code pull requests, wiki amendments, and visual stories from multiple threads into one coordinated review unit.
-order: 10
+summary: The pull requests and threads that make up one effort, across repositories, with the docs side checked against the code.
+order: 20
+from: Astrolabe
+surfaces: [web, desktop, mobile]
+reach: Icon rail → Changes
+walk: [pull-requests]
 ---
 
-A single feature often spans several threads, multiple repositories, and documentation updates. Reviewing those pull requests in isolation makes it easy for docs to fall behind or for half a change to merge without its counterpart. Change groups tie them together into one unit of review.
+One feature can mean several pull requests in several repositories, plus the change that documents them. Reviewed one at a time, half a change merges without the other, or the docs quietly fall behind. **Changes** lists the pull requests on your hosts, and change groups lead the list.
 
-A change group gathers pull requests produced by parallel [[agents|agents @collects]] alongside any [[amendments|wiki amendments @bundles]] and kept [[visual-stories|visual stories @ships]]. Each pull request still lives and gets reviewed in its own repository, while the group tracks whether every piece is ready and flags when documentation has fallen behind the latest commits.
+A group is the pull requests and [[agents|threads @gathers]] that make up one effort: a thread's own pull requests, its forks' and helpers', or ones sharing an issue key. A pull request opened from your [[drafts|draft @documents_with]] counts as its documentation. Each group says where it stands: **In sync**, **Docs behind**, **Waiting on code**, **Docs missing** or **Merged**.
 
-Turning on **Merge with the code** ensures updates to [[wikis|wikis @updates]] merge automatically when the code pull requests land, keeping team knowledge synchronized with main.
+A group's tab lists its members and why each is there. Add a pull request or a thread, accept or dismiss what an agent suggests, and start a thread to update docs that fell behind. **Open as a tab group** opens its threads and pull requests together. Agents can read and suggest groups too, and [[automations|automations @feeds]] land their pull requests here.

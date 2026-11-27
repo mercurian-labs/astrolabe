@@ -1,12 +1,16 @@
 ---
 title: Bases
 pillar: Knowledge
-summary: Live YAML-defined views that filter wiki notes, typed links, and code index facts for both people and agent skills.
-order: 6
+summary: Saved questions over a project's files, in Obsidian's Bases format, that read typed links and code facts too.
+order: 13
+from: Astrolabe
+surfaces: [web, desktop, mobile]
+reach: Any .base file, or a base code block in a note
+walk: [project-docs]
 ---
 
-A Base is a live query saved as a plain YAML file inside [[wikis|wikis @lives-in]], compatible with Obsidian's Base format. Instead of maintaining manual index pages that drift out of date, a Base computes its table on demand from the current state of the vault and repository.
+A base is a saved question over every file in a project: which files, filtered, sorted and grouped by their properties, links and formulas. It uses Obsidian's Bases format, so a base written in Obsidian works here and the other way round. Results are worked out each time you look, so an index never drifts.
 
-Astrolabe extends Bases to read [[typed-links|typed links @reads]] and combine them with facts from the [[code-index|code index @queries]]. Before refactoring a core rule, you can open a Base that lists every note linked with `@depends-on` or `@decided-in`, sorted by last change, and preview each referencing line immediately.
+A base spans every folder of the project, with `file.root` to keep one. Views can be tables, cards, lists, boards or maps, and a `.base` file edits in place, from columns and filters to a note's properties in its cells.
 
-Bases are not only for human browsing. They act as a live knowledge backend that [[skills|skills @powers]] query at runtime, returning a focused, deterministic slice of team knowledge right when an agent needs it.
+Astrolabe adds what Obsidian can't see: [[typed-links|link types @reads]], and, with the [[code-index|code index @reads]] on, each code file's language, package, tests and imports. [[skills|Skills @used_by]] can run a base to pull exactly the notes a job needs. The table of notes on this site is a base too, kept as `product-map.base` beside these [[project-docs|notes @part_of]].

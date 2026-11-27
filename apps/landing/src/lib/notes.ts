@@ -1,14 +1,34 @@
 // Build-time loader and wikilink graph resolver for src/content/notes/*.md.
 import type { MarkdownInstance } from "astro";
 
-export const PILLARS = ["Understanding", "Code", "Knowledge", "Agents", "Shipping"] as const;
+export const PILLARS = [
+  "Understanding",
+  "Code",
+  "Knowledge",
+  "Agents",
+  "Workspace",
+  "Shipping",
+] as const;
 export type Pillar = (typeof PILLARS)[number];
 
+export const SURFACES = ["web", "desktop", "mobile"] as const;
+export type Surface = (typeof SURFACES)[number];
+
+// The properties a note carries, as Obsidian and Astrolabe read them (product-map.base shows them).
 export interface NoteFrontmatter {
   title: string;
   pillar: Pillar;
   summary: string;
   order: number;
+  /** Astrolabe's own layer, or what it inherits from T3 Code. */
+  from: "Astrolabe" | "T3 Code";
+  surfaces: Surface[];
+  /** Where a person finds it in the app. */
+  reach: string;
+  /** The verify-astrolabe feature files that walk it. */
+  walk?: string[];
+  /** The day a live walk last proved it, as YYYY-MM-DD. */
+  walked?: string;
 }
 
 export interface NoteLink {
@@ -54,7 +74,7 @@ const rawModules = import.meta.glob<string>("../content/notes/*.md", {
 
 const CODE_BLOCK_RE = /(<pre\b[^>]*>[\s\S]*?<\/pre>|<code\b[^>]*>[\s\S]*?<\/code>)/gi;
 const WIKILINK_RE = /\[\[([^\]|]+?)(?:\|([^\]]+?))?\]\]/g;
-const REL_SUFFIX_RE = /^(.*?)\s+@([a-z0-9-]+)$/i;
+const REL_SUFFIX_RE = /^(.*?)\s+@([a-z0-9_-]+)$/i;
 
 function slugFromPath(filePath: string): string {
   const name = filePath.split("/").pop();
@@ -76,6 +96,27 @@ function isPillar(value: unknown): value is Pillar {
   return typeof value === "string" && (PILLARS as readonly string[]).includes(value);
 }
 
+const isStringList = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === "string");
+
+function propertyProblem(fm: NoteFrontmatter): string | null {
+  if (typeof fm?.title !== "string") return "title";
+  if (!isPillar(fm.pillar)) return `pillar (one of ${PILLARS.join(", ")})`;
+  if (typeof fm.summary !== "string") return "summary";
+  if (typeof fm.order !== "number") return "numeric order";
+  if (fm.from !== "Astrolabe" && fm.from !== "T3 Code") return 'from ("Astrolabe" or "T3 Code")';
+  if (
+    !isStringList(fm.surfaces) ||
+    !fm.surfaces.every((s) => (SURFACES as readonly string[]).includes(s))
+  )
+    return `surfaces (a list of ${SURFACES.join(", ")})`;
+  if (typeof fm.reach !== "string") return "reach";
+  if (fm.walk !== undefined && !isStringList(fm.walk)) return "walk (a list)";
+  if (fm.walked !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(String(fm.walked)))
+    return 'walked (a quoted "YYYY-MM-DD")';
+  return null;
+}
+
 interface RawNoteMeta {
   slug: string;
   frontmatter: NoteFrontmatter;
@@ -92,15 +133,9 @@ for (const [filePath, doc] of Object.entries(compiledModules)) {
     throw new Error(`Missing raw Markdown source for note "${slug}".`);
   }
   const fm = doc.frontmatter;
-  if (
-    typeof fm?.title !== "string" ||
-    !isPillar(fm.pillar) ||
-    typeof fm.summary !== "string" ||
-    typeof fm.order !== "number"
-  ) {
-    throw new Error(
-      `Invalid frontmatter in "${slug}.md": expected title, valid pillar, summary, and numeric order.`,
-    );
+  const problem = propertyProblem(fm);
+  if (problem) {
+    throw new Error(`Invalid frontmatter in "${slug}.md": expected ${problem}.`);
   }
   rawEntries.set(slug, { slug, frontmatter: fm, doc, raw });
 }

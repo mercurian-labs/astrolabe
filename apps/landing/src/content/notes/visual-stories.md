@@ -1,12 +1,16 @@
 ---
 title: Visual stories
 pillar: Understanding
-summary: Interactive step-by-step canvases where agents explain how a system works, what a change moved, and what users see.
+summary: Agents explain a change as a picture you can check, a canvas of cards and arrows or a step-through graph of the code it touched.
 order: 1
+from: Astrolabe
+surfaces: [web, desktop, mobile]
+reach: Ask the agent in any thread
+walk: [canvas, code-graph]
 ---
 
-A diff shows which lines moved, not what happened to the system. Visual stories let an agent lay out a change on an interactive canvas in three views: **System** for how the parts fit, **Change** for what the pull requests moved, and **Effect** for what a person using the software will notice.
+A diff shows which lines moved, not what happened to the system. In Astrolabe you can ask an agent to show its work, and it answers with a picture instead of another wall of prose.
 
-Every card in a visual story is grounded in real repository evidence. While drawing, the agent queries the [[code-index|code index @uses]] and [[language-servers|language servers @uses]] to cite exact files, symbols, and line numbers. Clicking any card opens that file at the cited line so you can verify the claim directly instead of taking prose on faith.
+There are two kinds. A [[canvases|canvas @shown_as]] is a board of cards, groups and arrows, laid out for you, where a code card cites a file and line. A [[code-graph|code graph story @shown_as]] walks the files a change touched one step at a time, with a caption per step and **Previous step** / **Next step** to move through it.
 
-Boards are stored in open [[json-canvas|JSON Canvas @format]] files and can be edited by hand before you keep them in [[wikis|wikis @kept-in]] beside the code. Once kept, [[staleness-markers|staleness markers @guards]] flag any card whose cited code later moves or disappears.
+Both are grounded in the same tools you use. The agent reads the [[code-index|code index @uses]] and asks the [[language-servers|language servers @uses]] before it draws, and clicking a code card opens that file at the cited line. Keep a board you want to remember in the project, where [[staleness-markers|staleness markers @guarded_by]] mark any card whose code later changes.

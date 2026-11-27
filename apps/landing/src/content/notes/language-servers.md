@@ -1,12 +1,16 @@
 ---
 title: Language servers
 pillar: Code
-summary: Shared LSP instances that give live hover types, definitions, diagnostics, and references to both your editor and coding agents.
-order: 3
+summary: The same language servers answer you in the editor and your agents in their threads, on the same checkout.
+order: 8
+from: Astrolabe
+surfaces: [web, desktop]
+reach: Any file in Projects, once you trust the project
+walk: [repositories]
 ---
 
-Point at a symbol in Astrolabe and its language server shows its signature, documentation, and diagnostics. Jump to a definition or list every reference in the repository. When an agent needs the same answer, it queries the exact same language server on the exact same checkout instead of guessing from partial file reads.
+Point at a name and its language server shows what it is. Go to its definition, find every reference, rename it, and see problems as you type. A project's language servers start once you trust it, because they run code from the project.
 
-Language servers pair directly with the [[code-index|code index @pairs-with]]. The index handles fast branch-wide structure and import graphs, while LSP provides full semantic accuracy for TypeScript, Python, Rust, Go, and other languages. Each server runs scoped to its branch inside [[worktrees|git worktrees @runs-per]], so type checks and references always match the checkout an agent is modifying.
+An agent that needs the same answer asks the same server at the same checkout, instead of guessing from the lines it happened to read, and its work log shows what it found. Answers come from the branch in front, so each of your [[worktrees|worktrees @scoped_to]] gets its own.
 
-Every definition lookup and reference trace appears in the agent work log and helps ground [[visual-stories|visual stories @grounds]] in verified symbols rather than memory.
+Astrolabe sets up servers for TypeScript, Python, Rust, C and C++, Java, Swift, Elixir and more, configured per project. Inlay hints, code lens, inline diagnostics and semantic colours are switches under Appearance. Servers pair with the [[code-index|code index @pairs_with]] and power the editor in [[projects|Projects @powers]].

@@ -1,12 +1,17 @@
 ---
 title: Typed links
 pillar: Knowledge
-summary: Plain-Markdown wikilinks with inline relationship tags like @depends-on that turn prose notes into a queryable graph.
-order: 5
+summary: A link can say what it means, with an @ word in its text, and bases can ask for links of a type.
+order: 12
+from: Astrolabe
+surfaces: [web, desktop, mobile]
+reach: "Type @ inside a link"
+walk: [project-docs]
+walked: "2026-11-27"
 ---
 
-A plain link tells you two notes are related, but not how. Astrolabe extends standard wikilink syntax with an inline relationship tag written directly in the Markdown: `[[Rounding|rounding @depends-on]]`. The file remains readable plain text, and existing tools like Obsidian still follow the link cleanly.
+A plain link says two notes are related, not how. In Astrolabe a link can carry a type: add an `@` word to its display text, as in `[[Rounding|the rounding rule @depends_on]]`. Types can be anything, a link can have several, and typing `@` inside a link suggests the ones the project already uses.
 
-Typed links live inside [[wikis|wikis @part-of]] and give every connection explicit meaning such as `@depends-on`, `@decided-in`, `@guards`, or `@uses`. On the page, the relation renders as a quiet label beside the link without cluttering the prose.
+When you read the note, the word stays where you wrote it, marked, without its `@`. Hovering the link previews the note and its types. The file stays plain Markdown, so Obsidian keeps the link working and simply shows the word.
 
-Because the relationship sits right in the Markdown, [[bases|Bases @enables]] can filter the vault by link type to answer concrete questions like every module that depends on a billing invariant. Those same typed edges guide [[skills|skills @guides]] so agents traverse only the dependencies a workflow actually needs.
+Types turn [[project-docs|project docs @structures]] into a graph you can ask questions of. [[bases|Bases @queried_by]] add `file.linksOfType()` and `file.backlinksOfType()`, so a base can list everything that depends on a note. Every link on this site is typed the same way: hover one to see.

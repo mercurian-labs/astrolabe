@@ -1,12 +1,17 @@
 ---
 title: JSON Canvas
 pillar: Understanding
-summary: The open, plain-text file format behind Astrolabe canvases so visual stories live cleanly in git and open in Obsidian.
-order: 12
+summary: The open, plain-text format behind every canvas, so boards diff in git and open in Obsidian unchanged.
+order: 4
+from: Astrolabe
+surfaces: [web, desktop, mobile]
+reach: Any .canvas file in a project
+walk: [canvas]
+walked: "2026-11-27"
 ---
 
-Proprietary whiteboard formats trap architecture diagrams outside the repository, where they go stale and cannot be diffed or reviewed alongside code. Astrolabe stores [[visual-stories|visual stories @format]] as standard JSON Canvas files, an open plain-text specification supported natively by Obsidian and other canvas tools.
+Whiteboard tools that keep diagrams in their own format leave them outside the repository, where they go stale and can't be reviewed. Astrolabe writes every [[canvases|canvas @format_of]] as a JSON Canvas file, the open format Obsidian uses.
 
-Because every card, section, edge, and bend coordinate is structured JSON, a board commits cleanly into [[wikis|wikis @stored-in]], travels through pull requests, and stays readable even without Astrolabe installed. You can refine layout by hand on desktop or phone and open the exact same file in Obsidian at any time.
+Files are written the way Obsidian writes them, so a board diffs cleanly, travels through a pull request, and opens in Obsidian as it is. Astrolabe's own extras sit under a key Obsidian leaves alone.
 
-Cards also store lightweight symbol and file references in metadata, which allows [[staleness-markers|staleness markers @tracks]] to verify whether the underlying code still matches what the diagram describes.
+Cards keep the file, line and commit they cite, which is what lets [[staleness-markers|staleness markers @enables]] notice when the code moves on. A `.canvas` file anywhere in a project opens as a board among your [[project-docs|project docs @part_of]].
