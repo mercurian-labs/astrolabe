@@ -1,8 +1,8 @@
 # Product analytics
 
 The server owns analytics delivery, opt-out, and identity for every connected client. Clients never
-load the PostHog browser SDK, PostHog person profiles stay disabled, and visiting hosted web without
-an authenticated connection does not count as product use.
+load an analytics browser SDK, and visiting hosted web without an authenticated connection does not
+count as product use.
 
 ## Identity
 
@@ -29,7 +29,7 @@ an authenticated connection does not count as product use.
 ## Collection boundary and delivery
 
 - Astrolabe ships with no ingest endpoint or key, so the server records and sends nothing until
-  `T3CODE_POSTHOG_KEY` and `T3CODE_POSTHOG_HOST` are both set. Agent feedback, which travels the
+  `T3CODE_TELEMETRY_KEY` and `T3CODE_TELEMETRY_HOST` are both set. Agent feedback, which travels the
   same way, has no Labs row in Astrolabe's clients.
 
 - Payloads stay strictly to product metadata, closed contract enums, and normalized measurements:

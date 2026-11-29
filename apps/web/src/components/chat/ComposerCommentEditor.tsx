@@ -1,6 +1,15 @@
 /* oxlint-disable t3code/no-untranslated-copy -- Astrolabe-only copy, shipped in English. */
 import type { EnvironmentId } from "@t3tools/contracts";
-import { use, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import {
+  use,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type ReactNode,
+  type Ref,
+  type RefObject,
+} from "react";
 
 import {
   SpeechTextField,
@@ -11,6 +20,12 @@ import { textDirection } from "~/textDirection";
 
 import { ComposerContextActionsContext } from "../composerContextActions";
 import { Button } from "../ui/button";
+
+/** Lets the popover finish a running dictation, instead of discarding it, when it is dismissed. */
+export type ComposerCommentDictation = {
+  /** False when nothing is being dictated; otherwise `settle` gets the comment once it is transcribed. */
+  finish: (settle: (comment: string) => void) => boolean;
+};
 
 /** A comment on something going into the composer: a quote or a board. */
 export function ComposerCommentEditor({
@@ -23,6 +38,7 @@ export function ComposerCommentEditor({
   speechOwnerKey,
   speechEnvironmentId,
   inputRef,
+  dictationRef,
   onSubmit,
   onSubmitAndSend,
   onCancel,
@@ -39,6 +55,7 @@ export function ComposerCommentEditor({
   /** Dictates here when the composer has no environment of its own. */
   speechEnvironmentId?: EnvironmentId | undefined;
   inputRef?: RefObject<HTMLTextAreaElement | null>;
+  dictationRef?: Ref<ComposerCommentDictation>;
   onSubmit: (comment: string) => boolean;
   onSubmitAndSend?: (comment: string) => boolean;
   onCancel: () => void;
@@ -65,6 +82,7 @@ export function ComposerCommentEditor({
       saveLabel={saveLabel}
       extraActions={extraActions}
       textareaRef={textareaRef}
+      dictationRef={dictationRef}
       speech={speech}
       onCommentChange={updateComment}
       onSubmit={onSubmit}
@@ -97,6 +115,7 @@ function CommentEditorBody({
   saveLabel,
   extraActions,
   textareaRef,
+  dictationRef,
   speech,
   onCommentChange,
   onSubmit,
@@ -112,6 +131,7 @@ function CommentEditorBody({
   saveLabel: string;
   extraActions: ReactNode;
   textareaRef: RefObject<HTMLTextAreaElement | null>;
+  dictationRef: Ref<ComposerCommentDictation> | undefined;
   speech: TextFieldSpeech | null;
   onCommentChange: (comment: string) => void;
   onSubmit: (comment: string) => boolean;
@@ -125,6 +145,13 @@ function CommentEditorBody({
     onVoiceSetupOpenChange?.(setupOpen);
     return () => onVoiceSetupOpenChange?.(false);
   }, [onVoiceSetupOpenChange, setupOpen]);
+  useImperativeHandle(dictationRef, () => ({
+    finish: (settle) => {
+      if (!speech || !speech.blocksSubmission || speech.preparing) return false;
+      speech.submitAfterDictation(settle);
+      return true;
+    },
+  }));
   const afterDictation = (action: (text: string) => void) => {
     if (speech) speech.submitAfterDictation(action);
     else action(comment);
