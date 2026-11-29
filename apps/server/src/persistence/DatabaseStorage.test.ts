@@ -207,16 +207,19 @@ it.effect(
     }).pipe(Effect.provide(testConfig.pipe(Layer.provideMerge(NodeServices.layer)))),
 );
 
+// Astrolabe: ThreadPurge erases deleted threads, so the versioned compaction stamp runs the pass
+// without waiting six hours while leaving deleted-thread rows to ThreadPurge.
 it.effect(
-  "purges threads deleted before upgrading without waiting for the next six-hour pass",
+  "runs a v2 compaction pass after upgrading without waiting six hours and leaves deleted threads to ThreadPurge",
   () =>
     Effect.gen(function* () {
       yield* TestClock.setTime(startupTime);
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const config = yield* ServerConfig.ServerConfig;
+      const v2TimestampPath = path.join(path.dirname(config.dbPath), "compacted-at-v2");
       yield* fs.makeDirectory(path.dirname(config.dbPath), { recursive: true });
-      // The previous version compacted a minute ago, but never purged deleted threads.
+      // The previous version compacted a minute ago under the unversioned stamp.
       yield* fs.writeFileString(
         path.join(path.dirname(config.dbPath), "compacted-at"),
         String(startupTime - minute),
@@ -254,7 +257,8 @@ it.effect(
 
         yield* TestClock.adjust(5 * minute);
 
-        assert.equal(yield* contentRows, 0);
+        assert.isTrue(yield* fs.exists(v2TimestampPath));
+        assert.equal(yield* contentRows, 1);
       }).pipe(
         Effect.provide(
           DatabaseStorage.layer.pipe(
