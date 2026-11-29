@@ -858,6 +858,8 @@ it("a mounted thread view lets go of the thread structures it has replaced", asy
     shown.push(new WeakRef(appAtomRegistry.get(structureAtom)!.projection));
     await open(other.id, "Answer 2 for other.");
   }
+  // Two passes clear V8/Oilpan cross-heap references that survive a single GC cycle.
+  await cdp().send("HeapProfiler.collectGarbage");
   await cdp().send("HeapProfiler.collectGarbage");
 
   // The thread keeps its latest structure, and the timeline may remember the one before it.
