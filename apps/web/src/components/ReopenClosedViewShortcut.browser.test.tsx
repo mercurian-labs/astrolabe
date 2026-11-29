@@ -86,7 +86,6 @@ import { useClosedViewStore } from "../closedViewStore";
 import { allTabs, startingArrangement } from "../panes/arrangement";
 import { workspace } from "../panes/workspace";
 import {
-  ISSUES_PANEL_REF,
   PULL_REQUESTS_PANEL_REF,
   selectThreadRightPanelState,
   useRightPanelStore,
@@ -387,44 +386,6 @@ describe("root reopen shortcut", () => {
       expect(useClosedViewStore.getState().entries).toEqual([]);
     },
   );
-  it("includes the reopened issue selection in the /issues URL", async () => {
-    setup();
-    const issueSurface = {
-      id: "issue:remote:project-1:github:github.com:pingdotgg/t3code:42" as const,
-      kind: "issue" as const,
-      environmentId: "remote",
-      projectId: "project-1",
-      tracker: "github",
-      host: "github.com",
-      scope: "pingdotgg/t3code",
-      key: "42",
-    };
-    useClosedViewStore.getState().remember({
-      kind: "panel-tab",
-      threadRef: ISSUES_PANEL_REF,
-      surface: issueSurface,
-    });
-    await using _view = await renderShortcut();
-
-    await act(() => {
-      press();
-    });
-
-    expect(state.navigate).toHaveBeenCalledWith(
-      expect.objectContaining({
-        to: "/issues",
-        search: expect.objectContaining({
-          selectedEnvironmentId: "remote",
-          selectedProjectId: "project-1",
-          selectedHost: "github.com",
-          tracker: "github",
-          scope: "pingdotgg/t3code",
-          key: "42",
-        }),
-      }),
-    );
-  });
-
   it("reopens a closed pull request tab from another route with saved list preferences and no foreign search params", async () => {
     setup();
     window.localStorage.removeItem("t3.pullRequests.preferences");
