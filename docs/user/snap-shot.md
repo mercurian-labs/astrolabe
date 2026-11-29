@@ -10,7 +10,7 @@ Available in the desktop app on **macOS**, **Windows**, and **Linux (Wayland)** 
    - **macOS**: Requires Screen Recording (and Accessibility only if **Include app text** is enabled).
    - **Windows**: No extra permissions required.
    - **Linux (Wayland)**: Uses a compositor-specific helper/extension (see below).
-2. Switch to any window and press the shortcut (default on macOS/Windows: **both Shift keys together**). T3 Code attaches the capture to your active draft (or starts a new draft) and brings itself to the front.
+2. Switch to any window and press the shortcut (default on macOS/Windows: **both Shift keys together**). Astrolabe attaches the capture to your active draft (or starts a new draft) and brings itself to the front.
 
 - **Include app text**: Toggle in **Settings → SnapShots** to include or omit accessibility tree data (not every app exposes document/terminal contents; slow apps fall back to screenshot-only).
 - **Sound, flash, and animation**: Each can be toggled independently in Settings.

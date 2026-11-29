@@ -78,7 +78,6 @@ uses an old name, change the test to the Astrolabe name; don't revert the source
 - `scripts/mobile-showcase.ts`, `.github/workflows/mobile-android-apk.yml`,
   `.agents/skills/test-t3-mobile/`: package id and deep-link scheme. The showcase also builds the
   production variant's `Astrolabe` Xcode workspace, scheme and product.
-- `apps/mobile/scripts/measure-renders.mts`: the `--scheme` default.
 
 ### Desktop ids, schemes, profile
 
@@ -300,11 +299,11 @@ Upstream adds new "T3 Code" strings often. Change them in the merge commit.
 
 ### Product analytics
 
-Upstream's server sends product events to T3 Code's own ingest with T3 Code's PostHog key. Astrolabe
+Upstream's server sends product events to T3 Code's own ingest with T3 Code's telemetry key. Astrolabe
 removes both defaults in `apps/server/src/telemetry/AnalyticsService.ts` (`Config.withDefault("")`),
 and `enabledAtStartup` needs both set before it reads upstream's `T3CODE_TELEMETRY_ENABLED` option,
-CI default and `DO_NOT_TRACK`, so it records and sends nothing until `T3CODE_POSTHOG_KEY` and
-`T3CODE_POSTHOG_HOST` are set. Keep that on every sync.
+CI default and `DO_NOT_TRACK`, so it records and sends nothing until `T3CODE_TELEMETRY_KEY` and
+`T3CODE_TELEMETRY_HOST` (`ASTROLABE_TELEMETRY_KEY` / `ASTROLABE_TELEMETRY_HOST`) are set. Keep that on every sync.
 
 Agent feedback (upstream's reports to the T3 team) travels through the same service, so it sends
 nothing either. Its mode stays off by default and clients show no control for it: the Labs rows on
@@ -355,6 +354,9 @@ Deletion still leaves:
   that reconnects through a full snapshot, until the thread is opened there;
 - the agent's own session files, such as `~/.codex` and `~/.claude`;
 - work delegated to a linked environment, which is a thread on that machine;
+- workflow-owned snapshots of a thread's title, URL, or step output in surviving workflow runs
+  (`workflow_runs.subject_json` / `subject_url`, `workflow_run_references.title`, and
+  `workflow_steps.said` / `result_json` / `detail`);
 - ids, statuses and timestamps in effect and receipt rows;
 - the pre-0.1.0 `state.sqlite`, until `astrolabe doctor` removes it.
 
