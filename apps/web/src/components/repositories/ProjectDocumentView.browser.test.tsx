@@ -23,6 +23,7 @@ const environmentId = EnvironmentId.make("docs-browser");
 const projectId = ProjectId.make("proj");
 
 const data = vi.hoisted(() => ({
+  generation: 0,
   roots: [] as unknown[],
   notes: new Map<string, unknown>(),
   indexes: new Map<string, unknown>(),
@@ -37,7 +38,7 @@ const data = vi.hoisted(() => ({
 vi.mock(import("~/state/wiki"), async () => {
   const { AsyncResult, Atom } = await import("effect/reactivity");
   const answer = Atom.family((key: string) => {
-    const [kind, input] = JSON.parse(key) as [string, { wikiId: string; name?: string }];
+    const [, kind, input] = JSON.parse(key) as [number, string, { wikiId: string; name?: string }];
     const value =
       kind === "note"
         ? data.notes.get(`${input.wikiId}${input.name}`)
@@ -67,7 +68,7 @@ vi.mock(import("~/state/wiki"), async () => {
     (kind: string) =>
     ({ input }: { readonly input: Record<string, unknown> }) => {
       data.reads.push({ kind, input });
-      return answer(JSON.stringify([kind, input]));
+      return answer(JSON.stringify([data.generation, kind, input]));
     };
   return {
     wikiEnvironment: {
@@ -85,16 +86,19 @@ vi.mock(import("~/state/wiki"), async () => {
 });
 vi.mock(import("~/state/projectRoots"), async () => {
   const { AsyncResult, Atom } = await import("effect/reactivity");
-  const roots = Atom.make(AsyncResult.success({ roots: data.roots }));
+  const roots = Atom.family((_generation: number) =>
+    Atom.make(AsyncResult.success({ roots: [...data.roots] })),
+  );
   const indexes = Atom.family((key: string) => {
-    const { reads } = JSON.parse(key) as {
+    const [, raw] = JSON.parse(key) as [number, string];
+    const { reads } = JSON.parse(raw) as {
       reads: Array<{ key: string; input: { wikiId: string } }>;
     };
     return Atom.make(reads.map(({ key: root, input }) => [root, data.indexes.get(input.wikiId)]));
   });
   return {
-    projectRootsEnvironment: { list: () => roots } as never,
-    projectIndexesAtom: indexes as never,
+    projectRootsEnvironment: { list: () => roots(data.generation) } as never,
+    projectIndexesAtom: ((key: string) => indexes(JSON.stringify([data.generation, key]))) as never,
   };
 });
 vi.mock(import("~/state/worktrees"), async (original) => ({
@@ -175,6 +179,7 @@ const index = (
   }) as unknown as WikiIndexResult;
 
 function setup({ hosted = false } = {}) {
+  data.generation += 1;
   data.written.length = 0;
   data.reads.length = 0;
   data.assets.length = 0;
@@ -184,14 +189,11 @@ function setup({ hosted = false } = {}) {
     worktrees: [{ path: "/dev/app", isMain: true, branch: "main" }],
     setAside: [],
   };
-  // The roots' answer holds this array, made once with the mock.
-  data.roots.splice(
-    0,
-    data.roots.length,
+  data.roots = [
     root("app", "/dev/app", "workspace", hosted),
     root("lib", "/dev/lib"),
     root("docs", "/dev/docs"),
-  );
+  ];
   data.indexes = new Map([
     [
       "proj:app",
