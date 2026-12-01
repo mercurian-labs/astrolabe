@@ -446,8 +446,11 @@ function SidebarUpdateControl({ inRail }: { inRail: boolean }) {
           ? { status: "downloading", percent: state.downloadPercent }
           : { status: "waiting" };
     return (
-      <SidebarMenuItem className="@container/sidebar-update ml-auto flex min-w-8 flex-1">
+      <SidebarMenuItem
+        className={inRail ? "shrink-0" : "@container/sidebar-update ml-auto flex min-w-8 flex-1"}
+      >
         <SidebarUpdateCapsule
+          inRail={inRail}
           run={run}
           current={everything.machines}
           local={local}

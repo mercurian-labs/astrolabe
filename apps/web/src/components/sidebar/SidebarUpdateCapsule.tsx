@@ -76,12 +76,15 @@ function localStatusLabel(
 }
 
 export function SidebarUpdateCapsule({
+  inRail = false,
   run,
   current,
   local,
   icon,
   onRestart,
 }: {
+  /** In the icon rail the capsule never widens, and its details open beside it. */
+  readonly inRail?: boolean;
   readonly run: UpdateEverythingRun;
   /** Every server as it is now, to rebuild the retry of a row restored after a relaunch. */
   readonly current: ReadonlyArray<UpdateEverythingMachine>;
@@ -182,7 +185,7 @@ export function SidebarUpdateCapsule({
           {restartSeconds !== null ? m(msg("{seconds}s", { seconds: restartSeconds })) : icon}
         </span>
       </div>
-      <PopoverPopup side="top" align="end" padding="compact" width="sm">
+      <PopoverPopup side={inRail ? "right" : "top"} align="end" padding="compact" width="sm">
         <div className="flex flex-col gap-1 text-xs">
           {run.localVersion !== null ? (
             <div className="flex items-center justify-between gap-3">
