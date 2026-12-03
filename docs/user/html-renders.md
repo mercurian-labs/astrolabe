@@ -1,20 +1,20 @@
-# Visual replies
+# Visual replies and MCP apps
 
-Agents can answer with a page instead of only text: a chart, table, image collage, or mockup. Diagrams of boxes and arrows are drawn as [canvases](#canvases). Ask for one ("show this as a chart", "make a collage of these screenshots") and the agent builds a self-contained HTML page, which appears in the thread above its written reply. It works with every provider, on web, desktop, and mobile.
+Agents can render self-contained HTML visuals (charts, tables, image collages, mockups), interactive [canvases](#canvases), and MCP Apps inline in a thread on web, desktop, and mobile.
 
-Pages use your current theme, including custom themes, and follow light and dark mode as you switch. Scripts run inside the page, but it is sandboxed away from T3 Code and your session. Links you click in a page open in your browser. Use the expand button to open a page full screen. On web and desktop, use the zoom controls to see more detail.
+## Visual replies (HTML renders)
 
-Agents can place local images in a page by file path. T3 Code embeds them when the page is published, so the page keeps working after the original files move or are deleted. Deleting the thread deletes its pages.
+Ask an agent for a visual (e.g. "show this as a chart" or "make a collage of these screenshots"). Diagrams of boxes and arrows are drawn as [canvases](#canvases). The rendered page appears above the agent's reply, adapts to your light/dark theme, and runs sandboxed away from your Almagist session.
 
-Before publishing, agents check their work with screenshots from a small headless browser that T3 Code keeps for itself; it never uses a browser you installed. The first preview on a machine downloads it once (about 120 MB) into T3 Code's data folder, so that preview can take a minute. Browser tabs on a remote environment use the same browser, so whichever comes first downloads it. Some Linux hosts need [setup](remote-access.md#browser-host-setup) before it can start. Pages publish without it.
-
-Previews can load public resources such as CDN scripts, but nothing on your local network. The machine running the environment looks up each name, and previews block names that resolve to private or reserved addresses. Clash or Mihomo in fake-IP DNS mode can return these addresses, so external resources can fail there. The preview's console messages can identify affected hostnames. Inline the resource, add its host to `fake-ip-filter`, or switch that machine's proxy DNS to `redir-host`.
+- **Local images**: Embedded when published so they stay intact even if the original files move or are deleted.
+- **Preview browser**: Before publishing, agents verify their visual with Almagist's bundled headless Chromium (~120 MB one-time download, shared with [remote browser tabs](./remote-access.md#browser-host-setup)).
+- **Network restrictions**: Previews can load public CDN assets but block private/local-network IPs. If Clash/Mihomo fake-IP DNS causes CDN loads to fail, inline the resource, add the host to `fake-ip-filter`, or switch proxy DNS to `redir-host`.
 
 ## Canvases
 
 When a flow, an architecture, or a set of dependencies is easier to see than to read, an agent draws it as a canvas in the thread, with or without being asked: cards, arrows and sections, laid out for it. A card can hold text, a link, or a place in your code. Click a code card to open the file at that line.
 
-The agent shows a canvas inside its reply, beside the text that explains it: the whole board, or one named section of it with the rest dimmed, written `![[Name.canvas]]` or `![[Name.canvas#Section]]`, the way a note embeds a canvas. A `[[Name.canvas#Section]]` link does the same as a chip. Click either to open the board in the right panel, on that section, where you can drag and scroll to pan, pinch or Ctrl-scroll to zoom, and click the zoom percentage to see the whole board. Every canvas a turn drew is also listed at the foot of the reply, beside its changed files, even when the reply shows none of it: expand one to use the board in place, or open it in the right panel. On the phone, tap a canvas to do the same.
+The agent shows a canvas inside its reply, beside the text that explains it: the whole board, or one named section of it with the rest dimmed, written `![[Name.canvas]]` or `![[Name.canvas#Section]]`, the way a note embeds a canvas. A `[[Name.canvas#Section]]` link does the same as a chip. Click either to open the board in the right panel, on that section, where you can drag and scroll to pan, pinch or Ctrl-scroll to zoom, and click the zoom percentage to see the whole board. Every canvas a turn drew is also listed at the foot of the reply, even when the reply shows none of it: expand one to use the board in place, or open it in the right panel. On the phone, tap a canvas to do the same.
 
 **Edit board** in the board's menu (☰ at its top right), or E with the board focused, opens the canvas in the right panel ready to change: move and add cards as on any [canvas](project-docs.md#edit-a-canvas). The copy in the chat stays read-only and shows your edits as you make them. Your edits save into the thread, and the composer shows an **Edited** pill for each board you changed: with your next message the agent sees those boards as you left them. Click a pill to open its board, or remove it (×) to keep that board's edits from the agent; editing the board again brings the pill back. **Read-only** in the same menu turns it back off. The menu also jumps to a labelled section, asks the agent about the board, and keeps it in the project.
 
@@ -26,8 +26,8 @@ Canvases use the open JSON Canvas format.
 
 ## MCP apps
 
-Some MCP servers return an interactive app with their tool results, following the [MCP Apps](https://github.com/modelcontextprotocol/ext-apps) standard. When an agent calls one of those tools, the app appears in the thread below the tool call, on web, desktop, and mobile. The tool call keeps its input and result, so you can still read them when an app shows nothing. Codex and Claude support this today, for any MCP server you have configured for them. Claude needs Claude Code 2.1.301 or newer; older versions and other providers show these calls as ordinary tool calls.
+MCP servers supporting the [MCP Apps](https://github.com/modelcontextprotocol/ext-apps) standard render interactive UIs directly below their tool calls (supported on Codex and Claude Code 2.1.301+ on up-to-date Almagist servers).
 
-Apps follow your theme. An app can call tools on its own server and post a message to the thread; Almagist asks first unless the server marks the tool as read-only, and it asks before every message. On mobile, an app also asks before opening a link, and Almagist asks before saving a file an app offers. An app stays viewable after its agent stops, but using it needs the agent of the thread that created it running, so send a message in that thread first if the app says it is unavailable. An app that navigates away from its own page is stopped. Apps run only on an environment whose Almagist server is current: on an older server, the thread shows a line asking you to update it in place of the app.
-
-An app can open full screen right after you tap or click in it. On web and desktop, a tap in the app within five seconds of a click or key press elsewhere in T3 Code doesn't count, so tap it again after that. Use the button in its top corner, or press Escape outside the app, to return it to the thread. Anything else that needs your attention, such as an approval, also returns it to the thread. On mobile, full screen opens the app again in its own screen, so anything the app does not save itself starts over. An app can also keep the agent informed of what you did in it, such as a filter you picked; T3 Code sends the latest note from each app with your next message.
+- **Safety**: Almagist asks before an MCP app runs non-read-only server tools, posts messages to the thread, opens links (mobile), or saves files. Navigating away from its own page stops the app.
+- **Session requirement**: Apps remain viewable after a turn ends, but interacting with them requires the thread's agent session to be running.
+- **Full screen**: Expand an app full screen and press `Esc` (or the corner button) to return to the thread.

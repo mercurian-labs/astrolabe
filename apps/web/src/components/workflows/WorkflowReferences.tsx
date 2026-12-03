@@ -3,7 +3,7 @@ import {
   workflowReferenceLabel,
   workflowReferencePullRequest,
 } from "@t3tools/client-runtime/workflows";
-import type { EnvironmentId, WorkflowRunReference } from "@t3tools/contracts";
+import type { EnvironmentId, WorkflowRunReference, WorkflowRunSubject } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { T } from "gt-react";
 import { CircleCheckIcon, CircleDotIcon, ExternalLinkIcon, LinkIcon } from "lucide-react";
@@ -11,19 +11,26 @@ import { CircleCheckIcon, CircleDotIcon, ExternalLinkIcon, LinkIcon } from "luci
 import { isElectron } from "~/env";
 import { isTerminalFocused } from "../../lib/terminalFocus";
 import { cn } from "../../lib/utils";
-import { ISSUES_PANEL_REF, useRightPanelStore } from "../../rightPanelStore";
+import { showIssue } from "../issue/issueWorkspace";
 import { IssueDetailPanel } from "../issue/IssueDetailPanel";
 import { readIssueListPreferences } from "../issue/issueListPreferences";
 import { PullRequestDetailPanel } from "../pullRequest/PullRequestDetailPanel";
 import { PULL_REQUEST_STATE_PRESENTATION } from "../pullRequest/pullRequestIcons";
 import { Button } from "../ui/button";
 
-/** The mark a reference wears: its kind's icon, in the ink its state has on its own page. */
-function referenceGlyph(reference: WorkflowRunReference) {
+/** A reference, or a run's subject, which says nothing of where it stands. */
+type Shown = WorkflowRunSubject & Partial<Pick<WorkflowRunReference, "state">>;
+
+/**
+ * The mark a reference wears: its kind's icon, in the ink its state has on its own page. A
+ * subject says nothing of its state, so its mark wears none.
+ */
+function referenceGlyph(reference: Shown) {
+  const unknown = reference.state === undefined ? { toneClassName: "text-muted-foreground" } : {};
   if (workflowReferencePullRequest(reference) !== null) {
     const state =
       reference.state === "closed" || reference.state === "merged" ? reference.state : "open";
-    return PULL_REQUEST_STATE_PRESENTATION[state];
+    return { ...PULL_REQUEST_STATE_PRESENTATION[state], ...unknown };
   }
   if (workflowReferenceIssue(reference) !== null) {
     return reference.state === "closed"
@@ -31,12 +38,16 @@ function referenceGlyph(reference: WorkflowRunReference) {
           Icon: CircleCheckIcon,
           toneClassName: PULL_REQUEST_STATE_PRESENTATION.merged.toneClassName,
         }
-      : { Icon: CircleDotIcon, toneClassName: PULL_REQUEST_STATE_PRESENTATION.open.toneClassName };
+      : {
+          Icon: CircleDotIcon,
+          toneClassName: PULL_REQUEST_STATE_PRESENTATION.open.toneClassName,
+          ...unknown,
+        };
   }
   return { Icon: LinkIcon, toneClassName: "text-muted-foreground" };
 }
 
-export function WorkflowReferenceMark({ reference }: { readonly reference: WorkflowRunReference }) {
+export function WorkflowReferenceMark({ reference }: { readonly reference: Shown }) {
   const glyph = referenceGlyph(reference);
   return <glyph.Icon aria-hidden className={cn("size-3 shrink-0", glyph.toneClassName)} />;
 }
@@ -48,7 +59,7 @@ export function WorkflowReferenceChip({
   small = false,
   onOpen,
 }: {
-  readonly reference: WorkflowRunReference;
+  readonly reference: Shown;
   /** It shows in the pane now, so another click closes it. */
   readonly open: boolean;
   /** On a step, where the label is enough. */
@@ -95,28 +106,9 @@ export function useOpenReferencePage(
     const issue = workflowReferenceIssue(reference);
     if (issue !== null) {
       return () => {
-        // The Issues page shows the issue its panel has open; the address keeps the list's place.
-        useRightPanelStore.getState().openIssue(ISSUES_PANEL_REF, {
-          environmentId,
-          projectId: issue.projectId,
-          tracker: issue.tracker,
-          ...(issue.host === undefined ? {} : { host: issue.host }),
-          scope: issue.scope,
-          key: issue.key,
-          ...(reference.url === null ? {} : { url: reference.url }),
-        });
-        void navigate({
-          to: "/issues",
-          search: {
-            ...readIssueListPreferences(),
-            selectedEnvironmentId: environmentId,
-            selectedProjectId: issue.projectId,
-            ...(issue.host === undefined ? {} : { selectedHost: issue.host }),
-            tracker: issue.tracker,
-            scope: issue.scope,
-            key: issue.key,
-          },
-        });
+        // Astrolabe: the issue opens as a tab of the shared panes, beside the Issues list.
+        showIssue({ ...issue, environmentId }, "new-tab");
+        void navigate({ to: "/issues", search: readIssueListPreferences() });
       };
     }
     const pullRequest = workflowReferencePullRequest(reference);

@@ -5,7 +5,7 @@ import { page, userEvent } from "vite-plus/test/browser";
 import "~/index.css";
 import { act, render } from "../../../test/render";
 import { SidebarUpdatePill } from "./SidebarUpdatePill";
-import type { UpdateEverythingRow } from "./updateEverything.logic";
+import type { UpdateEverythingRow, UpdateEverythingRun } from "./updateEverything.logic";
 
 const mocks = vi.hoisted(() => {
   const listeners = new Set<() => void>();
@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => {
     update: null as DesktopUpdateState | null,
     hasUpdates: false,
     rows: [] as ReadonlyArray<UpdateEverythingRow>,
+    run: null as UpdateEverythingRun | null,
     subscribe: (listener: () => void) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -44,6 +45,11 @@ vi.mock("./useUpdateEverything", () => ({
     rows: mocks.rows,
     restarts: [],
   }),
+}));
+
+vi.mock("./updateEverythingRun", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./updateEverythingRun")>()),
+  useUpdateEverythingRun: () => mocks.run,
 }));
 
 function nightlyUpdate(releaseNotes: DesktopUpdateState["releaseNotes"]): DesktopUpdateState {
@@ -81,6 +87,7 @@ function setup(
   mocks.update = update;
   mocks.hasUpdates = hasUpdates;
   mocks.rows = rows;
+  mocks.run = null;
 }
 
 function publish(update: DesktopUpdateState | null) {
@@ -166,5 +173,22 @@ describe("SidebarUpdatePill update everything", () => {
     const row = table.getByRole("row", { name: new RegExp(label) });
     await expect.element(row.getByRole("cell", { name: label, exact: true })).toBeVisible();
     await expect.element(row.getByRole("cell", { name: "Claude", exact: true })).toBeVisible();
+  });
+});
+
+describe("SidebarUpdatePill in the icon rail", () => {
+  it("keeps a running update centred in the rail", async () => {
+    setup(null);
+    mocks.run = { localVersion: "0.0.50", phase: "servers", restartAt: null, machines: [] };
+    await using screen = await render(
+      <ul className="flex w-11 flex-col items-center">
+        <SidebarUpdatePill inRail />
+      </ul>,
+    );
+    const capsule = screen.getByRole("button").element().parentElement!;
+    const rail = capsule.closest("ul")!.getBoundingClientRect();
+    const box = capsule.getBoundingClientRect();
+    expect(box.width).toBe(32);
+    expect(box.left - rail.left).toBe(rail.right - box.right);
   });
 });

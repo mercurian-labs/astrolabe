@@ -17,11 +17,16 @@ function toT3ProjectFile(data: ProjectReadFileResult | null): T3ProjectFile | nu
   return parseT3ProjectFile(data.contents);
 }
 
-async function readProjectFile(environmentId: EnvironmentId, workspaceRoot: string, name: string) {
+async function readProjectFile(
+  environmentId: EnvironmentId,
+  workspaceRoot: string,
+  name: string,
+  signal?: AbortSignal,
+) {
   const result = await executeAtomQuery(
     appAtomRegistry,
     getProjectFileQueryAtom(environmentId, workspaceRoot, name),
-    { reportDefect: false, reportFailure: false },
+    { reportDefect: false, reportFailure: false, signal },
   );
   return result._tag === "Success" ? result.value : null;
 }
@@ -30,11 +35,12 @@ async function readProjectFile(environmentId: EnvironmentId, workspaceRoot: stri
 export async function readT3ProjectFile(
   environmentId: EnvironmentId,
   workspaceRoot: string,
+  signal?: AbortSignal,
 ): Promise<T3ProjectFile | null> {
-  const primary = await readProjectFile(environmentId, workspaceRoot, T3_PROJECT_FILE_NAME);
+  const primary = await readProjectFile(environmentId, workspaceRoot, T3_PROJECT_FILE_NAME, signal);
   const read =
     preferredProjectFileRead(primary, null) ??
-    (await readProjectFile(environmentId, workspaceRoot, T3_PROJECT_FILE_FALLBACK_NAME));
+    (await readProjectFile(environmentId, workspaceRoot, T3_PROJECT_FILE_FALLBACK_NAME, signal));
   return toT3ProjectFile(read);
 }
 
