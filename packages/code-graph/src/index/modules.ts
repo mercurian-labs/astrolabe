@@ -3,7 +3,7 @@
  * directory), imports ask for keys in order of preference, and the first offered key wins. Keys on
  * both sides let a change re-resolve exactly the imports a new or deleted file could answer.
  */
-import type { LanguageId } from "../parse/languages.ts";
+import { familyOf, type LanguageId } from "../parse/languages.ts";
 
 const dirname = (path: string) => path.slice(0, Math.max(0, path.lastIndexOf("/")));
 
@@ -23,13 +23,30 @@ function normalize(path: string): string | null {
 const suffixes = (segments: ReadonlyArray<string>, join: string) =>
   segments.map((_, start) => segments.slice(start).join(join));
 
-const family = (language: LanguageId) => (language === "tsx" ? "typescript" : language);
+/** An OCaml module name as its file spells it: `Scene_encoder` is `scene_encoder.ml`. */
+const uncapitalize = (name: string) => name.charAt(0).toLowerCase() + name.slice(1);
+
+/** A path's OCaml module segments: `ocaml/loupe_ffi/Scene_encoder.mli` is `ocaml.loupe_ffi.scene_encoder`. */
+const ocamlSegments = (path: string) =>
+  path
+    .replace(/\.mli?$/, "")
+    .split("/")
+    .map(uncapitalize);
 
 /** The keys a file answers to. */
 export function offeredKeys(path: string, language: LanguageId): ReadonlyArray<string> {
-  switch (family(language)) {
+  switch (familyOf(language)) {
     case "typescript":
       return [`ts:${path}`];
+    // A file is the module its name capitalizes; under Dune's wrapped libraries its folder (the
+    // library, named as its folder by convention) qualifies it, `Loupe_ffi.Scene_encoder`, and is a
+    // module itself, `open Loupe_ffi`. A `.ml` and its `.mli` answer the same keys.
+    case "ocaml": {
+      const segments = ocamlSegments(path);
+      const keys = suffixes(segments, ".").map((key) => `ml:${key}`);
+      const library = segments.at(-2);
+      return library === undefined ? keys : [...keys, `mllib:${library}`];
+    }
     case "python": {
       const segments = path.replace(/\.py$/, "").split("/");
       if (segments.at(-1) === "__init__") segments.pop();
@@ -95,7 +112,22 @@ export function wantedKeys(
   source: string,
   member: string | null = null,
 ): ReadonlyArray<string> {
-  switch (family(language)) {
+  switch (familyOf(language)) {
+    case "ocaml": {
+      // `A.B.C` may be a file `c.ml` in library `B`, or `b.ml`'s submodule `C`: the longest prefix
+      // that names something wins; a sibling in the importing file's own library first, then a
+      // library of that name, then a file of that name anywhere.
+      const segments = source.split(".").map(uncapitalize);
+      const own = ocamlSegments(from).slice(0, -1).join(".");
+      return segments.flatMap((_, index) => {
+        const prefix = segments.slice(0, segments.length - index).join(".");
+        return [
+          ...(own === "" ? [] : [`ml:${own}.${prefix}`]),
+          ...(prefix.includes(".") ? [] : [`mllib:${prefix}`]),
+          `ml:${prefix}`,
+        ];
+      });
+    }
     case "typescript": {
       if (!source.startsWith(".")) return [];
       const base = normalize(`${dirname(from)}/${source}`);

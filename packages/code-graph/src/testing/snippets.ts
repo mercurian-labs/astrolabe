@@ -95,3 +95,50 @@ fn main() {
     c.area();
 }
 `;
+
+export const ML_SNIPPET = `open Loupe_ffi
+include Widgets
+
+type point = { x : int; y : int }
+type shape = Circle of int | Square of point
+type id = string
+
+exception Invalid_shape of string
+
+module Geometry = struct
+  let origin = { x = 0; y = 0 }
+  let area = function Circle r -> r * r | Square _ -> 1
+end
+
+module type DRAWABLE = sig
+  val draw : shape -> unit
+end
+
+module Cache (Key : Map.OrderedType) = struct
+  let lookup k = Key.compare k k
+end
+
+module Enc = Loupe_ffi.Scene_encoder
+
+let rec render shapes = List.iter draw shapes
+and draw s = Scene_encoder.encode (Geometry.area s) |> Enc.flush
+
+let limit = 3
+let () = Ui.(run render)
+`;
+
+export const MLI_SNIPPET = `(** A drawing surface. *)
+type t
+
+(** Opens a surface.
+    @raise Invalid_argument when the size is negative *)
+val create : width:int -> Loupe_ffi.Scene.t -> t
+(*@ s = create ~width scene
+    requires width >= 0 *)
+
+val default_size : int
+
+module Layer : sig
+  val add : t -> unit
+end
+`;

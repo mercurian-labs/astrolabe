@@ -10,6 +10,11 @@ link between files: the index does that at query time, against the checkout aski
 vp test run   # extraction and contract tests
 ```
 
-Languages: TypeScript and TSX, Python, Go, Rust (`src/parse/languages.ts`). Queries live in
-`queries/` (see `queries/NOTICE` for their origins); the server build copies them and the grammars
-beside its worker.
+Languages: TypeScript and TSX, Python, Go, Rust, OCaml (`.ml` and `.mli`; `src/parse/languages.ts`).
+Queries live in `queries/` (see `queries/NOTICE` for their origins); the server build copies them
+and the grammars beside its worker. Most grammars come from `@vscode/tree-sitter-wasm`; OCaml's
+come from the `tree-sitter-ocaml` package, whose native binding is never built or loaded.
+
+OCaml has no imports: a module named where it is used (`Lib.Mod.f`) is a dependency, as `ocamldep`
+reads it, and a Dune library is its folder, so `Loupe_ffi.Scene_encoder` names
+`loupe_ffi/scene_encoder.ml` and its `.mli`.

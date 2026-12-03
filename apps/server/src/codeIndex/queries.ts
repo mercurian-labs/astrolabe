@@ -35,6 +35,7 @@ import {
 } from "./levels.ts";
 import {
   definitionId,
+  moduleCount,
   resolutionOf,
   resolveReference,
   usesIn,
@@ -371,7 +372,7 @@ export const localGraph = Effect.fn("CodeIndex.localGraph.build")(function* (
             };
             const added = addNode(expansion === undefined ? node : { ...node, expansion });
             if (added && nodes.size < REACH_LIMIT) next.push(path);
-            addLink({ from, to: path, ...at, resolution: resolutionOf(target.paths.length) });
+            addLink({ from, to: path, ...at, resolution: resolutionOf(moduleCount(target.paths)) });
           }
         } else if (target.kind === "package") {
           const found = snapshot.modules.packages.get(target.name);
@@ -427,7 +428,7 @@ export const localGraph = Effect.fn("CodeIndex.localGraph.build")(function* (
             usedByReached += 1;
             if (usedByReached < REACH_LIMIT) next.push(from);
           }
-          const resolution = resolutionOf(reaches.length);
+          const resolution = resolutionOf(moduleCount(reaches));
           addLink({ from, to, line: binding.line, text: binding.text, resolution });
         }
       }
@@ -502,7 +503,7 @@ export const localGraph = Effect.fn("CodeIndex.localGraph.build")(function* (
         const reaches = snapshot.modules.importedFiles(language, from, binding);
         for (const to of reaches) {
           if (nodes.get(to)?.kind !== "file") continue;
-          const resolution = resolutionOf(reaches.length);
+          const resolution = resolutionOf(moduleCount(reaches));
           addLink({ from, to, line: binding.line, text: binding.text, resolution });
         }
       }
@@ -1226,7 +1227,7 @@ export const map = Effect.fn("CodeIndex.map.build")(function* (
           from,
           to,
           names: new Set<string>(),
-          resolution: resolutionOf(targets.length),
+          resolution: resolutionOf(moduleCount(targets)),
         };
         if (binding.kind === "named" && binding.imported !== null) link.names.add(binding.imported);
         if (binding.kind === "namespace") link.names.add("*");

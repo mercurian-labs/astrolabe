@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { GO_SNIPPET, PY_SNIPPET, RS_SNIPPET, TS_SNIPPET } from "../testing/snippets.ts";
+import {
+  GO_SNIPPET,
+  ML_SNIPPET,
+  MLI_SNIPPET,
+  PY_SNIPPET,
+  RS_SNIPPET,
+  TS_SNIPPET,
+} from "../testing/snippets.ts";
 import { extractFile, type FileFacts } from "./extract.ts";
+import { grammarFor } from "./grammars.ts";
 
 /** Each symbol as `id <- parent`. */
 const tree = (facts: FileFacts) =>
@@ -141,6 +149,107 @@ describe("extractFile", () => {
     expect(facts.exports).toEqual([at("class:Circle"), at("method:Circle.new")]);
     expect(bindings(facts)).toEqual([
       { kind: "named", source: "crate::shapes", local: "Shape", imported: "Shape" },
+    ]);
+  });
+
+  it("reads OCaml modules, functors, module types, types, exceptions, and lets", async () => {
+    const facts = await extractFile("ocaml/ui/view.ml", "ocaml", ML_SNIPPET);
+    const at = (rest: string) => `ocaml/ui/view.ml#${rest}`;
+    const file = at("file:view.ml");
+    expect(tree(facts)).toEqual([
+      `${file} <- -`,
+      // A record is a class and a variant an enum; an alias is a type.
+      `${at("class:point")} <- ${file}`,
+      `${at("enum:shape")} <- ${file}`,
+      `${at("type:id")} <- ${file}`,
+      `${at("class:Invalid_shape")} <- ${file}`,
+      `${at("package:Geometry")} <- ${file}`,
+      `${at("constant:Geometry.origin")} <- ${at("package:Geometry")}`,
+      `${at("function:Geometry.area")} <- ${at("package:Geometry")}`,
+      `${at("interface:DRAWABLE")} <- ${file}`,
+      `${at("method:DRAWABLE.draw")} <- ${at("interface:DRAWABLE")}`,
+      `${at("package:Cache")} <- ${file}`,
+      `${at("function:Cache.lookup")} <- ${at("package:Cache")}`,
+      `${at("package:Enc")} <- ${file}`,
+      `${at("function:render")} <- ${file}`,
+      `${at("function:draw")} <- ${file}`,
+      `${at("constant:limit")} <- ${file}`,
+    ]);
+    expect(references(facts)).toEqual([
+      `${at("class:point")} types int`,
+      `${at("enum:shape")} types int`,
+      `${at("enum:shape")} types point`,
+      `${at("type:id")} types string`,
+      `${at("class:Invalid_shape")} types string`,
+      `${at("package:Cache")} implements Map.OrderedType`,
+      `${at("function:Cache.lookup")} calls Key.compare`,
+      `${at("function:Cache.lookup")} values k`,
+      `${at("function:render")} calls List.iter`,
+      `${at("function:render")} values draw`,
+      `${at("function:render")} values shapes`,
+      `${at("function:draw")} calls Scene_encoder.encode`,
+      `${at("function:draw")} calls Geometry.area`,
+      `${at("function:draw")} values s`,
+      `${at("function:draw")} calls Enc.flush`,
+      `${file} calls run`,
+      `${file} values render`,
+      `${at("method:DRAWABLE.draw")} accepts shape`,
+      `${at("method:DRAWABLE.draw")} returns unit`,
+    ]);
+    // A module's top level is its interface.
+    expect(facts.exports).toContain(at("function:render"));
+    expect(facts.exports).not.toContain(at("function:Geometry.area"));
+    // `open`, `include` and a local open bring a module into scope, an alias binds one, and a
+    // module named where it is used is a dependency; the standard library's (`List`, `Map`), the
+    // file's own (`Geometry`) and a functor's parameter (`Key`) are none.
+    expect(bindings(facts)).toEqual([
+      { kind: "module", source: "Loupe_ffi", local: null, imported: null },
+      { kind: "module", source: "Widgets", local: null, imported: null },
+      { kind: "namespace", source: "Loupe_ffi.Scene_encoder", local: "Enc", imported: null },
+      { kind: "namespace", source: "Scene_encoder", local: "Scene_encoder", imported: null },
+      { kind: "module", source: "Ui", local: null, imported: null },
+    ]);
+    expect(facts.locals).toEqual(["Key", "_", "k", "r", "s", "shapes"]);
+  });
+
+  it("reads an OCaml interface's vals, abstract types, and module signatures past Gospel specs", async () => {
+    const facts = await extractFile("ocaml/ui/surface.mli", "ocaml_interface", MLI_SNIPPET);
+    const at = (rest: string) => `ocaml/ui/surface.mli#${rest}`;
+    const file = at("file:surface.mli");
+    expect(tree(facts)).toEqual([
+      `${file} <- -`,
+      `${at("type:t")} <- ${file}`,
+      // A `val` is a function when its type is one, a value otherwise.
+      `${at("function:create")} <- ${file}`,
+      `${at("constant:default_size")} <- ${file}`,
+      `${at("package:Layer")} <- ${file}`,
+      `${at("function:Layer.add")} <- ${at("package:Layer")}`,
+    ]);
+    expect(references(facts)).toContain(`${at("function:create")} accepts Loupe_ffi.Scene.t`);
+    expect(bindings(facts)).toEqual([
+      { kind: "namespace", source: "Loupe_ffi.Scene", local: "Loupe_ffi.Scene", imported: null },
+    ]);
+  });
+
+  it("parses OCaml past Gospel specifications, which are comments, not docs", async () => {
+    const text = [
+      "val push : 'a t -> 'a -> unit",
+      "(*@ push q x",
+      "    modifies q",
+      "    ensures q.view = x :: old q.view *)",
+      "",
+      "(*@ function length (q : 'a t) : integer *)",
+      "val length : 'a t -> int",
+      "",
+    ].join("\n");
+    const tree = (await grammarFor("ocaml_interface")).parser.parse(text);
+    expect(tree?.rootNode.hasError).toBe(false);
+    tree?.delete();
+    const facts = await extractFile("ocaml/queue.mli", "ocaml_interface", text);
+    expect(facts.symbols.map((symbol) => [symbol.id, symbol.doc])).toEqual([
+      ["ocaml/queue.mli#file:queue.mli", undefined],
+      ["ocaml/queue.mli#function:push", undefined],
+      ["ocaml/queue.mli#function:length", undefined],
     ]);
   });
 

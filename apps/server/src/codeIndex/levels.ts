@@ -32,7 +32,7 @@ const moduleAt = (folder: string, name: string): ModuleUnit => ({
  * Each file's module, as its language groups files; null where the file is its own module.
  * TypeScript: the workspace package (nearest named package.json) holding it. Go: its folder.
  * Python: the package (folder with `__init__.py`) holding it. Rust: the `mod` holding it, which
- * spans `a.rs` and the folder `a/` when both are there.
+ * spans `a.rs` and the folder `a/` when both are there. OCaml: its folder, a Dune library.
  */
 export class Modules {
   readonly #files: ReadonlyMap<string, string>;
@@ -82,6 +82,12 @@ export class Modules {
         const folder = !RUST_ROOTS.has(name) && this.#rustFolder(own) ? own : dirname(path);
         const named = basename(folder);
         return moduleAt(folder, named === "src" ? basename(dirname(folder)) || named : named);
+      }
+      // A Dune library is its folder, named as the folder by convention.
+      case "ocaml":
+      case "ocaml_interface": {
+        const folder = dirname(path);
+        return moduleAt(folder, basename(folder));
       }
     }
   }

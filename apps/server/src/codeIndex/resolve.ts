@@ -5,7 +5,7 @@
  */
 import type { ReferenceKind } from "@mercurian/code-graph";
 import { isBuiltin } from "@mercurian/code-graph/builtins";
-import { languageOf, type LanguageId } from "@mercurian/code-graph/languages";
+import { familyOf, languageOf, type LanguageId } from "@mercurian/code-graph/languages";
 import { ModuleIndex, offeredKeys, wantedKeys } from "@mercurian/code-graph/modules";
 import type { CodeResolution, CodeSymbolKind, CodeUse } from "@t3tools/contracts";
 import { fromLenientJson } from "@t3tools/shared/schemaJson";
@@ -404,6 +404,23 @@ function aliasKeys(aliases: Aliases, file: string, keys: Set<string>) {
 
 // Imports.
 
+/**
+ * OCaml names a module without saying whose: of several files answering one name (two libraries'
+ * `edit.ml`, a test's stub), the ones whose folder shares the most of the asking file's folder.
+ */
+function nearest(from: string, files: ReadonlyArray<string>): ReadonlyArray<string> {
+  if (files.length < 2) return files;
+  const own = dirname(from).split("/");
+  const shared = (file: string) => {
+    const folder = dirname(file).split("/");
+    let count = 0;
+    while (count < own.length && own[count] === folder[count]) count += 1;
+    return count;
+  };
+  const best = Math.max(...files.map(shared));
+  return files.filter((file) => shared(file) === best);
+}
+
 export type ImportTarget =
   | { readonly kind: "files"; readonly paths: ReadonlyArray<string> }
   | {
@@ -447,7 +464,8 @@ export class CheckoutModules {
     source: string,
     member: string | null,
   ): ReadonlyArray<string> {
-    return [...this.modules.lookup(wantedKeys(language, from, source, member))];
+    const files = [...this.modules.lookup(wantedKeys(language, from, source, member))];
+    return familyOf(language) === "ocaml" ? nearest(from, files) : files;
   }
 
   resolveImport(language: LanguageId, from: string, binding: StoredImport): ImportTarget {
@@ -481,6 +499,10 @@ export class CheckoutModules {
           : { kind: "dependency", name: binding.source.split(".")[0] ?? binding.source };
       case "go":
         return { kind: "dependency", name: binding.source };
+      // A module no file answers is a library's (opam) or the standard library's.
+      case "ocaml":
+      case "ocaml_interface":
+        return { kind: "dependency", name: binding.source.split(".")[0] ?? binding.source };
       default: {
         const head = binding.source.split("::")[0] ?? "";
         return head === "crate" || head === "self" || head === "super" || head === ""
@@ -554,6 +576,12 @@ export class CheckoutModules {
 
 export const resolutionOf = (count: number): CodeResolution => (count <= 1 ? "exact" : "heuristic");
 
+/** The module a file is: an OCaml `.mli` is its `.ml`'s interface, one module with it. */
+const moduleOf = (path: string) => (path.endsWith(".mli") ? path.slice(0, -1) : path);
+
+/** How many modules some files are. */
+export const moduleCount = (paths: ReadonlyArray<string>) => new Set(paths.map(moduleOf)).size;
+
 // References.
 
 /** The kinds of definition each reference can land on (code-graph's REFERENCE_LINKS). */
@@ -623,7 +651,7 @@ export function resolveReference(
   const accepted = byName.filter((definition) => accepts.has(definition.symbol.kind));
   const found = (list: ReadonlyArray<Definition>) => {
     if (list.length === 0) return null;
-    const paths = new Set(list.map((definition) => definition.path));
+    const paths = new Set(list.map((definition) => moduleOf(definition.path)));
     const resolution: CodeResolution =
       list.length === 1 ? "exact" : paths.size === 1 ? "overload" : "heuristic";
     return { targets: list, resolution };
@@ -642,6 +670,8 @@ export function resolveReference(
   const { name, qualifier } = reference;
 
   if (qualifier !== null && SELF_QUALIFIERS.has(qualifier)) return own() ?? all();
+  // OCaml's scope is lexical: a name is the file's own, an opened module's, or reached by its path.
+  const ocaml = familyOf(file.language) === "ocaml";
   const head = qualifier?.split(/\.|::/)[0] ?? "";
   const bindings = new Map<string, StoredImport>();
   for (const binding of file.imports) {
@@ -669,13 +699,26 @@ export function resolveReference(
       return found(inFiles(files).filter((definition) => definition.symbol.exported)) ?? null;
     }
     const wanted = qualifier === null ? (binding.imported ?? name) : name;
-    return found(inFiles(files).filter((definition) => definition.symbol.name === wanted)) ?? all();
+    const named = found(inFiles(files).filter((definition) => definition.symbol.name === wanted));
+    return named ?? (ocaml ? null : all());
   }
   if (qualifier !== null) {
+    // OCaml binds every other module path a file names; what is left is the standard library,
+    // a functor's parameter (which lands nowhere it can know), or the file's own module.
+    if (ocaml) {
+      return isBuiltin(file.language, head) || file.facts.locals.includes(head) ? null : own();
+    }
     return isBuiltin(file.language, head) && !file.facts.locals.includes(head) ? null : all();
   }
   if (file.facts.locals.includes(name)) return own();
   if (SKIPS_BUILTINS.has(reference.kind) && isBuiltin(file.language, name)) return own();
+  if (ocaml) {
+    // A bare name the file does not define comes from a module it opens or includes.
+    const opened = file.imports
+      .filter((binding) => binding.kind === "module")
+      .flatMap((binding) => modules.importedFiles(file.language, file.path, binding));
+    return own() ?? found(inFiles(new Set(opened)));
+  }
   return own() ?? all();
 }
 

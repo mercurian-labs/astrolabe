@@ -20,7 +20,7 @@ the header returns to the changed files.
 **Level** in **Graph settings** sets how fine the dots are: **Folders**, **Modules**, **Files**,
 **Definitions** (classes, types, functions) or **Members** (methods). A module is how the language
 groups files: a TypeScript package (a folder with a `package.json`), a Go package, a Python package
-(a folder with `__init__.py`), or a Rust module. Lines between folders or modules stand for the
+(a folder with `__init__.py`), a Rust module, or an OCaml library (a Dune library's folder). Lines between folders or modules stand for the
 imports between their files, and lines between definitions for the calls and uses between them.
 A fainter line was matched by name alone, where several definitions share it.
 

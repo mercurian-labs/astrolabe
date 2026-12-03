@@ -1878,6 +1878,9 @@ importers:
       '@vscode/tree-sitter-wasm':
         specifier: 0.3.1
         version: 0.3.1
+      tree-sitter-ocaml:
+        specifier: 0.24.2
+        version: 0.24.2
       web-tree-sitter:
         specifier: 0.27.0
         version: 0.27.0
@@ -13613,6 +13616,14 @@ packages:
     resolution: {integrity: sha512-6+cemagaGsOC8X3XWPCn7Ek+jjwyH2/NdTyBcEH7FtFjC3Ciyih2Xx6/GSRirZolxmxENtbvfwu1WV5RzutgCw==}
     engines: {node: '>=22'}
 
+  tree-sitter-ocaml@0.24.2:
+    resolution: {integrity: sha512-H0RAeCepIyXyTPCQra6yMd7Bn5ZBYkIaddzdLNwVZpM9mCe2e8av+3O6Ojl7Z8YHrV/kYsfHvI2y+Hh7qzcYQQ==}
+    peerDependencies:
+      tree-sitter: ^0.22.4
+    peerDependenciesMeta:
+      tree-sitter:
+        optional: true
+
   trim-lines@3.0.1:
     resolution: {integrity: sha512-kRj8B+YHZCc9kQYdWfJB2/oUl9rA99qbowYYBtr4ui4mZyAQ2JpvVBd/6U2YloATfqBhBTSMhTpgBHtU0Mf3Rg==}
 
@@ -23741,8 +23752,7 @@ snapshots:
 
   node-addon-api@7.1.1: {}
 
-  node-addon-api@8.9.2:
-    optional: true
+  node-addon-api@8.9.2: {}
 
   node-api-version@0.2.1:
     dependencies:
@@ -23762,8 +23772,7 @@ snapshots:
 
   node-forge@1.4.3: {}
 
-  node-gyp-build@4.8.4:
-    optional: true
+  node-gyp-build@4.8.4: {}
 
   node-gyp@12.4.0:
     dependencies:
@@ -25645,6 +25654,11 @@ snapshots:
       '@transcribe-cpp/linux-arm64-cpu-vulkan': 0.4.1
       '@transcribe-cpp/linux-x64-cpu-vulkan': 0.4.1
       '@transcribe-cpp/win32-x64-cpu-vulkan': 0.4.1
+
+  tree-sitter-ocaml@0.24.2:
+    dependencies:
+      node-addon-api: 8.9.2
+      node-gyp-build: 4.8.4
 
   trim-lines@3.0.1: {}
 

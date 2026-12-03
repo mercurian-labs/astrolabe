@@ -628,6 +628,63 @@ it.effect("resolves imports through tsconfig paths and package.json imports", ()
   ),
 );
 
+/** Two Dune libraries, a Gospel stub that shares a library's name, and Dune's build copy. */
+const OCAML = {
+  "ocaml/ffi/dune": "(library (name ffi))\n",
+  "ocaml/ffi/scene.mli":
+    "(** Encodes a scene. *)\nval encode : int -> string\n(*@ s = encode n *)\n",
+  "ocaml/ffi/scene.ml": "let encode n = string_of_int n\n",
+  "ocaml/ui/dune": "(library (name ui) (libraries ffi))\n",
+  "ocaml/ui/view.ml": "open Ffi\n\nlet draw n = Scene.encode n\nlet title n = Ffi.Scene.encode n\n",
+  "verify/stubs/ffi.mli": "val encode : int -> string\n",
+  "_build/default/ocaml/ui/view.ml": "let draw n = Scene.encode n\n",
+};
+
+it.effect("links OCaml by module paths to a module's .ml and .mli, and never reads _build", () =>
+  withIndex({ files: OCAML }, (harness) =>
+    Effect.gen(function* () {
+      yield* reach(harness.index, "ready");
+      const uses = yield* harness.index.localGraph(
+        graphInput(harness.root, "ocaml/ui/view.ml", { usedBy: false }),
+      );
+      // `open Ffi` opens the library's folder, not the stub named `ffi.mli`.
+      assert.deepStrictEqual(
+        uses.nodes.map((node) => node.id),
+        ["ocaml/ui/view.ml", "ocaml/ffi/scene.ml", "ocaml/ffi/scene.mli"],
+      );
+      assert.deepStrictEqual(
+        uses.links.map((link) => [link.to, link.resolution]),
+        [
+          ["ocaml/ffi/scene.ml", "exact"],
+          ["ocaml/ffi/scene.mli", "exact"],
+        ],
+      );
+
+      const encode = yield* harness.index.find({
+        projectId: PROJECT,
+        cwd: harness.root,
+        name: "encode",
+      });
+      assert.deepStrictEqual(
+        encode.definitions.map((definition) => [definition.path, definition.signature]),
+        [
+          ["ocaml/ffi/scene.ml", "let encode n"],
+          ["ocaml/ffi/scene.mli", "val encode : int -> string"],
+          ["verify/stubs/ffi.mli", "val encode : int -> string"],
+        ],
+      );
+      // `Scene.encode` after `open Ffi`, and `Ffi.Scene.encode`, land on the module's .ml and .mli.
+      assert.deepStrictEqual(
+        encode.uses.map((use) => [use.path, use.line, use.from, use.kind, use.resolution]),
+        [
+          ["ocaml/ui/view.ml", 3, "draw", "calls", "overload"],
+          ["ocaml/ui/view.ml", 4, "title", "calls", "overload"],
+        ],
+      );
+    }),
+  ),
+);
+
 const crowd = (() => {
   const files: Record<string, string> = {
     "lib/target.ts": 'import { other } from "./other.ts";\nexport const target = other;\n',

@@ -1,7 +1,8 @@
 /**
  * Grammars and queries, loaded once per process. The WASM grammars come from
  * @vscode/tree-sitter-wasm (built with tree-sitter 0.25, so web-tree-sitter 0.27
- * loads them); the queries are this package's `queries/` files.
+ * loads them), and OCaml's from tree-sitter-ocaml's own npm package (ABI 14); the
+ * queries are this package's `queries/` files.
  */
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
@@ -9,7 +10,7 @@ import * as NodeURL from "node:url";
 
 import { Language, Parser, Query } from "web-tree-sitter";
 
-import { QUERY_FILES, type LanguageId } from "./languages.ts";
+import { familyOf, QUERY_FILES, type LanguageId } from "./languages.ts";
 
 export interface Grammar {
   readonly id: LanguageId;
@@ -25,20 +26,27 @@ export interface Grammar {
  */
 interface Assets {
   readonly queries: string;
-  readonly wasm: string;
+  /** A language's `tree-sitter-<language>.wasm`. */
+  readonly grammar: (id: LanguageId) => string;
   /** web-tree-sitter's own runtime, when it is not beside its module. */
   readonly runtime: string | null;
 }
 
 let assets: Assets | null = null;
 
-const sourceAssets = (): Assets => ({
-  queries: NodeURL.fileURLToPath(new URL("../../queries/", import.meta.url)),
-  wasm: NodeURL.fileURLToPath(
-    new URL("./wasm/", import.meta.resolve("@vscode/tree-sitter-wasm/package.json")),
-  ),
-  runtime: null,
-});
+const sourceAssets = (): Assets => {
+  const vscode = new URL("./wasm/", import.meta.resolve("@vscode/tree-sitter-wasm/package.json"));
+  // @vscode/tree-sitter-wasm has no OCaml; its own package ships both grammars at its root.
+  const ocaml = new URL("./", import.meta.resolve("tree-sitter-ocaml/package.json"));
+  return {
+    queries: NodeURL.fileURLToPath(new URL("../../queries/", import.meta.url)),
+    grammar: (id) =>
+      NodeURL.fileURLToPath(
+        new URL(`tree-sitter-${id}.wasm`, familyOf(id) === "ocaml" ? ocaml : vscode),
+      ),
+    runtime: null,
+  };
+};
 
 /**
  * Read the queries and grammars from `dir` instead, laid out as `queries/` (this
@@ -49,7 +57,7 @@ export function useAssets(dir: string): void {
   const wasm = NodePath.join(dir, "wasm");
   assets = {
     queries: NodePath.join(dir, "queries"),
-    wasm,
+    grammar: (id) => NodePath.join(wasm, `tree-sitter-${id}.wasm`),
     runtime: NodePath.join(wasm, "web-tree-sitter.wasm"),
   };
 }
@@ -59,13 +67,11 @@ const grammars = new Map<LanguageId, Promise<Grammar>>();
 
 async function load(id: LanguageId): Promise<Grammar> {
   assets ??= sourceAssets();
-  const { queries, wasm, runtime } = assets;
+  const { queries, grammar, runtime } = assets;
   const readQuery = (file: string) => NodeFS.readFileSync(NodePath.join(queries, file), "utf8");
   ready ??= Parser.init(runtime === null ? undefined : { locateFile: () => runtime });
   await ready;
-  const language = await Language.load(
-    NodeFS.readFileSync(NodePath.join(wasm, `tree-sitter-${id}.wasm`)),
-  );
+  const language = await Language.load(NodeFS.readFileSync(grammar(id)));
   const parser = new Parser();
   parser.setLanguage(language);
   const files = QUERY_FILES[id];

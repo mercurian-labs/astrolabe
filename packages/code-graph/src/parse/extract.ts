@@ -6,10 +6,11 @@
  */
 import type { Node, QueryMatch } from "web-tree-sitter";
 
+import { isBuiltin } from "../index/builtins.ts";
 import type { CodeSymbol, SymbolKind } from "../model/code.ts";
 import { docOf, failureSites, signatureOf, signatureTypes } from "./contracts.ts";
 import { grammarFor } from "./grammars.ts";
-import type { LanguageId } from "./languages.ts";
+import { familyOf, type LanguageId } from "./languages.ts";
 
 /**
  * What a reference does, before resolution: `types` (a type annotation) and
@@ -187,7 +188,8 @@ function scopeTypeName(node: Node): string | null {
 /**
  * What the tags leave to the syntax: Go says what a `type` is by its right-hand
  * side; Rust's `type` is an alias and its `enum` an enum; a Python class
- * deriving `Enum` is an enum.
+ * deriving `Enum` is an enum; OCaml's record is a class and its variant an enum,
+ * and a `val` is a function only when its type is one.
  */
 function refineKind(tag: DefinitionTag, node: Node): DefinitionTag {
   switch (node.type) {
@@ -197,6 +199,16 @@ function refineKind(tag: DefinitionTag, node: Node): DefinitionTag {
     }
     case "type_item":
       return "type";
+    case "type_binding": {
+      const body = node.childForFieldName("body")?.type;
+      return body === "record_declaration"
+        ? "class"
+        : body === "variant_declaration"
+          ? "enum"
+          : "type";
+    }
+    case "value_specification":
+      return node.childForFieldName("type")?.type === "function_type" ? tag : "constant";
     case "enum_item":
       return "enum";
     case "class_definition": {
@@ -213,9 +225,27 @@ function refineKind(tag: DefinitionTag, node: Node): DefinitionTag {
   }
 }
 
+/** OCaml's paths (`M.f`, `M.t`, `M.Exn`), whose module part is an unlabelled child. */
+const OCAML_PATHS = new Set([
+  "value_path",
+  "type_constructor_path",
+  "constructor_path",
+  "class_path",
+  "class_type_path",
+  "module_type_path",
+  "field_path",
+]);
+const OCAML_MODULE_PATHS = new Set(["module_path", "extended_module_path"]);
+
 function qualifierOf(nameNode: Node): string | null {
   const parent = nameNode.parent;
   if (parent === null) return null;
+  if (OCAML_PATHS.has(parent.type)) {
+    const module = parent.namedChildren.find((child) => OCAML_MODULE_PATHS.has(child.type));
+    if (module === undefined) return null;
+    const text = module.text.replace(/\s+/g, "");
+    return QUALIFIER.test(text) ? text : "*";
+  }
   const field =
     parent.type === "member_expression"
       ? "object"
@@ -236,6 +266,16 @@ function qualifierOf(nameNode: Node): string | null {
   return QUALIFIER.test(target.text) ? target.text : "*";
 }
 
+/** OCaml's names a reference can land on; its operators land on nothing. */
+const OCAML_NAMES = new Set([
+  "value_name",
+  "type_constructor",
+  "class_name",
+  "class_type_name",
+  "method_name",
+  "module_type_name",
+]);
+
 /**
  * The identifier a reference names. JavaScript's tags capture a `new` target
  * whole, so `new Lib.Widget()` names `Widget`, reached through `Lib`; a target
@@ -243,7 +283,7 @@ function qualifierOf(nameNode: Node): string | null {
  */
 function referencedName(node: Node): Node | null {
   if (node.type === "member_expression") return node.childForFieldName("property");
-  return node.type.endsWith("identifier") ? node : null;
+  return node.type.endsWith("identifier") || OCAML_NAMES.has(node.type) ? node : null;
 }
 
 /** Whether a definition is exported, by its language's own mark. */
@@ -265,6 +305,10 @@ function exportedBySyntax(language: LanguageId, definition: Definition): boolean
         /^[A-Z]/.test(definition.name) &&
         (definition.enclosing === null || node.type === "method_declaration")
       );
+    case "ocaml":
+    case "ocaml_interface":
+      // A module's top level is its interface; an `.mli` beside the `.ml` may narrow it.
+      return definition.enclosing === null;
     default:
       return false;
   }
@@ -307,7 +351,11 @@ function importBindings(language: LanguageId, matches: ReadonlyArray<QueryMatch>
     const sourceNode = captureOf(match, "source");
     if (role === undefined || sourceNode === undefined) continue;
     const source =
-      language === "go" ? sourceNode.text.replace(/^["`]|["`]$/g, "") : sourceNode.text;
+      language === "go"
+        ? sourceNode.text.replace(/^["`]|["`]$/g, "")
+        : familyOf(language) === "ocaml"
+          ? sourceNode.text.replace(/\s+/g, "")
+          : sourceNode.text;
     const name = captureOf(match, "name")?.text ?? null;
     const local = captureOf(match, "local")?.text ?? null;
     const statement = roleOf(match, "import.")?.node ?? sourceNode;
@@ -329,6 +377,34 @@ function importBindings(language: LanguageId, matches: ReadonlyArray<QueryMatch>
     }
   }
   return bindings;
+}
+
+/** An OCaml module path, `Lib.Mod`; a functor application or a first-class module is none. */
+const OCAML_MODULE_PATH = /^[A-Z][\w']*(?:\.[A-Z][\w']*)*$/;
+
+/**
+ * OCaml's bindings without the module paths that name no other file: a module the file defines or
+ * takes as a functor parameter, and, unless opened or included by name, the standard library's.
+ */
+function ocamlImports(
+  language: LanguageId,
+  root: Node,
+  bindings: ReadonlyArray<ImportBinding>,
+): ReadonlyArray<ImportBinding> {
+  const own = new Set(
+    root
+      .descendantsOfType(["module_binding", "module_parameter"])
+      .flatMap(
+        (node) => node?.namedChildren.find((child) => child.type === "module_name")?.text ?? [],
+      ),
+  );
+  return bindings.filter((binding) => {
+    // `module N = Foo.Bar` is written out; the rest name a module where they use it.
+    if (binding.local !== null && binding.local !== binding.source) return true;
+    const head = binding.source.split(".")[0] ?? binding.source;
+    if (!OCAML_MODULE_PATH.test(binding.source) || own.has(head)) return false;
+    return binding.kind !== "namespace" || !isBuiltin(language, head);
+  });
 }
 
 export interface ExtractStats {
@@ -367,7 +443,10 @@ export async function extractFile(
     if (defaultExport !== null) exportedNames.add(defaultExport);
     return {
       ...factsOf(path, language, text, root, grammar.tags.matches(root), exportedNames),
-      imports: importBindings(language, importMatches),
+      imports:
+        familyOf(language) === "ocaml"
+          ? ocamlImports(language, root, importBindings(language, importMatches))
+          : importBindings(language, importMatches),
       locals: [...locals].toSorted(),
       defaultExport,
     };

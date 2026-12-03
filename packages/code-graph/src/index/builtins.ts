@@ -115,12 +115,48 @@ const RUST = words(`
   writeln
 `);
 
+/**
+ * OCaml: the standard library's modules (OCaml 5.x `Stdlib`, plus `Unix`, `Str` and `Thread`,
+ * which ship with the compiler), the predefined types and exceptions, and the values `Stdlib`
+ * opens into every file.
+ */
+const OCAML = words(`
+  Stdlib Arg Array ArrayLabels Atomic Bigarray Bool Buffer Bytes BytesLabels Callback Char
+  Complex Condition Digest Domain Dynarray Effect Either Ephemeron Filename Float Format Fun Gc
+  Hashtbl In_channel Int Int32 Int64 Lazy Lexing List ListLabels Map Marshal MoreLabels Mutex
+  Nativeint Obj Oo Option Out_channel Parsing Printexc Printf Queue Random Result Scanf Semaphore
+  Seq Set Stack StdLabels String StringLabels Sys Type Uchar Unit Weak Unix UnixLabels Str Thread
+  Event
+
+  int char string bytes float bool unit exn array list option result int32 int64 nativeint
+  format format4 format6 lazy_t in_channel out_channel ref floatarray extension_constructor
+  true false None Some Ok Error
+
+  Match_failure Assert_failure Invalid_argument Failure Not_found Out_of_memory Stack_overflow
+  Sys_error End_of_file Division_by_zero Sys_blocked_io Undefined_recursive_module Exit
+
+  raise raise_notrace invalid_arg failwith ignore fst snd not ref incr decr min max compare
+  succ pred abs land lor lxor lnot lsl lsr asr mod
+  print_char print_string print_bytes print_int print_float print_endline print_newline
+  prerr_char prerr_string prerr_bytes prerr_int prerr_float prerr_endline prerr_newline
+  read_line read_int read_int_opt read_float read_float_opt
+  string_of_int int_of_string int_of_string_opt string_of_float float_of_string
+  float_of_string_opt string_of_bool bool_of_string bool_of_string_opt int_of_char
+  char_of_int int_of_float float_of_int float truncate sqrt exp log log10 sin cos tan
+  ceil floor abs_float mod_float infinity neg_infinity nan max_int min_int max_float min_float
+  epsilon_float classify_float stdin stdout stderr open_in open_out close_in close_out
+  input_line output_string flush flush_all exit at_exit __LOC__ __FILE__ __LINE__ __MODULE__
+  __POS__ __FUNCTION__
+`);
+
 const BY_LANGUAGE: Readonly<Record<LanguageId, ReadonlySet<string>>> = {
   typescript: SCRIPT,
   tsx: SCRIPT,
   python: PYTHON,
   go: GO,
   rust: RUST,
+  ocaml: OCAML,
+  ocaml_interface: OCAML,
 };
 
 export const isBuiltin = (language: LanguageId, name: string) => BY_LANGUAGE[language].has(name);

@@ -6,7 +6,7 @@
  */
 import type { Node } from "web-tree-sitter";
 
-import type { LanguageId } from "./languages.ts";
+import { familyOf, type LanguageId } from "./languages.ts";
 
 const SIGNATURE_MAX = 200;
 const DOC_MAX = 400;
@@ -27,6 +27,28 @@ function callableOf(node: Node): Node | null {
   return node.childForFieldName("parameters") === null ? null : node;
 }
 
+/** OCaml bindings, whose keywords (`let rec`, `and`, `module`, `type`) sit in their parent. */
+const OCAML_BINDINGS = new Set(["let_binding", "type_binding", "module_binding", "class_binding"]);
+
+/**
+ * An OCaml binding's head with its keywords: `let rec f x`, `module F (X : S) : S`,
+ * `module M` for a signature, and a type's whole text (its constructors are its contract).
+ */
+function ocamlHead(node: Node): string {
+  const parent = node.parent ?? node;
+  let start = node.startIndex;
+  for (let at = node.previousSibling; at !== null && !at.isNamed; at = at.previousSibling) {
+    start = at.startIndex;
+  }
+  const moduleType = node.childForFieldName("module_type");
+  const cut =
+    node.type === "type_binding"
+      ? null
+      : (node.childForFieldName("body") ?? (moduleType?.type === "signature" ? moduleType : null));
+  const end = cut === null ? node.endIndex : cut.startIndex;
+  return parent.text.slice(start - parent.startIndex, end - parent.startIndex);
+}
+
 /**
  * The declaration line: the definition's text up to its body (or, with none,
  * all of it), whitespace-normalised, without the punctuation that opens the
@@ -42,6 +64,8 @@ export function signatureOf(node: Node): string {
     const body = value.childForFieldName("body");
     const text = value.text;
     head = `${name} = ${body === null ? text : text.slice(0, body.startIndex - value.startIndex)}`;
+  } else if (OCAML_BINDINGS.has(node.type)) {
+    head = ocamlHead(node);
   } else {
     const body = node.childForFieldName("body");
     const text = node.text;
@@ -70,6 +94,13 @@ function statementOf(language: LanguageId, node: Node): Node {
   } else if (language === "go" && node.type === "type_spec") {
     statement = node.parent ?? node;
   } else if (language === "python" && node.parent?.type === "decorated_definition") {
+    statement = node.parent;
+  } else if (
+    familyOf(language) === "ocaml" &&
+    OCAML_BINDINGS.has(node.type) &&
+    node.parent?.namedChildren.find((child) => child.type !== "comment")?.id === node.id
+  ) {
+    // The first binding's doc sits above `let`/`type`/`module`; a later one's above its `and`.
     statement = node.parent;
   }
   return statement;
@@ -116,7 +147,7 @@ function commentsAbove(
  * The doc attached to a definition, first paragraph, at most 400 characters:
  * TypeScript's JSDoc block directly above, Python's leading string literal,
  * Go's comment lines directly above, Rust's `///` lines (attributes between are
- * skipped).
+ * skipped), OCaml's `(** … *)` block directly above (a Gospel `(*@ … *)` spec is no doc).
  */
 export function docOf(language: LanguageId, node: Node): string | undefined {
   switch (language) {
@@ -158,6 +189,21 @@ export function docOf(language: LanguageId, node: Node): string | undefined {
       );
       return firstParagraph(comments.map((comment) => comment.text.replace(/^\/\/\/ ?/, "")));
     }
+    case "ocaml":
+    case "ocaml_interface": {
+      const [block] = commentsAbove(
+        statementOf(language, node),
+        (comment) => comment.type === "comment" && /^\(\*\*(?![*)])/.test(comment.text),
+        () => false,
+      ).slice(-1);
+      if (block === undefined) return undefined;
+      return firstParagraph(
+        block.text
+          .replace(/^\(\*\*/, "")
+          .replace(/\*\)$/, "")
+          .split("\n"),
+      );
+    }
   }
 }
 
@@ -189,6 +235,18 @@ function typeNames(language: LanguageId, annotation: Node): ReadonlyArray<TypeNa
         );
         if (name !== null)
           names.push({ node: name, name: name.text, qualifier: qualifier?.text ?? null });
+        return;
+      }
+      case "type_constructor_path": {
+        // OCaml `Foo.t`, `int list` (each constructor its own path)
+        const name = node.namedChildren.findLast((child) => child.type === "type_constructor");
+        const module = node.namedChildren.find((child) => child.type === "extended_module_path");
+        if (name !== undefined)
+          names.push({
+            node: name,
+            name: name.text,
+            qualifier: module === undefined ? null : module.text.replace(/\s+/g, ""),
+          });
         return;
       }
       case "attribute": {
@@ -223,6 +281,7 @@ export function signatureTypes(
   language: LanguageId,
   node: Node,
 ): { readonly accepts: ReadonlyArray<TypeName>; readonly returns: ReadonlyArray<TypeName> } {
+  if (familyOf(language) === "ocaml") return ocamlSignatureTypes(node);
   const callable = callableOf(node);
   if (callable === null) return { accepts: [], returns: [] };
   const accepts: Array<TypeName> = [];
@@ -233,6 +292,41 @@ export function signatureTypes(
   }
   const result = callable.childForFieldName(language === "go" ? "result" : "return_type");
   return { accepts, returns: result === null ? [] : typeNames(language, result) };
+}
+
+/**
+ * OCaml's contract: `let f (x : A) : R`'s annotated parameters and result, and a
+ * `val`/`external`/method type's arrows, each domain accepted and the last codomain returned.
+ */
+function ocamlSignatureTypes(node: Node) {
+  const accepts: Array<TypeName> = [];
+  const returns: Array<TypeName> = [];
+  const language = "ocaml";
+  const type = node.childForFieldName("type");
+  if (node.type === "let_binding") {
+    for (const parameter of node.namedChildren) {
+      if (parameter.type !== "parameter") continue;
+      // `(x : t)` types its pattern; `~(x : t)` and `?(x : t)` type the parameter itself.
+      const annotation =
+        parameter.childForFieldName("type") ??
+        parameter.childForFieldName("pattern")?.childForFieldName("type");
+      if (annotation !== null && annotation !== undefined) {
+        accepts.push(...typeNames(language, annotation));
+      }
+    }
+    if (type !== null) returns.push(...typeNames(language, type));
+    return { accepts, returns };
+  }
+  let arrow = type;
+  while (arrow?.type === "function_type") {
+    const domain = arrow.childForFieldName("domain");
+    const argument =
+      domain?.type === "labeled_argument_type" ? domain.childForFieldName("type") : domain;
+    if (argument !== null && argument !== undefined) accepts.push(...typeNames(language, argument));
+    arrow = arrow.childForFieldName("codomain");
+  }
+  if (arrow !== null && arrow !== type) returns.push(...typeNames(language, arrow));
+  return { accepts, returns };
 }
 
 /** An error type named where code throws or catches it. */
@@ -251,7 +345,22 @@ function errorType(node: Node | null | undefined): Omit<FailureSite, "kind"> | n
       return errorType(node.childForFieldName("constructor"));
     case "call":
     case "call_expression":
+    case "application_expression":
       return errorType(node.childForFieldName("function"));
+    case "parenthesized_expression":
+      return errorType(node.childForFieldName("expression"));
+    case "constructor_path": {
+      // OCaml `Oops`, `Foo.Oops`: an exception is a constructor, upper-case by the language.
+      const name = node.namedChildren.findLast((child) => child.type === "constructor_name");
+      const module = node.namedChildren.find((child) => child.type === "module_path");
+      return name === undefined
+        ? null
+        : {
+            node: name,
+            name: name.text,
+            qualifier: module === undefined ? null : module.text.replace(/\s+/g, ""),
+          };
+    }
     case "unary_expression":
       return errorType(node.childForFieldName("operand"));
     case "composite_literal":
@@ -295,10 +404,34 @@ function errorType(node: Node | null | undefined): Omit<FailureSite, "kind"> | n
 
 const baseOf = (path: string) => path.split("::").at(-1) ?? path;
 
+const OCAML_RAISES = new Set(["raise", "raise_notrace", "Stdlib.raise", "Stdlib.raise_notrace"]);
+
+/** The constructors an OCaml handler's pattern names: `A | Foo.B _ | (C as e)`. */
+function ocamlCaught(pattern: Node | null): ReadonlyArray<Node> {
+  if (pattern === null) return [];
+  switch (pattern.type) {
+    case "constructor_path":
+      return [pattern];
+    case "constructor_pattern": {
+      const path = pattern.namedChildren.find((child) => child.type === "constructor_path");
+      return path === undefined ? [] : [path];
+    }
+    case "or_pattern":
+    case "parenthesized_pattern":
+      return pattern.namedChildren.flatMap(ocamlCaught);
+    case "alias_pattern":
+    case "exception_pattern":
+      return ocamlCaught(pattern.childForFieldName("pattern"));
+    default:
+      return [];
+  }
+}
+
 /**
  * Where the file throws and catches error types, syntactically: TS `throw new X`; Python `raise X(…)`
  * and `except X` (tuples, `as`); Rust `Err(X…)` values and match arms; Go `return …, X{…}` or `&X{…}`
- * as the last of several returns. TS `catch (e)` names no type and Go has no catch, so neither catches.
+ * as the last of several returns; OCaml `raise (X …)` and the exceptions a `try … with` or a
+ * `match … with exception` handles. TS `catch (e)` names no type and Go has no catch, so neither catches.
  */
 export function failureSites(language: LanguageId, root: Node): ReadonlyArray<FailureSite> {
   const sites: Array<FailureSite> = [];
@@ -332,6 +465,28 @@ export function failureSites(language: LanguageId, root: Node): ReadonlyArray<Fa
         }
         break;
       }
+      case "ocaml":
+      case "ocaml_interface":
+        if (node.type === "application_expression") {
+          const callee = node.childForFieldName("function");
+          if (callee?.type === "value_path" && OCAML_RAISES.has(callee.text.replace(/\s+/g, ""))) {
+            add("throws", errorType(node.childForFieldName("argument")));
+          }
+        }
+        if (node.type === "try_expression") {
+          for (const handler of node.namedChildren) {
+            if (handler.type !== "match_case") continue;
+            for (const caught of ocamlCaught(handler.childForFieldName("pattern"))) {
+              add("catches", errorType(caught));
+            }
+          }
+        }
+        if (node.type === "exception_pattern") {
+          for (const caught of ocamlCaught(node.childForFieldName("pattern"))) {
+            add("catches", errorType(caught));
+          }
+        }
+        break;
       case "go":
         if (node.type === "return_statement") {
           // `return value, X{…}`: the error is the last of two or more results.

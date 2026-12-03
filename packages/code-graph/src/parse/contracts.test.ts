@@ -170,6 +170,74 @@ pub fn make(config: &Config, items: Vec<Item>) -> Result<Thing, MyError> {
     ]);
   });
 
+  it("reads OCaml signatures, (** *) docs, annotated types, raises, and handlers", async () => {
+    const facts = await extractFile(
+      "lib/load.ml",
+      "ocaml",
+      `(** Loads a model.
+    Second line.
+
+    More detail.
+    @raise Not_found never *)
+let rec load (source : Store.source) ~(limit : int) : Model.t list =
+  match fetch source with
+  | exception Store.Missing -> raise (Load_error "missing")
+  | items -> parse items
+
+(*@ ensures true *)
+and parse items =
+  try decode items with Decode_error _ | Format.Bad as e -> raise e
+
+(* not a doc *)
+module Make (S : SOURCE) : LOADER = struct end
+`,
+    );
+    expect(symbol(facts, "lib/load.ml#function:load")).toMatchObject({
+      signature: "let rec load (source : Store.source) ~(limit : int) : Model.t list",
+      doc: "Loads a model. Second line.",
+    });
+    // A Gospel spec above an \`and\` is no doc, nor is a plain comment.
+    expect(symbol(facts, "lib/load.ml#function:parse")).toMatchObject({
+      signature: "and parse items",
+    });
+    expect(symbol(facts, "lib/load.ml#function:parse")?.doc).toBeUndefined();
+    expect(symbol(facts, "lib/load.ml#package:Make")).toMatchObject({
+      signature: "module Make (S : SOURCE) : LOADER",
+    });
+    expect(symbol(facts, "lib/load.ml#package:Make")?.doc).toBeUndefined();
+    expect(referencesOf(facts, ["accepts", "returns", "throws", "catches"])).toEqual([
+      "function:load accepts Store.source",
+      "function:load accepts int",
+      "function:load returns Model.t",
+      "function:load returns list",
+      "function:load catches Store.Missing",
+      "function:load throws Load_error",
+      "function:parse catches Decode_error",
+      "function:parse catches Format.Bad",
+    ]);
+
+    const signature = await extractFile(
+      "lib/load.mli",
+      "ocaml_interface",
+      '(** Loads one. *)\nval load : Store.source -> limit:int -> Model.t list\nexternal now : unit -> float = "caml_now"\n',
+    );
+    expect(symbol(signature, "lib/load.mli#function:load")).toMatchObject({
+      signature: "val load : Store.source -> limit:int -> Model.t list",
+      doc: "Loads one.",
+    });
+    expect(symbol(signature, "lib/load.mli#function:now")?.signature).toBe(
+      'external now : unit -> float = "caml_now"',
+    );
+    expect(referencesOf(signature, ["accepts", "returns"])).toEqual([
+      "function:load accepts Store.source",
+      "function:load accepts int",
+      "function:load returns Model.t",
+      "function:load returns list",
+      "function:now accepts unit",
+      "function:now returns float",
+    ]);
+  });
+
   it("amends a symbol whose doc changed, though its text did not", async () => {
     const before = await extractFile("src/a.ts", "typescript", "/** Old. */\nfunction f() {}\n");
     const after = await extractFile("src/a.ts", "typescript", "/** New. */\nfunction f() {}\n");

@@ -91,6 +91,9 @@ const codeGraphWasm = () => [
   ...["typescript", "tsx", "python", "go", "rust"].map((language) =>
     besideResolved("@vscode/tree-sitter-wasm/package.json", `wasm/tree-sitter-${language}.wasm`),
   ),
+  ...["ocaml", "ocaml_interface"].map((language) =>
+    besideResolved("tree-sitter-ocaml/package.json", `tree-sitter-${language}.wasm`),
+  ),
   besideResolved("web-tree-sitter", "web-tree-sitter.wasm"),
 ];
 
