@@ -351,8 +351,8 @@ export function McpConsent({
             />
             <p className="text-xs text-muted-foreground">
               <T>
-                Get one from Use Astrolabe in another app (MCP), Settings → Sharing & access, or{" "}
-                <code>astrolabe auth pairing create</code> on this machine.
+                Get one from Use Almagist in another app (MCP), Settings → Sharing & access, or{" "}
+                <code>almagist auth pairing create</code> on this machine.
               </T>
             </p>
           </div>

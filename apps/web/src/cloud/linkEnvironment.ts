@@ -74,7 +74,7 @@ const ensureRelayClientAvailable = Effect.fn("linkEnvironment.ensureRelayClientA
       return yield* new CloudEnvironmentLinkError({
         message: m(
           msg(
-            "Astrolabe cannot install the remote access client automatically on {platform}-{arch}.",
+            "Almagist cannot install the remote access client automatically on {platform}-{arch}.",
             {
               platform: status.platform,
               arch: status.arch,
@@ -118,7 +118,7 @@ const ensureRelayClientAvailable = Effect.fn("linkEnvironment.ensureRelayClientA
           installedStatus.status === "unsupported"
             ? m(
                 msg(
-                  "Astrolabe cannot install the remote access client automatically on {platform}-{arch}.",
+                  "Almagist cannot install the remote access client automatically on {platform}-{arch}.",
                   {
                     platform: installedStatus.platform,
                     arch: installedStatus.arch,

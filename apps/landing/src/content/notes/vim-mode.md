@@ -3,7 +3,7 @@ title: Vim mode
 pillar: Workspace
 summary: Vim's modes and motions in the composer, notes and project files, with an ex line, a vimrc and window keys.
 order: 19
-from: Astrolabe
+from: Almagist
 surfaces: [web, desktop]
 reach: Settings → Keybindings → Vim keybindings
 walk: [vim-mode]

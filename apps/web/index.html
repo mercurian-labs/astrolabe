@@ -472,14 +472,14 @@
         justify-content: center;
       }
 
-      /* The loading wordmark at the approved 224px, its full three-dot canvas reserved: masks
-         over one canvas, the lettering in the splash text color and the pivot and dots in brand rust,
-         which no theme recolors. Dots two and three keep the approved 1.6s rhythm, still under reduced
-         motion. */
+      /* The loading wordmark at the approved letter size (the A 36.9px tall, so its small drawing),
+         its full three-dot canvas reserved: masks over one canvas, the lettering in the splash text
+         color and the pivot and dots in brand rust, which no theme recolors. Dots two and three keep
+         the approved 1.6s rhythm, still under reduced motion. */
       .boot-shell-wordmark {
         position: relative;
-        width: 224px;
-        aspect-ratio: 417.5245 / 68.7793;
+        width: 209px;
+        aspect-ratio: 388.9484 / 79.6097;
       }
 
       .boot-shell-wordmark > span {
@@ -747,12 +747,12 @@
       if (desktopDisplayName) document.title = desktopDisplayName;
     </script>
     <!-- vite.config.ts stamps the web build's channel into this title. -->
-    <title>Astrolabe</title>
+    <title>Almagist</title>
   </head>
   <body>
     <div id="root">
       <div id="boot-shell">
-        <div id="boot-shell-card" role="status" aria-label="Loading Astrolabe">
+        <div id="boot-shell-card" role="status" aria-label="Loading Almagist">
           <div class="boot-shell-wordmark" aria-hidden="true">
             <span
               class="boot-shell-wordmark-ink"

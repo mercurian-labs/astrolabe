@@ -33,6 +33,6 @@ export function hostFreezeNotice(
               cpuCount,
             }),
           )
-        : resolve(msg("Astrolabe on {host} was too busy to answer.", { host: hostLabel })),
+        : resolve(msg("Almagist on {host} was too busy to answer.", { host: hostLabel })),
   };
 }

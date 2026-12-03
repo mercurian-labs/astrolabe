@@ -8,7 +8,7 @@ surfaces: [web, desktop, mobile]
 reach: Icon rail → Agents
 ---
 
-Astrolabe drives the coding agents already on your machine: Claude Code, Codex, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi and more. Each runs with your own account, so your code goes straight to the provider you chose.
+Almagist drives the coding agents already on your machine: Claude Code, Codex, Cursor, Grok, OpenCode, Antigravity, Kiro, Pi and more. Each runs with your own account, so your code goes straight to the provider you chose.
 
 Every task is a thread, with its status in the sidebar: working, waiting on you, or done. Threads can run in their own [[worktrees|worktrees @runs_in]], hand pieces to other agents, and open side chats, and each one's files, diff, browser and terminal sit beside it as [[linked-tabs|linked tabs @opens]].
 

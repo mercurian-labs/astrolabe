@@ -21,7 +21,7 @@ interface AccountUser {
 }
 
 /**
- * Account settings on app.astrolabe.sh: how you sign in, your passkeys and
+ * Account settings on web.almagist.app: how you sign in, your passkeys and
  * sessions, and deleting the account. The apps link here for sign-in methods
  * and keep their own deletion button as the stores require.
  */
@@ -30,7 +30,7 @@ export function Account(props: { readonly user: AccountUser; readonly sessionTok
   const onWaitlist = isOnWaitlist(user.access);
   return (
     <>
-      <Heading title="Your Astrolabe account">{user.email}</Heading>
+      <Heading title="Your Almagist account">{user.email}</Heading>
       <div className="flex flex-col gap-4">
         {onWaitlist ? (
           <Notice tone="warning">
@@ -370,10 +370,10 @@ type SessionRecord = NonNullable<
   Awaited<ReturnType<typeof authClient.listSessions>>["data"]
 >[number];
 
-/** What a session's user agent was, in words: Astrolabe's own clients send none. */
+/** What a session's user agent was, in words: Almagist's own clients send none. */
 function describeSession(userAgent: string | null | undefined): string {
-  if (!userAgent) return "Astrolabe app";
-  if (/^Bun\/|node|undici/i.test(userAgent)) return "Astrolabe app";
+  if (!userAgent) return "Almagist app";
+  if (/^Bun\/|node|undici/i.test(userAgent)) return "Almagist app";
   return deviceNameFrom(userAgent);
 }
 

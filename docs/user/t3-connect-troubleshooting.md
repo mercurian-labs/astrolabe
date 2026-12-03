@@ -1,6 +1,6 @@
 # Remote access troubleshooting
 
-> **Not available yet.** Remote access through your Astrolabe account isn't live,
+> **Not available yet.** Remote access through your Almagist account isn't live,
 > so this guide applies only once it is. See [Remote access](./remote-access.md)
 > for direct pairing.
 
@@ -9,15 +9,15 @@ A remote access connection goes through four parts, in this order:
 1. **This device** reaches the remote access service over the internet.
 2. **Remote access** checks your sign-in and the host's link.
 3. **The host's tunnel** (cloudflared on the host) carries the request to the host.
-4. **Astrolabe on the host** answers.
+4. **Almagist on the host** answers.
 
 When a connection fails, open **Settings > Environments**, find the environment,
 and select **Details**. The first part marked as failed is the cause. Find its
 section below.
 
-To see the host's side, run `astrolabe connect status` on the host, or open
+To see the host's side, run `almagist connect status` on the host, or open
 **Settings > Sharing & access** on the host. Both check the host's remote access
-address from the host, and say why it fails. `astrolabe connect` runs the same check
+address from the host, and say why it fails. `almagist connect` runs the same check
 when it finishes setup. This check cannot test another device's network. For a
 problem on one device, use **Details** on that device.
 
@@ -26,16 +26,16 @@ problem on one device, use **Details** on that device.
 Remote access could not reach the host's tunnel. This means one of these:
 
 - The host is asleep, turned off, or offline.
-- Astrolabe is not running on the host.
+- Almagist is not running on the host.
 - The host's network blocks the tunnel. See
   [Port 7844 is blocked on the host](#port-7844-is-blocked-on-the-host).
 
 Fix:
 
-1. Make sure the host is awake and Astrolabe runs on it.
-2. On the host, run `astrolabe connect status`. It names the problem on the host's side.
+1. Make sure the host is awake and Almagist runs on it.
+2. On the host, run `almagist connect status`. It names the problem on the host's side.
 3. If the host was offline for a long time, remote access removes its tunnel. Start
-   Astrolabe on the host and update it to the latest version. It gets a new tunnel.
+   Almagist on the host and update it to the latest version. It gets a new tunnel.
 
 ## Port 7844 is blocked on the host
 
@@ -61,16 +61,16 @@ Tailscale address as a direct route. See
 
 ## The tunnel works, but T3 Code does not answer
 
-The host's tunnel is up, but it cannot reach Astrolabe on the host. Common causes:
+The host's tunnel is up, but it cannot reach Almagist on the host. Common causes:
 
-- Astrolabe on the host stopped, crashed, or is still starting.
-- Astrolabe restarted on a different port, for example after an update, and the
+- Almagist on the host stopped, crashed, or is still starting.
+- Almagist restarted on a different port, for example after an update, and the
   tunnel still points at the old port.
-- The server binds only one network address with `ASTROLABE_HOST`. The tunnel
+- The server binds only one network address with `ALMAGIST_HOST`. The tunnel
   sends requests to `127.0.0.1`, so the server must also listen there.
 
-Fix: restart Astrolabe on the host. For the background service, run
-`astrolabe service restart`. Then run `astrolabe connect status` on the host.
+Fix: restart Almagist on the host. For the background service, run
+`almagist service restart`. Then run `almagist connect status` on the host.
 
 ## The T3 Connect address does not resolve or answer
 
@@ -80,7 +80,7 @@ secure (TLS) connection, or did not answer in time.
 Fix:
 
 1. Make sure the host is awake and online.
-2. On the host, run `astrolabe connect status`.
+2. On the host, run `almagist connect status`.
 3. If the check fails only on the host, check the host's DNS, VPN, or proxy.
    If it says the host's network has an old cached answer, wait: it usually
    clears within about 30 minutes.
@@ -110,28 +110,28 @@ Fix:
 ## Sign-in, account, or link problems
 
 This device's remote access sign-in is not ready yet, or remote access does not
-have an active link between your Astrolabe account and the host.
+have an active link between your Almagist account and the host.
 
-- **The host is linked to a different account.** Sign in to the same Astrolabe
-  account on this device and on the host. On the host, run `astrolabe connect logout`,
-  then `astrolabe connect`.
+- **The host is linked to a different account.** Sign in to the same Almagist
+  account on this device and on the host. On the host, run `almagist connect logout`,
+  then `almagist connect`.
 - **Remote access is off on the host, or the host only publishes agent activity.**
   On the host, open **Settings > Sharing & access** and turn **Remote access** on, or
-  run `astrolabe connect`.
+  run `almagist connect`.
 - **The host was linked, but the server did not apply the link yet.** Restart
-  the server on the host: quit and reopen the Astrolabe desktop app, run
-  `astrolabe service restart`, or stop `astrolabe serve` and run it again.
+  the server on the host: quit and reopen the Almagist desktop app, run
+  `almagist service restart`, or stop `almagist serve` and run it again.
 - **This device's sign-in expired, or the host no longer accepts this
-  device.** Sign out of your Astrolabe account and sign in again.
+  device.** Sign out of your Almagist account and sign in again.
 - **This device is still loading its remote access sign-in.** Wait a moment;
-  Astrolabe retries on its own. If it keeps waiting, reload or restart Astrolabe on
+  Almagist retries on its own. If it keeps waiting, reload or restart Almagist on
   this device.
 - **The host is waiting for you to approve this device.** The host requires
   approval for new devices. Approve the code this device shows from a device
   that is already connected, or run `t3 auth connect-device approve <code>` on
   the host. See [Approve new devices](./remote-access.md#approve-new-devices).
 - **Your account reached its tunnel limit.** Remove an environment you do not
-  use from your account menu's **Remote access** page, then restart Astrolabe on the host.
+  use from your account menu's **Remote access** page, then restart Almagist on the host.
 
 ## The clock is off
 
@@ -141,33 +141,33 @@ automatic date and time on both devices, then retry.
 
 ## The host runs an older T3 Code
 
-This app needs a newer version of Astrolabe on the host. Update Astrolabe on the host. See
-[Updating Astrolabe](./updating.md).
+This app needs a newer version of Almagist on the host. Update Almagist on the host. See
+[Updating Almagist](./updating.md).
 
 ## T3 Connect returned an error
 
-| Error                                                     | Fix                                                                                                                                                                                                    |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `environment_link_limit_exceeded` or managed tunnel limit | Remove an unused environment, then restart Astrolabe on the host.                                                                                                                                      |
-| `auth_invalid` or `invalid_bearer`                        | Run `astrolabe connect login`. If credentials were revoked, run `astrolabe connect logout`, then `astrolabe connect` again. Restart the server after signing in.                                       |
-| Expired or invalid link proof                             | Check the host's date and time, update Astrolabe, then restart it.                                                                                                                                     |
-| HTTP 403 without a recognized error                       | If the host requires approval for new devices, update Astrolabe on this device and approve it. Otherwise check relay access, proxies, and firewall rules. Keep any Cloudflare Ray ID for a bug report. |
-| HTTP 408, 429, or 5xx                                     | Wait a few minutes. Astrolabe retries temporary failures on its own.                                                                                                                                   |
+| Error                                                     | Fix                                                                                                                                                                                                   |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `environment_link_limit_exceeded` or managed tunnel limit | Remove an unused environment, then restart Almagist on the host.                                                                                                                                      |
+| `auth_invalid` or `invalid_bearer`                        | Run `almagist connect login`. If credentials were revoked, run `almagist connect logout`, then `almagist connect` again. Restart the server after signing in.                                         |
+| Expired or invalid link proof                             | Check the host's date and time, update Almagist, then restart it.                                                                                                                                     |
+| HTTP 403 without a recognized error                       | If the host requires approval for new devices, update Almagist on this device and approve it. Otherwise check relay access, proxies, and firewall rules. Keep any Cloudflare Ray ID for a bug report. |
+| HTTP 408, 429, or 5xx                                     | Wait a few minutes. Almagist retries temporary failures on its own.                                                                                                                                   |
 
 After you fix a permanent rejection, restart the host's server with
-`astrolabe service restart`. For a foreground server, stop it and run `astrolabe serve` again.
+`almagist service restart`. For a foreground server, stop it and run `almagist serve` again.
 
-If Astrolabe on the host disappears when SSH closes, see
+If Almagist on the host disappears when SSH closes, see
 [background-service troubleshooting](./background-service.md#troubleshooting).
 
 ## Report a problem
 
-If none of this helps, report it to the Astrolabe team. Include:
+If none of this helps, report it to the Almagist team. Include:
 
 - The text from **Copy diagnostics** in the environment's **Details**.
-- The output of `astrolabe connect status` on the host.
+- The output of `almagist connect status` on the host.
 - The trace ID, if one is shown.
 - If the tunnel dropped earlier, the host's tunnel log, `relay-client.ndjson`
-  in the logs folder (`~/.astrolabe/userdata/logs` by default). It records when the
+  in the logs folder (`~/.almagist/userdata/logs` by default). It records when the
   tunnel connected, warned, exited, and restarted, with the tunnel token
   removed.

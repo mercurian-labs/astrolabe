@@ -3,7 +3,7 @@ import { DEFAULT_HOSTED_APP_URL } from "./connectAuth.ts";
 import { providerAuthReturnUrl } from "./providerAuthReturnUrl.ts";
 
 describe("provider auth return destinations", () => {
-  it.each(["astrolabe", "astrolabe-dev"])(
+  it.each(["almagist", "almagist-dev"])(
     "returns to %s Welcome and the selected settings instance",
     (scheme) => {
       expect(providerAuthReturnUrl(`${scheme}://app/welcome?code=secret#agents:machine-id`)).toBe(
@@ -20,9 +20,9 @@ describe("provider auth return destinations", () => {
     );
   });
   it.each([
-    "astrolabe://attacker/welcome",
+    "almagist://attacker/welcome",
     "https://app.t3.codes/welcome",
-    "astrolabe://app/welcome/../evil",
+    "almagist://app/welcome/../evil",
     "https://attacker.example/welcome",
   ])("rejects %s", (url) => expect(providerAuthReturnUrl(url)).toBeUndefined());
 });

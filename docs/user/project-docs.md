@@ -119,10 +119,10 @@ A move saves the way your edits do (see [Where your edits go](#where-your-edits-
 hosted repository's main checkout it goes in your draft, and happens when its pull request merges.
 Links in the project's other folders are rewritten on disk. Two kinds keep their old links:
 another hosted repository's main checkout, whose edits go to a draft, and, when you move from a
-worktree, every folder but that worktree. Astrolabe then names the folders whose links still
+worktree, every folder but that worktree. Almagist then names the folders whose links still
 lead to the old place.
 
-Agents move and rename through Astrolabe too, in every folder their thread can write, and tell you
+Agents move and rename through Almagist too, in every folder their thread can write, and tell you
 which links they couldn't reach. A file moved in Finder, a terminal or another editor keeps its
 old links.
 
@@ -186,7 +186,7 @@ holds something nothing reads, such as a key Bases doesn't have, columns listed 
 `order`, or a sort written among them, shows its results with a warning above them naming each
 part.
 
-Astrolabe adds two functions for [link types](#link-types). `file.linksOfType("depends_on")` lists
+Almagist adds two functions for [link types](#link-types). `file.linksOfType("depends_on")` lists
 the links a file makes with that type, and `file.backlinksOfType("depends_on")` the files linking
 to it with that type. A base embedded in Auth can show what depends on it with the filter
 `file.linksOfType("depends_on").contains(this.file)`.
@@ -225,7 +225,7 @@ asks which of the project's repositories when there are several, and saves the w
 do (see [Where your edits go](#where-your-edits-go)). Each code card on it links to the code in
 its own repository, at a commit that repository's remote has.
 
-An agent says what goes on a board, and Astrolabe finds the room: nothing already there moves,
+An agent says what goes on a board, and Almagist finds the room: nothing already there moves,
 except that a section can grow to fit a new card. A code card can point at a file in any of the
 project's folders.
 
@@ -353,7 +353,7 @@ how many drawings a board has, not what was drawn.
 An agent works on docs in the folders its thread already has: the project's own checkouts, or the
 thread's worktrees. It reads and edits notes, bases and canvases with its own file tools, so its
 changes go on the thread's branch in each repository, and reach review in that repository's pull
-request with the code they describe. Astrolabe gives it tools for what plain file edits can't do
+request with the code they describe. Almagist gives it tools for what plain file edits can't do
 safely: moving and renaming with links kept, running a base, finding links and backlinks across
 folders, and changing a canvas without moving what's on it.
 
@@ -365,7 +365,7 @@ worktrees.
 To point an agent at a note, type `[[` in a thread's message and pick it. It goes in as a link to
 the file, as `@` does.
 
-When a turn ends, Astrolabe checks the documents the turn changed. If a base no longer works as
+When a turn ends, Almagist checks the documents the turn changed. If a base no longer works as
 written, or a bare link now fits notes in several folders, it sends the agent one message naming
 each problem, and the agent fixes them in a new turn.
 

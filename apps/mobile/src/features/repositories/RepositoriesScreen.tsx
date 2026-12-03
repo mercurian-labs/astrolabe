@@ -127,7 +127,7 @@ export function RepositoriesScreen() {
               detail={
                 environments.length === 0
                   ? "Add an environment in Settings to browse its projects."
-                  : "Add a project from Astrolabe on your computer."
+                  : "Add a project from Almagist on your computer."
               }
               variant="plain"
             />

@@ -984,7 +984,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))(
           origin: "https://box.tail1234.ts.net",
           "x-forwarded-host": "box.tail1234.ts.net",
         });
-        yield* upgrade({ origin: "astrolabe://app" });
+        yield* upgrade({ origin: "almagist://app" });
         yield* upgrade({ origin: "http://localhost:5733" });
         yield* upgrade({});
 

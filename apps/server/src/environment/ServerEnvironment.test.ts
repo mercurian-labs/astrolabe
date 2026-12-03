@@ -82,17 +82,17 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("ServerEnvironmen
       const platform = yield* HostProcess.Platform;
       const baseDir = yield* fs.realPath(yield* fs.makeTempDirectoryScoped());
       const prefix = `${baseDir}/node`;
-      const entry = `${prefix}/lib/node_modules/@mercurian/astrolabe/dist/bin.mjs`;
-      yield* fs.makeDirectory(`${prefix}/lib/node_modules/@mercurian/astrolabe/dist`, {
+      const entry = `${prefix}/lib/node_modules/almagist/dist/bin.mjs`;
+      yield* fs.makeDirectory(`${prefix}/lib/node_modules/almagist/dist`, {
         recursive: true,
       });
       yield* fs.makeDirectory(`${prefix}/bin`, { recursive: true });
       yield* fs.writeFileString(entry, "");
       yield* fs.writeFileString(
-        `${prefix}/lib/node_modules/@mercurian/astrolabe/package.json`,
-        '{"name":"@mercurian/astrolabe","version":"0.0.45","bin":{"astrolabe":"./dist/bin.mjs"}}',
+        `${prefix}/lib/node_modules/almagist/package.json`,
+        '{"name":"almagist","version":"0.0.45","bin":{"almagist":"./dist/bin.mjs"}}',
       );
-      yield* fs.symlink(entry, `${prefix}/bin/astrolabe`);
+      yield* fs.symlink(entry, `${prefix}/bin/almagist`);
       const config = yield* makeServerConfig(baseDir);
       yield* fs.makeDirectory(config.stateDir, { recursive: true });
       for (const mode of ["web", "desktop"] as const) {

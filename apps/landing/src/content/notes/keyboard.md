@@ -3,7 +3,7 @@ title: Keyboard menu
 pillar: Workspace
 summary: Cmd+K or Space opens a menu of every move, and Ctrl+H/J/K/L walks between the rail, the sidebar and each pane.
 order: 18
-from: Astrolabe
+from: Almagist
 surfaces: [web, desktop]
 reach: Cmd+K, or Space when you're not typing
 walk: [which-key, keyboard-nav]

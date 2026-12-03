@@ -81,9 +81,9 @@ describe("diagnoseLaunchFailure", () => {
         ldd: "",
       });
       expect(error).toBeInstanceOf(PreviewBrowserHost.PreviewBrowserRootError);
-      expect(error?.message).toContain("Astrolabe server is running as root");
-      expect(error?.message).toContain("Astrolabe server's environment and restart the server");
-      expect(error?.message).toContain("T3CODE_SERVER_BROWSER_SANDBOX=0 astrolabe serve");
+      expect(error?.message).toContain("Almagist server is running as root");
+      expect(error?.message).toContain("Almagist server's environment and restart the server");
+      expect(error?.message).toContain("T3CODE_SERVER_BROWSER_SANDBOX=0 almagist serve");
       expect(error?.message).toContain("Environment=T3CODE_SERVER_BROWSER_SANDBOX=0");
       expect(error?.message).toContain("this disables Chrome's sandbox");
       expect(commands).toEqual([]);

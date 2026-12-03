@@ -15,7 +15,7 @@ describe("askedLine", () => {
     // Attachments and annotations ahead of the text on its own line are passed over too.
     expect(
       askedLine(
-        "![image.png](t3-context://v1/image/i1) [Astrolabe (Dev)](t3-context://v1/preview-annotation/a4) Should steer go here?",
+        "![image.png](t3-context://v1/image/i1) [Almagist (Dev)](t3-context://v1/preview-annotation/a4) Should steer go here?",
       ),
     ).toBe("Should steer go here?");
     expect(

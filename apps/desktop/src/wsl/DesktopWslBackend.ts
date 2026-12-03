@@ -128,7 +128,7 @@ export const layer = Layer.effect(
                 Ref.set(
                   preflightErrorRef,
                   Option.some(
-                    "Another Astrolabe server is using this distro's Astrolabe home, or an older background service is set up for it. Stop that server or pair with it, or try `astrolabe update` in the distro. If the older launcher cannot update, run `astrolabe service uninstall` and optionally reinstall with `astrolabe service install` from a current CLI in the distro. Use `npx @mercurian/astrolabe@latest` if `astrolabe` is missing or outdated, and pass `--base-dir` with the service's Astrolabe home to each command.",
+                    "Another Almagist server is using this distro's Almagist home, or an older background service is set up for it. Stop that server or pair with it, or try `almagist update` in the distro. If the older launcher cannot update, run `almagist service uninstall` and optionally reinstall with `almagist service install` from a current CLI in the distro. Use `npx almagist@latest` if `almagist` is missing or outdated, and pass `--base-dir` with the service's Almagist home to each command.",
                   ),
                 ),
               ),

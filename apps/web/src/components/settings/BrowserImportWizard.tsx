@@ -282,12 +282,12 @@ function FullDiskAccessStep({
       <DialogHeader>
         <DialogTitle>
           <T>
-            Let Astrolabe read <Var>{source.name}</Var>&rsquo;s cookies
+            Let Almagist read <Var>{source.name}</Var>&rsquo;s cookies
           </T>
         </DialogTitle>
         <DialogDescription>
           <T>
-            To import cookies from <Var>{source.name}</Var>, Astrolabe needs Full Disk Access. Turn
+            To import cookies from <Var>{source.name}</Var>, Almagist needs Full Disk Access. Turn
             it on in System Settings, then come back to finish the import. You can revoke it again
             once the import is done.
           </T>
@@ -323,10 +323,10 @@ function FullDiskAccessStep({
           <p className="mt-3 text-xs text-muted-foreground">
             {stillRequired
               ? gt(
-                  "Access is still required. Quit and reopen Astrolabe if you just allowed it, then retry the import.",
+                  "Access is still required. Quit and reopen Almagist if you just allowed it, then retry the import.",
                 )
               : gt(
-                  "If access doesn't update after you allow it, quit and reopen Astrolabe, then retry the import.",
+                  "If access doesn't update after you allow it, quit and reopen Almagist, then retry the import.",
                 )}
           </p>
         ) : null}

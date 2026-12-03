@@ -31,7 +31,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))((it) => {
       );
       const loaded = (organization: string) =>
         ManagedPolicy.loadedPolicy({
-          path: "/etc/astrolabe/policy.json",
+          path: "/etc/almagist/policy.json",
           document: { schemaVersion: 1, organization },
         });
       const installed = yield* loaded("Example Corp");
@@ -47,14 +47,14 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))((it) => {
           return yield* describeRunningServer(statePath, current);
         });
 
-      assert.include(yield* describeRunningServer(statePath, installed), "No Astrolabe server");
+      assert.include(yield* describeRunningServer(statePath, installed), "No Almagist server");
       assert.include(yield* running(installed), "loaded this policy.");
       assert.include(
         yield* running(yield* loaded("Other Corp")),
-        "loaded Other Corp's policy from /etc/astrolabe/policy.json",
+        "loaded Other Corp's policy from /etc/almagist/policy.json",
       );
-      assert.include(yield* running(null), "loaded no policy. Restart Astrolabe");
-      assert.include(yield* running(installed, null), "Restart Astrolabe to apply");
+      assert.include(yield* running(null), "loaded no policy. Restart Almagist");
+      assert.include(yield* running(installed, null), "Restart Almagist to apply");
       assert.include(yield* running(null, null), "runs without a policy, as installed");
       assert.include(yield* running(undefined), "does not report which policy it loaded");
     }),

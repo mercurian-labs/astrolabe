@@ -14,7 +14,7 @@ import { approvedMail } from "../src/mail/templates.ts";
 const [command, email] = process.argv.slice(2);
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) throw new Error("DATABASE_URL is required");
-const signInUrl = process.env.AUTH_URL ?? "https://app.astrolabe.sh";
+const signInUrl = process.env.AUTH_URL ?? "https://web.almagist.app";
 const mailFrom = process.env.MAIL_FROM;
 
 const pool = new Pool({ connectionString: databaseUrl, max: 1 });

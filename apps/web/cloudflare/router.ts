@@ -1,16 +1,16 @@
-// app.astrolabe.sh: the hosted app's one address, routing each request to a release channel's Worker
+// web.almagist.app: the hosted app's one address, routing each request to a release channel's Worker
 // as upstream's apps/web/vercel.ts does on Vercel. Settings sets the channel cookie through the
 // `/__t3code/channel` path; without it, stable. The channel Workers are apps/web/wrangler.jsonc.
 const HOSTED_WEB_CHANNEL_COOKIE = "t3code_web_channel";
 const CHANNEL_ORIGINS: Record<"latest" | "nightly", string> = {
-  latest: "https://latest.app.astrolabe.sh",
-  nightly: "https://nightly.app.astrolabe.sh",
+  latest: "https://latest.web.almagist.app",
+  nightly: "https://nightly.web.almagist.app",
 };
 
 // The cloud API's load balancer (infra/cloud). It serves sign-in, the account pages and
 // /api/*, and answers 404 to any request without CLOUD_ORIGIN_SECRET, so it only takes
 // traffic sent through here. Until that secret is set these paths go to the app like any other.
-const CLOUD_ORIGIN = "https://cloud.astrolabe.sh";
+const CLOUD_ORIGIN = "https://cloud.almagist.app";
 const CLOUD_PAGES = new Set(["/sign-in", "/reset-password", "/device", "/account", "/deleted"]);
 const CLOUD_PREFIXES = ["/api/auth/", "/api/workspaces/", "/invite/"];
 
@@ -26,9 +26,9 @@ function toCloud(request: Request, url: URL, secret: string): Promise<Response> 
       redirect: "manual",
     },
   );
-  forwarded.headers.set("x-astrolabe-origin-secret", secret);
+  forwarded.headers.set("x-almagist-origin-secret", secret);
   // Rate limits count by this address; only this router can send it, because of the secret.
-  forwarded.headers.set("x-astrolabe-client-ip", request.headers.get("cf-connecting-ip") ?? "");
+  forwarded.headers.set("x-almagist-client-ip", request.headers.get("cf-connecting-ip") ?? "");
   return fetch(forwarded);
 }
 
@@ -38,8 +38,8 @@ interface Env {
 
 // Shortcut hosts that switch this browser's channel, then land on the app.
 const CHANNEL_SHORTCUTS: Record<string, "latest" | "nightly"> = {
-  "nightly.astrolabe.sh": "nightly",
-  "stable.astrolabe.sh": "latest",
+  "nightly.almagist.app": "nightly",
+  "stable.almagist.app": "latest",
 };
 
 function channelCookie(channel: "latest" | "nightly"): string {
@@ -66,7 +66,7 @@ export default {
     const shortcut = CHANNEL_SHORTCUTS[url.hostname];
     if (shortcut !== undefined) {
       return Response.redirect(
-        `https://app.astrolabe.sh/__t3code/channel?channel=${shortcut}`,
+        `https://web.almagist.app/__t3code/channel?channel=${shortcut}`,
         302,
       );
     }

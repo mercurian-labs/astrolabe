@@ -57,7 +57,7 @@ export class RelayConfiguration extends Context.Service<
     /** Sign in with Mercurian's origin; client tokens must come from it. */
     readonly accountJwtIssuer: string;
     /**
-     * Verifies Clerk `user.deleted` webhooks. Astrolabe accounts are Better Auth's, which deletes
+     * Verifies Clerk `user.deleted` webhooks. Almagist accounts are Better Auth's, which deletes
      * relay data itself (apps/cloud), so the worker never sets it and the route stays disabled.
      */
     readonly clerkWebhookSigningSecret?: Redacted.Redacted<string>;

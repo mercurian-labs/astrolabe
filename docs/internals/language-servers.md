@@ -144,7 +144,7 @@ nothing and refuses writes, so a hand edit can still be fixed. Only a file that 
 empty: one that can't be read still holds someone's settings.
 
 - **Scopes rank from general to specific**: defaults, all projects, the checkout's
-  `.astrolabe/language-servers.json`, the project. The file ranks above the machine because it knows
+  `.almagist/language-servers.json`, the project. The file ranks above the machine because it knows
   the project, and below the project because a person's own choice for it beats what was committed.
   A project is its trust key, and a chosen interpreter is per checkout because venvs are.
 - **A checkout's file is data, never a command.** It can set `settings` and

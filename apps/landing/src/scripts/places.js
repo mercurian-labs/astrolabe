@@ -1,4 +1,4 @@
-// Astrolabe · drafting · where the visitor probably is
+// Almagist · drafting · where the visitor probably is
 //
 // The hero instrument is set for the visitor's latitude. The time zone is the only hint we take (never
 // the geolocation API): a zone in this table names its city; any other zone gets the city in the same

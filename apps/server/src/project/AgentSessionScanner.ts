@@ -838,6 +838,7 @@ function isT3ManagedWorktree(
   const normalized = normalizeForWorktreeMatch(candidatePath, caseFold);
   return (
     normalized.startsWith(normalizeForWorktreeMatch(worktreesDir, caseFold)) ||
+    normalized.includes("/.almagist/worktrees/") ||
     normalized.includes("/.astrolabe/worktrees/") ||
     normalized.includes("/.t3/worktrees/")
   );

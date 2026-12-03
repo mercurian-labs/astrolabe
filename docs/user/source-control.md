@@ -1,6 +1,6 @@
 # Source control
 
-Astrolabe integrates with GitHub, GitLab, Forgejo, Gitea, Bitbucket, Azure DevOps, GitCafe, and Cursor
+Almagist integrates with GitHub, GitLab, Forgejo, Gitea, Bitbucket, Azure DevOps, GitCafe, and Cursor
 Origin to clone and publish repositories, create pull requests, and review changes.
 
 ## Review turn changes
@@ -30,8 +30,8 @@ shows its changes against its first parent.
 
 A commit link from a supported code host opens in the Diff pane when the thread's repository has
 that commit locally, on any branch. Otherwise a pull request commit link opens the pull request. Other
-commit links follow your **Open links in** setting; on web, when that opens a new tab, Astrolabe first
-shows an **Open link** button. Command/Ctrl+Click always opens the link in your browser. Commit links follow the **Open pull requests in Astrolabe**
+commit links follow your **Open links in** setting; on web, when that opens a new tab, Almagist first
+shows an **Open link** button. Command/Ctrl+Click always opens the link in your browser. Commit links follow the **Open pull requests in Almagist**
 setting in **Settings → Diffs**.
 
 ## Connect an account
@@ -105,15 +105,15 @@ If no credentials are saved, T3 Code falls back to these variables in the server
 Restart the server after changing them:
 
 ```bash
-export ASTROLABE_BITBUCKET_ACCESS_TOKEN="your-access-token"
+export ALMAGIST_BITBUCKET_ACCESS_TOKEN="your-access-token"
 # or
-export ASTROLABE_BITBUCKET_EMAIL="you@example.com"
-export ASTROLABE_BITBUCKET_API_TOKEN="your-token"
+export ALMAGIST_BITBUCKET_EMAIL="you@example.com"
+export ALMAGIST_BITBUCKET_API_TOKEN="your-token"
 ```
 
 For a background service, put these `KEY=VALUE` entries in
 [`service.env`](./background-service.md#configure-the-service-environment)
-under T3 home, then run `astrolabe service restart`. Service installation and updates
+under T3 home, then run `almagist service restart`. Service installation and updates
 preserve that file.
 
 ### Azure DevOps
@@ -146,7 +146,7 @@ Merging a stack lands it through GitCafe, and updating a branch restacks the lay
 ### TanStack Source
 
 TanStack Source is in private beta, so the server shows it only when its environment turns the flag
-on: `export T3CODE_FEATURE_FLAGS=tanstack_source` in your shell profile, then restart Astrolabe. Separate
+on: `export T3CODE_FEATURE_FLAGS=tanstack_source` in your shell profile, then restart Almagist. Separate
 several flags with commas. A value already set in the server's own environment, such as a service
 definition, is used instead of the profile. Install its CLI and sign in:
 
@@ -183,7 +183,7 @@ from GitHub keep their pull requests on GitHub; open those from the GitHub remot
 
 To start from nothing, choose **New project** in the command palette (`Cmd/Ctrl+K` twice), or
 **New project** under **Add project** (on your phone too), and type a name. T3 Code makes a Git
-repository in `~/.astrolabe/projects` (the `projects` folder of your T3 data directory) with a README,
+repository in `~/.almagist/projects` (the `projects` folder of your T3 data directory) with a README,
 an icon, and a first commit, then opens a new thread in it. Until the project has a thread, new
 threads work in its folder, even when your default is a new worktree. The folder is named after the project,
 like `pinball-stats` for "Pinball Stats". Turn on **Create private repository on GitHub** to also
@@ -194,12 +194,12 @@ Use **Add project** in the command palette (`Cmd/Ctrl+K` twice), or **Add a proj
 Projects, to clone a repository. Choose a hosting provider or paste a Git URL, then choose where to
 save it. Only GitHub is listed at first. To list another provider here and in **Publish
 Repository**, turn on its switch under **Settings → Source control & issues**. A branch or file page
-copied from GitHub, GitLab, GitCafe, Codeberg or Bitbucket also works: Astrolabe clones that
+copied from GitHub, GitLab, GitCafe, Codeberg or Bitbucket also works: Almagist clones that
 repository's default branch. On other hosts, paste the repository's clone URL. The project opens
 right away while the
 clone runs in the background: you can write your first prompt, and sending waits until the files
 are in place. A toast tracks progress and lets you cancel; if the clone fails, retry it from the
-toast or from the banner above the composer. When the host refuses the machine's SSH key, Astrolabe
+toast or from the banner above the composer. When the host refuses the machine's SSH key, Almagist
 clones over HTTPS with Git's credentials for that host instead, and the project's remote uses the
 HTTPS URL.
 
@@ -379,8 +379,8 @@ single commit keeps them. A file pushed to after you cleared it comes back marke
 
 On GitHub these are GitHub's own viewed marks, so a review carries between T3 Code and github.com
 in either direction. Forgejo, GitLab, Bitbucket, Azure DevOps, and Cursor Origin expose no record
-Astrolabe can read, so the server you are connected to keeps them instead: they follow you across the
-apps connected to that server, but the host's own site will not show them, and the count reads **viewed in Astrolabe**.
+Almagist can read, so the server you are connected to keeps them instead: they follow you across the
+apps connected to that server, but the host's own site will not show them, and the count reads **viewed in Almagist**.
 
 On mobile, open a changed file and mark it viewed from its header. Viewed files collapse,
 and their marks follow the same rules as on web and desktop.

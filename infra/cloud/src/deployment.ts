@@ -8,9 +8,9 @@ import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
 
 /** The header the app router sends with every request it forwards; the load balancer drops the rest. */
-export const ORIGIN_SECRET_HEADER = "x-astrolabe-origin-secret";
+export const ORIGIN_SECRET_HEADER = "x-almagist-origin-secret";
 /** The visitor's address as the app router saw it, which rate limits count by. */
-export const CLIENT_IP_HEADER = "x-astrolabe-client-ip";
+export const CLIENT_IP_HEADER = "x-almagist-client-ip";
 
 /** Sign-in provider settings that aren't secret, passed to the API when set. */
 const OPTIONAL_API_SETTINGS = [

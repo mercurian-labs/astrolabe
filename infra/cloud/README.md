@@ -17,7 +17,7 @@ vp run dev
 - **Postgres 17** in Docker on host port 54341 (`wal_level=logical` for Electric). Override with `CLOUD_POSTGRES_PORT`.
 - **Migrations** as a one-off ECS task, before the API starts. The deploy fails if the task exits non-zero.
 - **Electric** and the **API** as ECS services in Alchemy's local AWS emulator, each behind an emulated load balancer. The `ready at` lines print their URLs; the API's `/health` reports what it can reach.
-- **SES**, with sent mail visible at http://localhost:4566/_aws/ses. Each stage sends from `login+<stage>@astrolabe.sh`, because only one stack can own an identity in the shared emulator.
+- **SES**, with sent mail visible at http://localhost:4566/_aws/ses. Each stage sends from `login+<stage>@almagist.app`, because only one stack can own an identity in the shared emulator.
 
 Editing the API rolls its container in a few seconds. Electric restarts too, since the emulator rolls image-based services on every apply.
 
@@ -27,7 +27,7 @@ To run a second copy beside yours, give it its own stage and port: `CLOUD_POSTGR
 
 [`src/Api.ts`](src/Api.ts) is Alchemy-hosted: Alchemy bundles it with its own startup code, serves its `fetch`, and wires its bindings and their IAM. Alchemy's ECS startup code exists only for Bun, so the image is `oven/bun`. Tests stay on Node, which keeps the code to Node APIs; once Alchemy ships Node startup code for ECS, switching is a change to the service's props.
 
-The API serves Astrolabe sign-in at `/api/auth/*` from [`apps/cloud`](../../apps/cloud), which builds Better Auth once per process: the stack provisions its secret as an `Alchemy.Random` bound to `BETTER_AUTH_SECRET`, and mail goes out through the SES binding. Its load balancer is declared ahead of the service so the service knows its own public address (`AUTH_URL`); Better Auth needs a fixed origin, and the emulator's load balancer rewrites `Host`.
+The API serves Almagist sign-in at `/api/auth/*` from [`apps/cloud`](../../apps/cloud), which builds Better Auth once per process: the stack provisions its secret as an `Alchemy.Random` bound to `BETTER_AUTH_SECRET`, and mail goes out through the SES binding. Its load balancer is declared ahead of the service so the service knows its own public address (`AUTH_URL`); Better Auth needs a fixed origin, and the emulator's load balancer rewrites `Host`.
 
 ## Integration tests
 
@@ -58,7 +58,7 @@ With this stack running, `vp run dev` in `infra/relay` starts the relay at http:
 - **Its own VPC** across two zones. Tasks run in the public subnets with public addresses, so they reach Docker Hub, ECR and SES without a NAT gateway. One security group admits only traffic from inside the VPC; the API's load balancer has its own, open on 443. Since a security group is the tasks' only barrier, the deploy fails before creating anything if any group admits the internet elsewhere ([`src/firewall.ts`](src/firewall.ts)). The usual cause is a service declared without `ServiceNetwork`, which gets Alchemy's managed group, open to the world on its port.
 - **RDS Postgres 17** in the private subnets, with logical replication for Electric. It accepts only TLS, and every client verifies its certificate and hostname against the us-east-1 RDS certificate authorities, which [`images/`](images) and the migrator's Dockerfile copy into each image. The bundle is valid until 2061; when RDS rotates its certificate authority, refresh `images/rds-us-east-1.pem` from AWS's trust store and set the instance's `caCertificateIdentifier`. `prod` has deletion protection and a final snapshot.
 - **Electric** behind an internal load balancer, reachable only by the API.
-- **The API** behind an HTTPS load balancer on `CLOUD_ORIGIN_DOMAIN`, with an ACM certificate validated through Cloudflare and a DNS-only CNAME to it. The listener answers 404 unless a request carries `x-astrolabe-origin-secret`, so only the `app.astrolabe.sh` router ([`apps/web/cloudflare/router.ts`](../../apps/web/cloudflare/router.ts)) reaches it. The router forwards the sign-in pages, `/api/auth/*` and `/api/workspaces/*`, and passes the visitor's address in `x-astrolabe-client-ip` for rate limits.
+- **The API** behind an HTTPS load balancer on `CLOUD_ORIGIN_DOMAIN`, with an ACM certificate validated through Cloudflare and a DNS-only CNAME to it. The listener answers 404 unless a request carries `x-almagist-origin-secret`, so only the `web.almagist.app` router ([`apps/web/cloudflare/router.ts`](../../apps/web/cloudflare/router.ts)) reaches it. The router forwards the sign-in pages, `/api/auth/*` and `/api/workspaces/*`, and passes the visitor's address in `x-almagist-client-ip` for rate limits.
 - **Secrets in SSM Parameter Store** as SecureStrings: the database URL, Better Auth's secret and the sign-in providers' secrets. ECS reads them when a task starts, so a task definition holds only their ARNs.
 - **The SES domain identity** for `CLOUD_MAIL_DOMAIN`, adopted rather than created, because it is set up and DKIM-verified by hand. The stack keeps it if the stage is destroyed.
 
@@ -66,15 +66,15 @@ State lives in the Cloudflare state store, next to the relay's. [`src/deployment
 
 ### One-time setup
 
-1. **AWS:** create a GitHub OIDC identity provider and a role that `repo:mercurian-labs/astrolabe:environment:production` can assume, with rights to manage VPC, ECS, ECR, ELB, ACM, RDS, SES, SSM parameters, IAM roles and policies, and CloudWatch Logs. Set its ARN as the repository variable `AWS_DEPLOY_ROLE_ARN`, not an environment one: the workflow's guard runs before the job enters `production`.
+1. **AWS:** create a GitHub OIDC identity provider and a role that `repo:mercurian-labs/almagist:environment:production` can assume, with rights to manage VPC, ECS, ECR, ELB, ACM, RDS, SES, SSM parameters, IAM roles and policies, and CloudWatch Logs. Set its ARN as the repository variable `AWS_DEPLOY_ROLE_ARN`, not an environment one: the workflow's guard runs before the job enters `production`.
 2. **SES:** verify the domain identity with Easy DKIM (RSA 2048) and MAIL FROM `mail.<domain>`, and request production access. The stack declares the same settings.
 3. **GitHub `production` environment:**
-   - Variables: `CLOUD_APP_URL` (`https://app.astrolabe.sh`), `CLOUD_ORIGIN_DOMAIN` (`cloud.astrolabe.sh`), `CLOUD_MAIL_DOMAIN` (`astrolabe.sh`), `CLOUD_RELAY_URL` (`https://relay.astrolabe.sh`). `CLOUDFLARE_ACCOUNT_ID` is shared with the relay.
-   - Secrets: `CLOUD_ORIGIN_SECRET`, a long random string. `CLOUDFLARE_API_TOKEN` is shared with the relay and needs DNS edit on the `astrolabe.sh` zone.
+   - Variables: `CLOUD_APP_URL` (`https://web.almagist.app`), `CLOUD_ORIGIN_DOMAIN` (`cloud.almagist.app`), `CLOUD_MAIL_DOMAIN` (`almagist.app`), `CLOUD_RELAY_URL` (`https://relay.almagist.app`). `CLOUDFLARE_ACCOUNT_ID` is shared with the relay.
+   - Secrets: `CLOUD_ORIGIN_SECRET`, a long random string. `CLOUDFLARE_API_TOKEN` is shared with the relay and needs DNS edit on the `almagist.app` zone.
    - Sign-in providers, each only when it's turned on: `GOOGLE_CLIENT_ID` (variable) and `GOOGLE_CLIENT_SECRET` (secret), likewise `MICROSOFT_*`, `CLOUD_GITHUB_CLIENT_ID` and `CLOUD_GITHUB_CLIENT_SECRET` (GitHub reserves the `GITHUB_` prefix), `APPLE_CLIENT_ID`, `APPLE_KEY_ID` and `APPLE_PRIVATE_KEY`, and `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`.
-4. **The router:** give the `astrolabe-app` Worker the same secret with `vp dlx wrangler@4.151.3 secret put CLOUD_ORIGIN_SECRET -c cloudflare/router.wrangler.jsonc` from `apps/web`. Until it has one, the router sends these paths to the app as before.
+4. **The router:** give the `almagist-app` Worker the same secret with `vp dlx wrangler@4.151.3 secret put CLOUD_ORIGIN_SECRET -c cloudflare/router.wrangler.jsonc` from `apps/web`. Until it has one, the router sends these paths to the app as before.
 
-Then run **Deploy cloud** from `main`. The first deploy takes about 20 minutes, mostly RDS. Check `https://app.astrolabe.sh/api/auth/ok` afterwards, and that `aws ecs describe-task-definition` for the API lists no secret values in `environment`.
+Then run **Deploy cloud** from `main`. The first deploy takes about 20 minutes, mostly RDS. Check `https://web.almagist.app/api/auth/ok` afterwards, and that `aws ecs describe-task-definition` for the API lists no secret values in `environment`.
 
 ## Traps
 

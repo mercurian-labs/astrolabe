@@ -4,7 +4,7 @@ import * as Schema from "effect/Schema";
 import { createRemoteJWKSet, errors, jwtVerify, type JWTVerifyGetKey } from "jose";
 
 /**
- * Astrolabe account tokens: short-lived JWTs from app.astrolabe.sh
+ * Almagist account tokens: short-lived JWTs from web.almagist.app
  * (`/api/auth/token`), signed EdDSA with keys published at
  * `<issuer>/api/auth/jwks`. Their audience is this relay's own origin.
  */

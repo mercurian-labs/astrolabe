@@ -8,13 +8,13 @@ import {
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 
 import { hasCloudPublicConfig } from "../../cloud/publicConfig";
 import { useEnvironmentIdentificationMode } from "../../hooks/useSettings";
 import { cn } from "../../lib/utils";
 import { usePullRequestsSupported } from "../../state/environments";
-import { AstrolabeMarkSmall } from "../brand/AstrolabeMarks";
+import { AstrolabeWordmark } from "../brand/AstrolabeMarks";
 import {
   resolveEnvironmentIdentificationPillLabel,
   resolveSidebarStageBackdropVariant,
@@ -62,6 +62,7 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
     environmentIdentificationMode === "pill"
       ? resolveEnvironmentIdentificationPillLabel(stageLabel)
       : null;
+  const onBackdrop = backdropVariant !== null;
 
   return (
     // The titlebar row, not a padded SidebarHeader: it aligns to the window controls.
@@ -84,9 +85,19 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
       </div>
       {/* One visible line: the pill wraps onto the clipped second line once it no longer fits.
           The padding clears the window's own controls (beside the icon rail, the sidebar toggle
-          is the rail's). Astrolabe: the rail's monogram stands for the brand, so the row holds
-          no wordmark. */}
+          is the rail's), so the wordmark follows the macOS window buttons. */}
       <div className="relative z-10 flex h-8 min-w-0 flex-1 flex-wrap content-start items-center gap-x-2 overflow-hidden py-0.5 md:pl-(--workspace-titlebar-content-left)">
+        <Link
+          aria-label={gt("Almagist")}
+          data-sidebar-brand=""
+          className={cn(
+            "relative flex h-7 w-fit shrink-0 items-center rounded-md outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset",
+            onBackdrop ? "text-white" : "text-foreground",
+          )}
+          to="/"
+        >
+          <SidebarWordmark onBackdrop={onBackdrop} />
+        </Link>
         {pillLabel ? (
           <div data-environment-pill className="flex h-7 items-center">
             <Badge data-environment-identification="pill" size="sm" variant="secondary">
@@ -116,12 +127,23 @@ export function SidebarBrandWidthProbe({
       className="pointer-events-none invisible fixed top-0 left-0 flex w-max border-r border-transparent pr-2"
       ref={observeWidth}
     >
-      {/* The narrowest sidebar: the monogram, then room for the title row's three buttons. */}
+      {/* The narrowest sidebar: the wordmark, then room for the title row's three buttons. */}
       <div className="ml-[var(--workspace-titlebar-content-left)] flex items-center gap-2">
-        <AstrolabeMarkSmall className="h-3 shrink-0" />
+        <SidebarWordmark onBackdrop={false} />
         <div className="w-21 shrink-0" />
       </div>
     </div>
+  );
+}
+
+/**
+ * The wordmark's small drawing at `h-5` (20px tall, 13.4px cap height), keeping the C1 rust pivot
+ * readable beside the window controls. Its canvas reaches below the baseline for the g, so it moves
+ * down by half that reach to centre the capitals on the row.
+ */
+function SidebarWordmark({ onBackdrop }: { onBackdrop: boolean }) {
+  return (
+    <AstrolabeWordmark small onDark={onBackdrop} className="h-5 shrink-0 translate-y-[6.8%]" />
   );
 }
 

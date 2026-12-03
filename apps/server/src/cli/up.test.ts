@@ -154,7 +154,7 @@ const answering = (text: string) =>
   });
 
 it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))(
-  "astrolabe up",
+  "almagist up",
   (it) => {
     afterEach(() => vi.restoreAllMocks());
 
@@ -189,7 +189,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
       },
       {
         label: "the local network opens",
-        prints: ["Run `astrolabe pair --base-dir <baseDir>`."],
+        prints: ["Run `almagist pair --base-dir <baseDir>`."],
         installed: true,
         env: "T3CODE_LAN=false\n",
         args: ["--lan"],
@@ -208,7 +208,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
       },
       {
         label: "a route turns off with no service to run",
-        prints: ["Run `astrolabe --base-dir <baseDir>` to use Astrolabe here."],
+        prints: ["Run `almagist --base-dir <baseDir>` to use Almagist here."],
         installed: false,
         env: "T3CODE_LAN=true\n",
         args: ["--no-lan"],
@@ -229,7 +229,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
       {
         label: "a failed update keeps service.env matching the old service",
         // The old service still runs, so no foreground server is offered.
-        prints: ["Fix that, then run `astrolabe up --base-dir <baseDir>` again."],
+        prints: ["Fix that, then run `almagist up --base-dir <baseDir>` again."],
         installed: true,
         status: { current: false },
         installFails: true,
@@ -292,8 +292,8 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
         installed: true,
         reportStatus: true,
         prints: [
-          "Turn it off: `astrolabe up --base-dir <baseDir> --no-lan`.",
-          "Change access: `astrolabe up --base-dir <baseDir>`.",
+          "Turn it off: `almagist up --base-dir <baseDir> --no-lan`.",
+          "Change access: `almagist up --base-dir <baseDir>`.",
         ],
         env: "",
         args: [],

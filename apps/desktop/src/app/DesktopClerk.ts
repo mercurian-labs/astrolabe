@@ -1,5 +1,5 @@
 // Upstream's name: this owned the Clerk bridge. Astrolabe signs in through
-// app.astrolabe.sh instead (see apps/web/src/cloud/account.ts), and what
+// web.almagist.app instead (see apps/web/src/cloud/account.ts), and what
 // remains is the single-instance lock and the deep links it forwards.
 import * as NodeURL from "node:url";
 import * as Context from "effect/Context";
@@ -80,7 +80,7 @@ export const make = Effect.gen(function* () {
   });
 
   // Packaged builds declare the scheme in their bundle; unpackaged runs only
-  // receive astrolabe:// links once registered here.
+  // receive almagist:// links once registered here.
   yield* electronApp.setAsDefaultProtocolClient(
     ElectronProtocol.getDesktopScheme(environment.isDevelopment),
   );

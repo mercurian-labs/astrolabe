@@ -48,7 +48,7 @@ export class ServerAlreadyRunningError extends Schema.TaggedError<ServerAlreadyR
   override readonly [Runtime.errorExitCode] = SERVER_EXIT_CODE_STATE_DIR_OWNED;
 
   override get message(): string {
-    return `An Astrolabe server already owns ${this.stateDir}. Stop that server, or use a separate Astrolabe home and pair with it, then retry. No server was stopped. server-owner.sqlite is the ownership lock; do not delete it while a server is running.`;
+    return `An Almagist server already owns ${this.stateDir}. Stop that server, or use a separate Almagist home and pair with it, then retry. No server was stopped. server-owner.sqlite is the ownership lock; do not delete it while a server is running.`;
   }
 }
 
@@ -59,7 +59,7 @@ export class OlderBootServiceError extends Schema.TaggedError<OlderBootServiceEr
   override readonly [Runtime.errorExitCode] = SERVER_EXIT_CODE_STATE_DIR_OWNED;
 
   override get message(): string {
-    return `An Astrolabe background service set up for ${this.baseDir} may still run a release without the ownership lock. On that machine, try \`astrolabe update\` and let it restart (or run \`astrolabe service restart\` if the update is already installed). If the older launcher cannot update, run \`astrolabe service uninstall\`, then reinstall with \`astrolabe service install\` from a current CLI. You can also leave the service uninstalled. Pass \`--base-dir ${this.baseDir}\` to each command, and use \`npx @mercurian/astrolabe@latest\` if \`astrolabe\` is not installed or is outdated. Then retry. No server was stopped.`;
+    return `An Almagist background service set up for ${this.baseDir} may still run a release without the ownership lock. On that machine, try \`almagist update\` and let it restart (or run \`almagist service restart\` if the update is already installed). If the older launcher cannot update, run \`almagist service uninstall\`, then reinstall with \`almagist service install\` from a current CLI. You can also leave the service uninstalled. Pass \`--base-dir ${this.baseDir}\` to each command, and use \`npx almagist@latest\` if \`astrolabe\` is not installed or is outdated. Then retry. No server was stopped.`;
   }
 }
 

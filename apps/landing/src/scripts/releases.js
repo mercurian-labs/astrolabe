@@ -1,9 +1,9 @@
-// Astrolabe · drafting · the desktop releases. The download pages read the latest GitHub release in
+// Almagist · drafting · the desktop releases. The download pages read the latest GitHub release in
 // the browser so a new release shows without a rebuild. Links start on the releases page and swap to
 // asset URLs once it arrives; if GitHub is slow, rate-limited (60/hour per visitor) or down, they stay.
 
 /** The one place the repository is named. */
-export const REPO = "mercurian-labs/astrolabe";
+export const REPO = "mercurian-labs/almagist";
 export const REPO_URL = `https://github.com/${REPO}`;
 export const RELEASES_URL = `${REPO_URL}/releases`;
 
@@ -31,7 +31,7 @@ export class NoRelease extends Error {}
  * @returns {Promise<{ tag: string, url: string, published: string, commit: string, assets: { name: string, url: string }[] }>}
  */
 export async function fetchRelease(channel = "stable") {
-  const key = `astrolabe-${channel}-release`;
+  const key = `almagist-${channel}-release`;
   const cached = readCache(key);
   if (cached) return cached;
 
@@ -68,7 +68,7 @@ function readCache(key) {
 }
 
 /**
- * The asset a link asks for. Builds are named `Astrolabe-<version>-<arch>.<ext>`
+ * The asset a link asks for. Builds are named `Almagist-<version>-<arch>.<ext>`
  * (scripts/build-desktop-artifact.ts), so a link carries the tail after the version, `arm64.dmg`,
  * and matches the one asset ending in `-arm64.dmg`.
  */

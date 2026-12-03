@@ -33,7 +33,7 @@ export function SettingsAuthRouteScreen() {
 /**
  * The Astrolabe account: sign in with a device code approved in the browser
  * sheet, then manage the account. Sign-in methods, passkeys and passwords
- * live on app.astrolabe.sh; deletion happens here, as the App Store requires.
+ * live on web.almagist.app; deletion happens here, as the App Store requires.
  */
 function ConfiguredSettingsAuthRouteScreen() {
   const account = useCloudAccountState();
@@ -99,7 +99,7 @@ function SignedOutSection(props: {
       <SettingsRow
         icon="safari"
         label="Open sign-in page"
-        value="Astrolabe signs in as soon as you approve."
+        value="Almagist signs in as soon as you approve."
         onPress={() => openCloudSignInPage(deviceSignIn.verificationUrl)}
       />
       <SettingsRow icon="xmark" label="Cancel" onPress={cancelCloudSignIn} />
@@ -119,7 +119,7 @@ function SignedInSections(props: {
 
   const confirmDelete = () => {
     Dialog.alert(
-      onWaitlist ? "Leave the waitlist?" : "Delete your Astrolabe account?",
+      onWaitlist ? "Leave the waitlist?" : "Delete your Almagist account?",
       onWaitlist
         ? "This deletes your account and gives up your place on the list."
         : "This deletes your account, turns off remote access for your machines, and removes this account from your devices. Workspaces you own alone are deleted too. It can't be undone.",

@@ -50,7 +50,7 @@ depend on each project's working directory and cannot be reliably discovered by 
 sharing a history directory count once.
 
 The server saves its first hostname in `<T3 home>/usage-host-id`, so a recreated container keeps
-its usage identity when T3 home is persisted. Set `ASTROLABE_HOST_ID` to choose the identity
+its usage identity when T3 home is persisted. Set `ALMAGIST_HOST_ID` to choose the identity
 explicitly.
 
 When your app and server support different providers, usage totals may cover only the providers
@@ -94,7 +94,7 @@ the dialog.
 ## Show only some models
 
 To count only some models, or to leave some out, add `usageModelFilter` to the server's
-`settings.json` in its `userdata` directory, such as `~/.astrolabe/userdata/settings.json`:
+`settings.json` in its `userdata` directory, such as `~/.almagist/userdata/settings.json`:
 
 ```json
 {
@@ -234,9 +234,9 @@ a binding still appear in **Usage → Limits**.
 ## Subscription usage widget
 
 Add **Subscription usage** from your iOS or Android widget gallery to see remaining Codex and
-Claude quotas. Tap it to open **Usage → Limits**; on Android this works while Astrolabe is running in
+Claude quotas. Tap it to open **Usage → Limits**; on Android this works while Almagist is running in
 the background, otherwise open the app from the launcher. On iOS, use **Edit Widget** to choose
-Session, Weekly, or both for each provider. Reopen Astrolabe to refresh expired readings.
+Session, Weekly, or both for each provider. Reopen Almagist to refresh expired readings.
 
 ## Keyboard shortcuts
 

@@ -30,10 +30,10 @@ export interface OAuthCredentials {
 }
 
 export interface AuthConfig {
-  /** The app's origin, https://app.astrolabe.sh, shared by the hosted app, the sign-in pages and /api/auth. Unset locally, where it follows the request. */
+  /** The app's origin, https://web.almagist.app, shared by the hosted app, the sign-in pages and /api/auth. Unset locally, where it follows the request. */
   readonly baseUrl: string | undefined;
   readonly trustedOrigins: ReadonlyArray<string>;
-  /** `astrolabe.sh`, the parent domain, so passkeys survive a host move. They are bound to it: set it before anyone registers one. */
+  /** `almagist.app`, the parent domain, so passkeys survive a host move. They are bound to it: set it before anyone registers one. */
   readonly passkeyRpId: string;
   /** Request headers carrying the client's address, e.g. `cf-connecting-ip` behind Cloudflare. */
   readonly ipAddressHeaders: ReadonlyArray<string>;
@@ -54,14 +54,14 @@ export interface AuthDeps {
 }
 
 /**
- * Where the native apps receive sign-in results: desktop on `astrolabe://`
- * (dev builds `astrolabe-dev://`), and the mobile variants' schemes from
+ * Where the native apps receive sign-in results: desktop on `almagist://`
+ * (dev builds `almagist-dev://`), and the mobile variants' schemes from
  * apps/mobile/app.config.ts.
  */
-export const APP_ORIGINS = ["astrolabe://", "astrolabe-dev://", "astrolabe-preview://"];
+export const APP_ORIGINS = ["almagist://", "almagist-dev://", "almagist-preview://"];
 
-/** Device sign-in clients; self-hosted web adds its host, e.g. `astrolabe-web:192.168.1.20:3773`. */
-const DEVICE_CLIENTS = new Set(["astrolabe-cli", "astrolabe-desktop", "astrolabe-mobile"]);
+/** Device sign-in clients; self-hosted web adds its host, e.g. `almagist-web:192.168.1.20:3773`. */
+const DEVICE_CLIENTS = new Set(["almagist-cli", "almagist-desktop", "almagist-mobile"]);
 
 type Hook = (data: never) => Promise<unknown>;
 
@@ -90,7 +90,7 @@ const defined = <T>(entries: Record<string, T | undefined>): Record<string, T> =
   >;
 
 /**
- * Astrolabe accounts. Every client signs in on the app.astrolabe.sh pages; web keeps the
+ * Almagist accounts. Every client signs in on the web.almagist.app pages; web keeps the
  * cookie, native apps and the CLI keep a bearer token, and the relay gets a short-lived JWT
  * from `/api/auth/token`. The caller supplies the database and secret (Alchemy's BetterAuth
  * in the API, an in-memory database in tests).
@@ -111,7 +111,7 @@ export const authOptions = (config: AuthConfig, deps: AuthDeps) => {
     disableSettingJwtHeader: true,
   } satisfies JwtOptions;
   return {
-    appName: "Astrolabe",
+    appName: "Almagist",
     basePath: "/api/auth",
     ...(config.baseUrl ? { baseURL: config.baseUrl } : {}),
     trustedOrigins: [
@@ -186,7 +186,7 @@ export const authOptions = (config: AuthConfig, deps: AuthDeps) => {
       bearer(),
       accessPlugin(),
       workspacesPlugin(),
-      // Desktop signs in through the system browser and returns on astrolabe://.
+      // Desktop signs in through the system browser and returns on almagist://.
       electron(),
       // Mobile signs in through the in-app browser sheet.
       expo(),
@@ -196,13 +196,13 @@ export const authOptions = (config: AuthConfig, deps: AuthDeps) => {
         sendVerificationOTP: ({ email, otp, type }) => deps.sendMail(codeMail(email, otp, type)),
       }),
       twoFactor({
-        issuer: "Astrolabe",
+        issuer: "Almagist",
         otpOptions: {
           storeOTP: "hashed",
           sendOTP: ({ user, otp }) => deps.sendMail(codeMail(user.email, otp, "two-factor")),
         },
       }),
-      passkey({ rpID: config.passkeyRpId, rpName: "Astrolabe", origin: authUrl }),
+      passkey({ rpID: config.passkeyRpId, rpName: "Almagist", origin: authUrl }),
       haveIBeenPwned(),
       jwt(jwtOptions),
       deviceAuthorization({
@@ -210,7 +210,7 @@ export const authOptions = (config: AuthConfig, deps: AuthDeps) => {
         // Only our clients can start a device sign-in; the approval page names
         // the requester from this id, so a forwarded code looks wrong.
         validateClient: (clientId) =>
-          DEVICE_CLIENTS.has(clientId) || /^astrolabe-web:[^\s/]+$/u.test(clientId),
+          DEVICE_CLIENTS.has(clientId) || /^almagist-web:[^\s/]+$/u.test(clientId),
       }),
       organization({
         allowUserToCreateOrganization: organizationRules.allowUserToCreateOrganization,

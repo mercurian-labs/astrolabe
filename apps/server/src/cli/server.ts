@@ -61,7 +61,7 @@ export const runDefaultServerCommand = Effect.fn("server.runDefaultServerCommand
     if (!explicitPath && (!(yield* fs.exists(cwd)) || (yield* fs.stat(cwd)).type !== "Directory")) {
       return yield* new CliError.UserError({
         cause: cwd,
-        userMessage: `Unknown command ${yield* encodeCommand(cwd)}. Use "astrolabe --help" for commands or an explicit path such as "astrolabe ./my-project" for a new directory.`,
+        userMessage: `Unknown command ${yield* encodeCommand(cwd)}. Use "almagist --help" for commands or an explicit path such as "almagist ./my-project" for a new directory.`,
       });
     }
   }
@@ -78,9 +78,9 @@ export const startCommand = Command.make("start", { ...sharedServerCommandFlags 
 const { autoBootstrapProjectFromCwd: _, ...serveCommandFlags } = sharedServerCommandFlags;
 
 export const serveCommand = Command.make("serve", serveCommandFlags).pipe(
-  Command.withShortDescription("Run Astrolabe in this terminal, with no browser."),
+  Command.withShortDescription("Run Almagist in this terminal, with no browser."),
   Command.withDescription(
-    `Run Astrolabe in this terminal without opening a browser, and print pairing details. The background service runs this. To set up access from your other devices, run \`${CLI_COMMAND} up\`.`,
+    `Run Almagist in this terminal without opening a browser, and print pairing details. The background service runs this. To set up access from your other devices, run \`${CLI_COMMAND} up\`.`,
   ),
   Command.withHandler((flags) =>
     runServerCommand(

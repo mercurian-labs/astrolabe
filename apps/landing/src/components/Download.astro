@@ -13,12 +13,13 @@ interface Props {
 const { channel } = Astro.props;
 const nightly = channel === "nightly";
 
-const APP_URL = "https://app.astrolabe.sh";
-const CLI = "npx @mercurian/astrolabe@latest";
+const APP_URL = "https://web.almagist.app";
+const CLI = "npx almagist@latest";
 
 // The lead offers one build for the visitor's computer, picked before the first paint by the inline
 // script below (and refined by scripts/download.js where the browser reports its architecture).
-// Each `asset` is the tail of a release file's name: Astrolabe-<version>-<asset>.
+// Each `asset` is the tail of a release file's name: Almagist-<version>-<asset>, or Almagist-<asset> for
+// the AppImages, whose names carry no version so the updater can replace them in place.
 const leads = [
   { id: "mac", label: "Download for macOS", asset: "arm64.dmg", caption: "Apple Silicon · .dmg", alt: { label: "Intel Mac", asset: "x64.dmg" } },
   { id: "linux", label: "Download for Linux", asset: "x86_64.AppImage", caption: "x86_64 · AppImage", alt: { label: ".deb", asset: "amd64.deb" } },
@@ -41,7 +42,7 @@ const desktop = [
     id: "win",
     name: "Windows",
     glyph: "g-windows",
-    soon: "The Windows app follows the first release. Until then, run Astrolabe from the command line.",
+    soon: "The Windows app follows the first release. Until then, run Almagist from the command line.",
   },
   {
     id: "linux",
@@ -58,14 +59,14 @@ const desktop = [
 ---
 
 <Layout
-  title={nightly ? "Nightly · Astrolabe" : "Download · Astrolabe"}
+  title={nightly ? "Nightly · Almagist" : "Download · Almagist"}
   description={
     nightly
-      ? "Astrolabe Nightly, built from main every night for testing."
-      : "Download Astrolabe for macOS and Linux, run it from the command line, or open it in your browser."
+      ? "Almagist Nightly, built from main every night for testing."
+      : "Download Almagist for macOS and Linux, run it from the command line, or open it in your browser."
   }
   noindex={nightly}
-  image={{ src: "/og/page-download.jpg", alt: "Download, Astrolabe, printed on a two-ink print of Mercury" }}
+  image={{ src: "/og/page-download.jpg", alt: "Download, Almagist, printed on a two-ink print of Mercury" }}
 >
   <Header />
 
@@ -88,18 +89,18 @@ const desktop = [
           nightly ? (
             <>
               <p class="tag">Download · Nightly</p>
-              <h1 class="dl__title">Astrolabe Nightly.</h1>
+              <h1 class="dl__title">Almagist Nightly.</h1>
               <p class="dl__lede">
                 Built from main every night, so changes get tested before they reach a stable release. Expect bugs. It
-                installs as Astrolabe (Nightly) and updates itself to each new nightly.
+                installs as Almagist (Nightly) and updates itself to each new nightly.
               </p>
             </>
           ) : (
             <>
               <p class="tag">Download</p>
-              <h1 class="dl__title">Astrolabe for your computer.</h1>
+              <h1 class="dl__title">Almagist for your computer.</h1>
               <p class="dl__lede">
-                The desktop app runs your agents on the machine where your code lives, and serves Astrolabe to your
+                The desktop app runs your agents on the machine where your code lives, and serves Almagist to your
                 browser and phone from there.
               </p>
             </>
@@ -147,7 +148,7 @@ const desktop = [
                 <svg class="arw arw--down" aria-hidden="true"><use href="#i-down" /></svg>
               </a>
             </div>
-            <p class="tag dl__caption">Astrolabe installs on a computer · the phone apps are coming soon</p>
+            <p class="tag dl__caption">Almagist installs on a computer · the phone apps are coming soon</p>
           </div>
           <div class="dl__choice" data-lead="other">
             <div class="dl__buttons">
@@ -192,7 +193,7 @@ const desktop = [
                 <>
                   <p class="dl__soon-title">Coming soon</p>
                   <p>
-                    The first release of Astrolabe for macOS and Linux is on its way. Its builds will be listed here the
+                    The first release of Almagist for macOS and Linux is on its way. Its builds will be listed here the
                     day it ships, and Windows follows.
                   </p>
                 </>
@@ -206,7 +207,7 @@ const desktop = [
         <span class="cross cross--tl"></span>
         <span class="cross cross--br"></span>
         <dl class="dl__sheet">
-          <div><dt class="tag">Product</dt><dd>Astrolabe desktop</dd></div>
+          <div><dt class="tag">Product</dt><dd>Almagist desktop</dd></div>
           <div><dt class="tag">Channel</dt><dd>{nightly ? "Nightly" : "Stable"}</dd></div>
           <div><dt class="tag">Version</dt><dd data-release-version>—</dd></div>
           <div><dt class="tag">Published</dt><dd data-release-published>—</dd></div>
@@ -273,14 +274,14 @@ const desktop = [
             <div class="dl__sec-head">
               <p class="tag">[02] Without the app</p>
               <h2 id="direct-title" class="dl__h2">From a terminal or a browser</h2>
-              <p class="body">The same Astrolabe, without the desktop app around it.</p>
+              <p class="body">The same Almagist, without the desktop app around it.</p>
             </div>
             <ul class="dl__cards dl__cards--2">
               <li class="dl__card">
                 <p class="dl__rail tag"><span>Command line</span><span class="dl__num">[01]</span></p>
                 <svg class="dl__glyph dl__glyph--line" aria-hidden="true"><use href="#i-terminal" /></svg>
                 <p class="dl__card-body">
-                  Run it once without installing: it starts the server on this computer and opens Astrolabe in your browser.
+                  Run it once without installing: it starts the server on this computer and opens Almagist in your browser.
                   Needs Node.js 22.16 or 24.10 and later.
                 </p>
                 <div class="dl__cmd">
@@ -296,11 +297,11 @@ const desktop = [
                 <p class="dl__rail tag"><span>Browser</span><span class="dl__num">[02]</span></p>
                 <svg class="dl__glyph dl__glyph--line" aria-hidden="true"><use href="#g-browser" /></svg>
                 <p class="dl__card-body">
-                  Open Astrolabe from any browser at app.astrolabe.sh, and pair it with a computer running Astrolabe that it
+                  Open Almagist from any browser at web.almagist.app, and pair it with a computer running Almagist that it
                   can reach over HTTPS, such as through Tailscale.
                 </p>
                 <a class="link dl__card-link" href={APP_URL}>
-                  Open app.astrolabe.sh<svg class="arw" aria-hidden="true"><use href="#i-arrow" /></svg>
+                  Open web.almagist.app<svg class="arw" aria-hidden="true"><use href="#i-arrow" /></svg>
                 </a>
               </li>
             </ul>
@@ -317,13 +318,13 @@ const desktop = [
               <li class="dl__card dl__card--soon">
                 <p class="dl__rail tag"><span>iPhone</span><span class="dl__num">[01]</span></p>
                 <svg class="dl__glyph" aria-hidden="true"><use href="#g-apple" /></svg>
-                <p class="dl__card-body">The iPhone app connects to the computers running Astrolabe.</p>
+                <p class="dl__card-body">The iPhone app connects to the computers running Almagist.</p>
                 <p class="tag dl__card-note">Coming soon to the App Store</p>
               </li>
               <li class="dl__card dl__card--soon">
                 <p class="dl__rail tag"><span>Android</span><span class="dl__num">[02]</span></p>
                 <svg class="dl__glyph" aria-hidden="true"><use href="#g-android" /></svg>
-                <p class="dl__card-body">The Android app connects to the computers running Astrolabe.</p>
+                <p class="dl__card-body">The Android app connects to the computers running Almagist.</p>
                 <p class="tag dl__card-note">Coming soon to Google Play</p>
               </li>
             </ul>
@@ -340,8 +341,8 @@ const desktop = [
     {
       nightly ? (
         <p class="dl__aside">
-          In a browser, open <a href="https://nightly.astrolabe.sh">nightly.astrolabe.sh</a>, and
-          <a href="https://stable.astrolabe.sh">stable.astrolabe.sh</a> to switch back. For everyday work, use the
+          In a browser, open <a href="https://nightly.almagist.app">nightly.almagist.app</a>, and
+          <a href="https://stable.almagist.app">stable.almagist.app</a> to switch back. For everyday work, use the
           <a href="/download">stable release</a>.
         </p>
       ) : (

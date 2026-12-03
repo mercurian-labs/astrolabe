@@ -26,10 +26,10 @@ it.each(["prod", ""])("rejects APP_VARIANT=%j before selecting production IDs", 
 });
 
 it.each([
-  [undefined, "com.mercurian.astrolabe"],
-  ["development", "com.mercurian.astrolabe.dev"],
-  ["preview", "com.mercurian.astrolabe.preview"],
-  ["production", "com.mercurian.astrolabe"],
+  [undefined, "com.mercurian.almagist"],
+  ["development", "com.mercurian.almagist.dev"],
+  ["preview", "com.mercurian.almagist.preview"],
+  ["production", "com.mercurian.almagist"],
 ])("keeps the iOS and Android identifiers for APP_VARIANT=%j", async (value, identifier) => {
   const config = await loadConfig(value);
   expect(config.ios?.bundleIdentifier).toBe(identifier);

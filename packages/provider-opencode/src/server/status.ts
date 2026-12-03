@@ -506,8 +506,8 @@ export const makePendingOpenCodeProvider = Effect.fn(
         auth: { status: "unknown" },
         message:
           openCodeSettings.serverUrl.trim().length > 0
-            ? "OpenCode is disabled in Astrolabe settings. A server URL is configured."
-            : "OpenCode is disabled in Astrolabe settings.",
+            ? "OpenCode is disabled in Almagist settings. A server URL is configured."
+            : "OpenCode is disabled in Almagist settings.",
       },
     });
   }
@@ -1052,8 +1052,8 @@ export const checkOpenCodeProviderStatus = Effect.fn("checkOpenCodeProviderStatu
         status: "warning",
         auth: { status: "unknown" },
         message: isExternalServer
-          ? "OpenCode is disabled in Astrolabe settings. A server URL is configured."
-          : "OpenCode is disabled in Astrolabe settings.",
+          ? "OpenCode is disabled in Almagist settings. A server URL is configured."
+          : "OpenCode is disabled in Almagist settings.",
       },
     });
   }

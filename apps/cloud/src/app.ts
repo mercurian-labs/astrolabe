@@ -213,7 +213,7 @@ export const makeCloudApp = Effect.fn("CloudApp.make")(function* (deps: {
               .filter(([, credentials]) => credentials !== undefined)
               .map(([provider]) => provider),
             turnstileSiteKey: turnstileSiteKey ?? null,
-            // App schemes (astrolabe://) are trusted for Better Auth, not page returns.
+            // App schemes (almagist://) are trusted for Better Auth, not page returns.
             returnOrigins: config.trustedOrigins.filter((origin) => /^https?:\/\//.test(origin)),
           }),
         ),

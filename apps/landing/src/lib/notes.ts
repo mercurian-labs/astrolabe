@@ -14,14 +14,14 @@ export type Pillar = (typeof PILLARS)[number];
 export const SURFACES = ["web", "desktop", "mobile"] as const;
 export type Surface = (typeof SURFACES)[number];
 
-// The properties a note carries, as Obsidian and Astrolabe read them (product-map.base shows them).
+// The properties a note carries, as Obsidian and Almagist read them (product-map.base shows them).
 export interface NoteFrontmatter {
   title: string;
   pillar: Pillar;
   summary: string;
   order: number;
-  /** Astrolabe's own layer, or what it inherits from T3 Code. */
-  from: "Astrolabe" | "T3 Code";
+  /** Almagist's own layer, or what it inherits from T3 Code. */
+  from: "Almagist" | "T3 Code";
   surfaces: Surface[];
   /** Where a person finds it in the app. */
   reach: string;
@@ -104,7 +104,7 @@ function propertyProblem(fm: NoteFrontmatter): string | null {
   if (!isPillar(fm.pillar)) return `pillar (one of ${PILLARS.join(", ")})`;
   if (typeof fm.summary !== "string") return "summary";
   if (typeof fm.order !== "number") return "numeric order";
-  if (fm.from !== "Astrolabe" && fm.from !== "T3 Code") return 'from ("Astrolabe" or "T3 Code")';
+  if (fm.from !== "Almagist" && fm.from !== "T3 Code") return 'from ("Almagist" or "T3 Code")';
   if (
     !isStringList(fm.surfaces) ||
     !fm.surfaces.every((s) => (SURFACES as readonly string[]).includes(s))

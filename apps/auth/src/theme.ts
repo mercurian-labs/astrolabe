@@ -1,7 +1,7 @@
 import { MERCURIAN_THEME } from "@t3tools/shared/themePalettes";
 
 /**
- * The pages wear Astrolabe's Mercurian palette, read from the app's own theme
+ * The pages wear Almagist's Mercurian palette, read from the app's own theme
  * so the two never drift. Light or dark follows the system.
  */
 export function applyTheme(): void {

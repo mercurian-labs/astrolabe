@@ -141,9 +141,9 @@ function getAppStateFromPath(path: string, options: Parameters<typeof getStateFr
 const appLinking = {
   prefixes: [
     Linking.createURL("/"),
-    "astrolabe://",
-    "astrolabe-dev://",
-    "astrolabe-preview://",
+    "almagist://",
+    "almagist-dev://",
+    "almagist-preview://",
     DEFAULT_HOSTED_APP_URL,
   ],
   config: { initialRouteName: "Home" },

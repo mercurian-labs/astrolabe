@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// GitHub archives avoid npm scanning delays; output <output-dir>/@mercurian/astrolabe/ and the publishable .tgz.
+// GitHub archives avoid npm scanning delays; output <output-dir>/almagist/ and the publishable .tgz.
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as Effect from "effect/Effect";
@@ -18,9 +18,11 @@ import serverPackageJson from "../apps/server/package.json" with { type: "json" 
 
 import { windowsSystemTar } from "./lib/windows-tar.ts";
 
-export const NPM_LAUNCHER_PACKAGE_NAME = "@mercurian/astrolabe";
+export const NPM_LAUNCHER_PACKAGE_NAME = "almagist";
 /** The command the launcher installs, and the executable inside the release archive. */
-const CLI_EXECUTABLE_NAME = "astrolabe";
+const CLI_EXECUTABLE_NAME = "almagist";
+/** A short alias installed beside `almagist`. */
+const CLI_ALIAS_NAME = "gist";
 
 const encodePackageJson = Schema.encodeEffect(fromJsonStringPretty(Schema.Unknown));
 
@@ -34,7 +36,7 @@ export class NpmLauncherCommandFailedError extends Schema.TaggedError<NpmLaunche
 }
 
 /**
- * engines requires import.meta.dirname and fetch. `astrolabe.releaseRepository` is omitted while
+ * engines requires import.meta.dirname and fetch. `almagist.releaseRepository` is omitted while
  * CLI_RELEASE_REPOSITORY is unset, and the launcher then refuses to download. `t3code` is read
  * back by npmReleaseDatabaseMigration.
  */
@@ -44,12 +46,15 @@ export function npmLauncherPackageManifest(version: string, databaseMigration: n
     version,
     ...(CLI_RELEASE_REPOSITORY === null
       ? {}
-      : { astrolabe: { releaseRepository: CLI_RELEASE_REPOSITORY } }),
+      : { almagist: { releaseRepository: CLI_RELEASE_REPOSITORY } }),
     description:
-      "Astrolabe CLI. Downloads the self-contained executable for this platform from the GitHub Release.",
+      "Almagist CLI. Downloads the self-contained executable for this platform from the GitHub Release.",
     license: serverPackageJson.license,
     repository: serverPackageJson.repository,
-    bin: { [CLI_EXECUTABLE_NAME]: `./bin/${CLI_EXECUTABLE_NAME}.mjs` },
+    bin: {
+      [CLI_EXECUTABLE_NAME]: `./bin/${CLI_EXECUTABLE_NAME}.mjs`,
+      [CLI_ALIAS_NAME]: `./bin/${CLI_EXECUTABLE_NAME}.mjs`,
+    },
     files: ["bin", "dist"],
     engines: { node: ">=20.11" },
     t3code: { databaseMigration },
@@ -112,7 +117,6 @@ export const buildNpmLauncher = Effect.fn("buildNpmLauncher")(function* (input: 
 
   const packageDir = path.join(input.outputDir, NPM_LAUNCHER_PACKAGE_NAME);
   const tarball = path.join(input.outputDir, `${NPM_LAUNCHER_PACKAGE_NAME}.tgz`);
-  // The scoped name nests both under `@mercurian/`.
   yield* fs.makeDirectory(path.dirname(tarball), { recursive: true });
   yield* fs.remove(tarball, { force: true });
   const tar = (yield* HostProcess.Platform) === "win32" ? windowsSystemTar() : "tar";
@@ -142,7 +146,7 @@ const command = Command.make(
     outputDir: Flag.String("output-dir").pipe(Flag.withDefault("npm-packages")),
   },
   buildNpmLauncher,
-).pipe(Command.withDescription("Build the @mercurian/astrolabe npm launcher package."));
+).pipe(Command.withDescription("Build the almagist npm launcher package."));
 
 if (import.meta.main) {
   Command.run(command, { version: "0.0.0" }).pipe(

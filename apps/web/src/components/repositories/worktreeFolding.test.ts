@@ -62,7 +62,7 @@ describe("which worktrees a project lists", () => {
       worktree({ alias: "c", madeBy: "claude-code", lastActiveAt: "2026-10-03T00:00:00Z" }),
     ].map((each) => ({ worktree: each }));
     expect(groupFolded(rest, "").map((group) => [group.label, names(group.entries)])).toEqual([
-      ["Astrolabe", ["b"]],
+      ["Almagist", ["b"]],
       ["Claude Code", ["c", "a"]],
     ]);
     expect(groupFolded(rest, "C").map((group) => names(group.entries))).toEqual([["c"]]);

@@ -159,7 +159,7 @@ function subscriptionUsageText(
   maxHiddenWindows: number,
 ): SubscriptionUsageText {
   return {
-    refresh: resolve(msg("Open {app} to refresh", { app: "Astrolabe" })),
+    refresh: resolve(msg("Open {app} to refresh", { app: "Almagist" })),
     noSessionLimit: resolve(msg("No session limit reported")),
     noWeeklyLimit: resolve(msg("No weekly limit reported")),
     subscriptionRemaining: resolve(msg("Subscription remaining")),
@@ -169,10 +169,10 @@ function subscriptionUsageText(
     ),
     left: resolve(msg("left", { $context: "follows a bold percentage, as in 40% left" })),
     notApplicable: resolve(msg("N/A", { $context: "no usage limit for the chosen period" })),
-    openApp: resolve(msg("Open {app}", { app: "Astrolabe" })),
+    openApp: resolve(msg("Open {app}", { app: "Almagist" })),
     noLimits: resolve(msg("No subscription limits available.")),
     asOf: resolve(msg("As of {time}", { time: "{time}" })),
-    tapToConnect: resolve(msg("Tap to connect in {app}", { app: "Astrolabe" })),
+    tapToConnect: resolve(msg("Tap to connect in {app}", { app: "Almagist" })),
     providerAccessibility: resolve(
       // oxlint-disable-next-line t3code/no-untranslated-copy -- placeholders the widget fills in
       msg("{provider}. {detail}.", { provider: "{provider}", detail: "{detail}" }),
@@ -193,7 +193,7 @@ function subscriptionUsageText(
         resolve(
           msg("{count, plural, one {{count} more in {app}} other {{count} more in {app}}}", {
             count: index + 1,
-            app: "Astrolabe",
+            app: "Almagist",
           }),
         ),
       ]),
@@ -258,7 +258,7 @@ function subscriptionUsageProps(
           name,
           colors,
           detail: !fresh
-            ? resolve(msg("Open {app} to refresh", { app: "Astrolabe" }))
+            ? resolve(msg("Open {app} to refresh", { app: "Almagist" }))
             : pool.accounts.length > 1
               ? resolve(
                   msg(
@@ -339,7 +339,7 @@ export function subscriptionUsageTimeline(snapshot: SubscriptionUsageSnapshot, n
           ? {
               ...provider,
               detail:
-                snapshot.text?.refresh ?? m(msg("Open {app} to refresh", { app: "Astrolabe" })),
+                snapshot.text?.refresh ?? m(msg("Open {app} to refresh", { app: "Almagist" })),
               windows: [],
               totalWindows: 0,
             }

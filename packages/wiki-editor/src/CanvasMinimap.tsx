@@ -56,8 +56,8 @@ const plainWords = (node: CanvasNode) => {
           .replace(/[*_`~]/g, "")
           .replace(/\s+/g, " ")
           .trim()
-      : node.type === "link" && node.astrolabe?.caption !== undefined
-        ? node.astrolabe.caption
+      : node.type === "link" && node.almagist?.caption !== undefined
+        ? node.almagist.caption
         : canvasCardName({ ...node });
   return words.length > TEXT_LIMIT ? `${words.slice(0, TEXT_LIMIT - 1)}…` : words;
 };

@@ -1,4 +1,4 @@
-// Astrolabe · share cards · the Sphinx (see sphinx.html for the query). The print is
+// Almagist · share cards · the Sphinx (see sphinx.html for the query). The print is
 // src/scripts/plate.js's shader less the eyepiece, under one frozen light; keep the two in step.
 // At night the page lights the building only by sky (a silhouette); the card uses a low moon so it
 // keeps its modelling, with the two upper windows printed flat in rust.

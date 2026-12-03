@@ -84,21 +84,21 @@ export function classifyReachability(
     fix: string,
     hint: string | null = null,
   ): Unreachable => ({ status: "unreachable", checkedAt, cause, reason, hint, fix });
-  const restart = "Restart Astrolabe. If it stays, run `astrolabe connect` again.";
+  const restart = "Restart Almagist. If it stays, run `almagist connect` again.";
 
   if (!facts.managedTunnelConfigured) {
     // A running server reads the link `t3 connect` stores only at startup.
     return fail(
       "not_linked",
       "The server has not set up a remote access tunnel.",
-      "Run `astrolabe connect`, then restart Astrolabe so it applies the link.",
+      "Run `almagist connect`, then restart Almagist so it applies the link.",
     );
   }
   if (connector === null) {
     return fail(
       "connector_not_running",
       "The tunnel client (cloudflared) is not running.",
-      "Restart Astrolabe. If it stays down, check the server log for remote access client errors.",
+      "Restart Almagist. If it stays down, check the server log for remote access client errors.",
     );
   }
   const status = endpoint?.kind === "status" ? endpoint.status : null;
@@ -130,8 +130,8 @@ export function classifyReachability(
   if (status === 502) {
     return fail(
       "origin_unreachable",
-      "The tunnel is up, but it cannot reach the Astrolabe server on this machine.",
-      "Restart Astrolabe so the tunnel uses the port the server listens on.",
+      "The tunnel is up, but it cannot reach the Almagist server on this machine.",
+      "Restart Almagist so the tunnel uses the port the server listens on.",
     );
   }
   if (endpoint === null || connector.readyConnections === 0) {
@@ -155,7 +155,7 @@ export function classifyReachability(
     return fail(
       "dns_failed",
       "The remote access address no longer points to this machine's tunnel (Cloudflare error 1016). Remote access may have removed this environment.",
-      "Link this environment again. Turn remote access off and on in Settings > Sharing & access, or run `astrolabe connect link` and then restart Astrolabe.",
+      "Link this environment again. Turn remote access off and on in Settings > Sharing & access, or run `almagist connect link` and then restart Almagist.",
     );
   }
   if (status !== null) {

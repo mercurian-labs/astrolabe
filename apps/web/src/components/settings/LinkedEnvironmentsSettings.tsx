@@ -125,7 +125,7 @@ export function LinkedEnvironmentsSettings({
         <SettingsRow
           title={gt("No linked environments")}
           description={gt(
-            "Link another machine running Astrolabe, such as a VPS, so agents here can launch and drive threads there.",
+            "Link another machine running Almagist, such as a VPS, so agents here can launch and drive threads there.",
           )}
         />
       ) : (
@@ -582,7 +582,7 @@ export function LinkEnvironmentDialog({
                   onChange={(event) => setPairingCode(event.target.value)}
                   placeholder={
                     machine === null
-                      ? gt("From Sharing & access there, or astrolabe pair")
+                      ? gt("From Sharing & access there, or almagist pair")
                       : gt("Paste the code")
                   }
                   disabled={busy}
@@ -686,7 +686,7 @@ export function useForgetPeerLink(environmentId: EnvironmentId, link: PeerLinkSu
           type: "warning",
           title: gt("{label} did not answer", { label: link.label }),
           description: gt(
-            "Revoke \"Astrolabe · …\" in {label}''s Sharing & access to end the session there too.",
+            "Revoke \"Almagist · …\" in {label}''s Sharing & access to end the session there too.",
             { label: link.label },
           ),
         });

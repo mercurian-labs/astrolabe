@@ -113,7 +113,7 @@ const keep = (world: World) => {
   const item = world.item ?? {
     type: "dynamic_tool",
     status: "completed",
-    toolName: "mcp__t3-code__astrolabe_canvas_show",
+    toolName: "mcp__t3-code__almagist_canvas_show",
     input: drawing,
     output: {
       structuredContent: { message: "Shown", ...(commit === null ? {} : { code: { commit } }) },
@@ -284,7 +284,7 @@ it.effect("keeps a recorded board where the thread drew it, even if the layout c
       item: {
         type: "dynamic_tool",
         status: "completed",
-        toolName: "mcp__t3-code__astrolabe_canvas_show",
+        toolName: "mcp__t3-code__almagist_canvas_show",
         input: drawing,
         output: {
           structuredContent: { message: "Shown", canvasItemId: "turn-item:canvas:1" },
@@ -324,7 +324,7 @@ it.effect("keeps a board an older thread drew with stories as its board and fram
       item: {
         type: "dynamic_tool",
         status: "completed",
-        toolName: "mcp__t3-code__astrolabe_canvas_show",
+        toolName: "mcp__t3-code__almagist_canvas_show",
         input: walk,
         output: { structuredContent: { message: "Shown" } },
       },
@@ -332,7 +332,7 @@ it.effect("keeps a board an older thread drew with stories as its board and fram
     const parsed = parseCanvas(source);
     assert.isTrue(parsed.ok);
     if (!parsed.ok) return;
-    assert.notProperty(JSON.parse(source), "astrolabe");
+    assert.notProperty(JSON.parse(source), "almagist");
     const frame = canvasFrame(parsed.data, "start");
     assert.isDefined(frame);
     if (frame === undefined) return;
@@ -372,7 +372,7 @@ it.effect("writes a code card as a link pinned to the commit, read back as a cod
     const card = nodeWith(source, "src/a.ts");
     assert.equal(card.type, "link");
     assert.equal(card.url, `https://github.com/acme/app/blob/${LOCAL}/src/a.ts#L2-L3`);
-    assert.deepEqual(card.astrolabe, {
+    assert.deepEqual(card.almagist, {
       repository: "github.com/acme/app",
       commit: LOCAL,
       path: "src/a.ts",
@@ -382,13 +382,13 @@ it.effect("writes a code card as a link pinned to the commit, read back as a cod
     const parsed = parseCanvas(source);
     assert.isTrue(parsed.ok);
     const node = parsed.ok ? parsed.data.nodes[1] : undefined;
-    assert.deepEqual(node?.type === "link" ? node.astrolabe?.code : undefined, {
+    assert.deepEqual(node?.type === "link" ? node.almagist?.code : undefined, {
       path: "src/a.ts",
       lines: [2, 3],
       repository: "github.com/acme/app",
       commit: LOCAL,
     });
-    assert.deepEqual(nodeWith(source, "example.com").astrolabe, { caption: "Docs" });
+    assert.deepEqual(nodeWith(source, "example.com").almagist, { caption: "Docs" });
   }),
 );
 
@@ -413,7 +413,7 @@ it.effect("links a fork's code to the fork, where its commits are, not the proje
     assert.equal(card.url, `https://github.com/acme/app/blob/${LOCAL}/src/a.ts#L2-L3`);
     assert.deepEqual(remotes, ["origin"]);
     // Astrolabe still opens it in the project, which goes by the upstream's key.
-    assert.equal((card.astrolabe as { repository: string }).repository, "github.com/upstream/app");
+    assert.equal((card.almagist as { repository: string }).repository, "github.com/upstream/app");
   }),
 );
 
@@ -435,7 +435,7 @@ it.effect("drops lines the pinned file doesn't reach, and keeps the link", () =>
     const { source } = yield* keep({ files: { "/repo": { "src/a.ts": "only one line" } } });
     const card = nodeWith(source, "src/a.ts");
     assert.equal(card.url, `https://github.com/acme/app/blob/${LOCAL}/src/a.ts`);
-    assert.notProperty(card.astrolabe as object, "lines");
+    assert.notProperty(card.almagist as object, "lines");
   }),
 );
 
@@ -461,7 +461,7 @@ it.effect.each(TEXT_CARDS)("writes a text card when %s", ([, world, note]) =>
     const card = nodeWith(source, "src/a.ts");
     assert.equal(card.type, "text");
     assert.include(card.text as string, "The merge\n\n`src/a.ts:2-3`");
-    assert.notProperty(card, "astrolabe");
+    assert.notProperty(card, "almagist");
     assert.lengthOf(result.notes, 1);
     assert.include(result.notes[0], note);
     if (world.commit !== null) {
@@ -475,7 +475,7 @@ it.effect("refuses what isn't a finished board of this thread", () =>
     const finished = {
       type: "dynamic_tool",
       status: "completed",
-      toolName: "astrolabe_canvas_show",
+      toolName: "almagist_canvas_show",
       input: drawing,
       output: {},
     };
@@ -517,7 +517,7 @@ it.effect("pins each code card to its own folder's remote and commit, the same p
     const { result, source, targets } = yield* twoRoots({
       type: "dynamic_tool",
       status: "completed",
-      toolName: "mcp__t3-code__astrolabe_canvas_show",
+      toolName: "mcp__t3-code__almagist_canvas_show",
       input: twoRootDrawing,
       output: {
         structuredContent: {
@@ -531,7 +531,7 @@ it.effect("pins each code card to its own folder's remote and commit, the same p
     assert.equal(result.file, "Both.canvas");
     assert.equal(targets[0]?.address, "api:Both");
     assert.deepEqual(result.notes, []);
-    assert.deepEqual(nodeWith(source, "App entry").astrolabe, {
+    assert.deepEqual(nodeWith(source, "App entry").almagist, {
       repository: "github.com/acme/app",
       commit: LOCAL,
       path: "src/index.ts",
@@ -541,7 +541,7 @@ it.effect("pins each code card to its own folder's remote and commit, the same p
       nodeWith(source, "App entry").url,
       `https://github.com/acme/app/blob/${LOCAL}/src/index.ts`,
     );
-    assert.deepEqual(nodeWith(source, "API entry").astrolabe, {
+    assert.deepEqual(nodeWith(source, "API entry").almagist, {
       repository: "github.com/acme/api",
       commit: API_COMMIT,
       path: "src/index.ts",
@@ -559,20 +559,21 @@ it.effect("reads a recorded board's folder from each card, and an older call's l
     const recorded = canvasDocument(placeCanvas(twoRootDrawing));
     const document = {
       ...recorded,
-      nodes: recorded.nodes.map((node) =>
+      // Recorded before the rename, under the key boards were written with then.
+      nodes: recorded.nodes.map(({ almagist, ...node }) =>
         node.id === "server"
           ? {
               ...node,
               astrolabe: { caption: "API entry", code: { root: "api", path: "src/index.ts" } },
             }
-          : node,
+          : { ...node, almagist },
       ),
     };
     const { source, result } = yield* twoRoots(
       {
         type: "dynamic_tool",
         status: "completed",
-        toolName: "mcp__t3-code__astrolabe_canvas_show",
+        toolName: "mcp__t3-code__almagist_canvas_show",
         input: twoRootDrawing,
         // Drawn before `codes`: only the project folder's commit is known.
         output: { structuredContent: { message: "Shown", canvasItemId: "turn-item:canvas:2" } },

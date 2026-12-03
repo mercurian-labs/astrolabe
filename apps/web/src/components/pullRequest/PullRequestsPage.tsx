@@ -1234,7 +1234,7 @@ export function PullRequestsPage() {
   const unsupportedState = (
     <PullRequestsUnavailableState
       title={gt("Pull requests unavailable")}
-      error={gt("Update your Astrolabe servers to browse pull requests.")}
+      error={gt("Update your Almagist servers to browse pull requests.")}
     />
   );
   const listBody = (

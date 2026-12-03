@@ -29,8 +29,8 @@ export class DeviceError extends Schema.TaggedError<DeviceError>()("DeviceError"
   message: Schema.String,
 }) {}
 
-export const APP_ID = "com.mercurian.astrolabe.dev";
-export const SCHEME = "astrolabe-dev";
+export const APP_ID = "com.mercurian.almagist.dev";
+export const SCHEME = "almagist-dev";
 
 export interface ProbeState {
   readonly route: {

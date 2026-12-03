@@ -53,7 +53,7 @@ const viewTitle = (view: AgentView, index: number) =>
 
 /**
  * Astrolabe: a thread's Graph tab, the code graph (`CodeGraphView`) around the files the thread
- * changed, or a view an agent showed with `astrolabe_code_graph_show`: a picture, or a story the
+ * changed, or a view an agent showed with `almagist_code_graph_show`: a picture, or a story the
  * reader steps through.
  */
 export default function GraphPanel({ threadRef }: { readonly threadRef: ScopedThreadRef }) {

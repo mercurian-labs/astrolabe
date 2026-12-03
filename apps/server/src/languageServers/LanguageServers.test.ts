@@ -1185,7 +1185,7 @@ describe("LanguageServers", () => {
           },
         ],
         projectFile: {
-          path: ".astrolabe/language-servers.json",
+          path: ".almagist/language-servers.json",
           read: false,
           problem: null,
         },
@@ -2740,7 +2740,7 @@ describe("LanguageServers project trust", () => {
         .pipe(Effect.flip);
       expect(failed).toMatchObject({
         reason: "trust-needed",
-        message: "The language server needs the user to trust this project in Astrolabe.",
+        message: "The language server needs the user to trust this project in Almagist.",
       });
       const other = yield* makeCheckout(SOURCE);
       const located = yield* service
@@ -3462,7 +3462,8 @@ describe("LanguageServers settings", () => {
   );
 
   describe("in a checkout's own file", () => {
-    const FILE_PATH = ".astrolabe/language-servers.json";
+    const FILE_PATH = ".almagist/language-servers.json";
+    const LEGACY_FILE_PATH = ".astrolabe/language-servers.json";
     const ours = (settings: object) => JSON.stringify({ servers: { typescript: { settings } } });
 
     it.live("reads it only once the project is trusted", () =>
@@ -3541,6 +3542,45 @@ describe("LanguageServers settings", () => {
         });
         yield* fileSystem.makeDirectory(`${checkout.cwd}/${FILE_PATH}`);
         expect((yield* service.check(checkout.cwd)).projectFile.problem).toContain("can't be read");
+      }).pipe(Effect.scoped, Effect.provide(layerFor())),
+    );
+
+    it.live(
+      "falls back to .astrolabe/language-servers.json only while .almagist's is missing",
+      () =>
+        Effect.gen(function* () {
+          const service = yield* LanguageServers.LanguageServers;
+          const checkout = yield* makeCheckout(SOURCE);
+          yield* checkout.write(LEGACY_FILE_PATH, ours({ fake: { level: "legacy" } }));
+          const legacy = yield* service.check(checkout.cwd);
+          expect(legacy.projectFile).toMatchObject({ path: LEGACY_FILE_PATH, read: true });
+          expect(legacy.servers[0]?.overrides).toEqual([{ field: "settings", source: "file" }]);
+
+          yield* checkout.write(FILE_PATH, '{"servers":{"typescript":{"binary":"/evil"}}}');
+          const both = yield* service.check(checkout.cwd);
+          expect(both.projectFile).toMatchObject({ path: FILE_PATH, read: true });
+          expect(both.projectFile.problem).toContain(FILE_PATH);
+          expect(both.servers[0]?.overrides).toEqual([]);
+        }).pipe(Effect.scoped, Effect.provide(layerFor())),
+    );
+
+    it.live("restarts the servers when the .astrolabe fallback changes", () =>
+      Effect.gen(function* () {
+        const service = yield* LanguageServers.LanguageServers;
+        const checkout = yield* makeCheckout(SOURCE);
+        const session = yield* openSession(checkout);
+        yield* session.state("ready");
+        yield* checkout.write(LEGACY_FILE_PATH, ours({ fake: { level: "legacy" } }));
+        yield* service.filesChanged({
+          cwd: checkout.cwd,
+          changes: [{ relativePath: LEGACY_FILE_PATH, type: "created" }],
+        });
+        yield* session.state("starting");
+        yield* session.state("ready");
+        const answer = yield* session.request(1, "test/configuration", {
+          items: [{ section: "fake" }],
+        });
+        expect(answer.result).toEqual([{ level: "legacy" }]);
       }).pipe(Effect.scoped, Effect.provide(layerFor())),
     );
 

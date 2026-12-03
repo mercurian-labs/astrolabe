@@ -50,7 +50,7 @@ function summarize(
           ? {
               title: resolve(msg("Open this thread")),
               description: resolve(
-                msg("It opens in Astrolabe if you're connected to the machine it runs on."),
+                msg("It opens in Almagist if you're connected to the machine it runs on."),
               ),
               prompt: null,
               details: [],
@@ -172,7 +172,7 @@ function HostedPromptLinkLanding({
           </AlertTitle>
           <AlertDescription>
             {gt(
-              "{count, plural, one {Astrolabe removed {count} hidden character. Read the prompt before you send it.} other {Astrolabe removed {count} hidden characters. Read the prompt before you send it.}}",
+              "{count, plural, one {Almagist removed {count} hidden character. Read the prompt before you send it.} other {Almagist removed {count} hidden characters. Read the prompt before you send it.}}",
               { count: prompt.hiddenCharacters },
             )}
           </AlertDescription>
@@ -197,7 +197,7 @@ function HostedPromptLinkLanding({
         ) : null}
         {DESKTOP_DOWNLOAD_URL ? (
           <Button variant="ghost" render={<a href={DESKTOP_DOWNLOAD_URL} />}>
-            <T>Get Astrolabe</T>
+            <T>Get Almagist</T>
           </Button>
         ) : null}
       </div>

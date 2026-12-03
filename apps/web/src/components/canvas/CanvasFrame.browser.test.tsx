@@ -197,10 +197,10 @@ describe("a code card of another folder", () => {
     const data = {
       ...view.data,
       nodes: view.data.nodes.map((node) =>
-        node.type === "link" && node.astrolabe?.code
+        node.type === "link" && node.almagist?.code
           ? {
               ...node,
-              astrolabe: { ...node.astrolabe, code: { ...node.astrolabe.code, root: "api" } },
+              almagist: { ...node.almagist, code: { ...node.almagist.code, root: "api" } },
             }
           : node,
       ),

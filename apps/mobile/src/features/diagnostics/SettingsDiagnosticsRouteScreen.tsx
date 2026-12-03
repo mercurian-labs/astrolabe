@@ -219,7 +219,7 @@ function ConnectionTracesSetting() {
       </SettingsSection>
       <Text className="px-2 text-sm leading-normal text-foreground-muted">
         {gt(
-          "When the app connects to a computer through {product}, it sends the Astrolabe team how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code.",
+          "When the app connects to a computer through {product}, it sends the Almagist team how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code.",
           { product: "Remote access" },
         )}
       </Text>

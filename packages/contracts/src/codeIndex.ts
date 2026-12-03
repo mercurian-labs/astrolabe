@@ -228,7 +228,7 @@ export const CodeLocalGraph = Schema.Struct({
 export type CodeLocalGraph = typeof CodeLocalGraph.Type;
 
 // A view of the code graph an agent shows the user: one step for a picture, several for a story
-// they step through. It is the `astrolabe_code_graph_show` call's input, kept in the thread like
+// they step through. It is the `almagist_code_graph_show` call's input, kept in the thread like
 // any tool call, and the thread's Graph tab draws it from there. Descriptions use the plain
 // NonEmptyString: a trimmed string's annotations never reach the MCP schema.
 
@@ -240,7 +240,7 @@ export const CodeGraphStepInput = Schema.Struct({
   }),
   focus: Schema.Array(GraphId).annotate({
     description:
-      "The nodes this step is about, lit in the graph: file or folder paths, or definitions as `path#Qualified.name` (the `id` that astrolabe_code_outline and astrolabe_code_find return).",
+      "The nodes this step is about, lit in the graph: file or folder paths, or definitions as `path#Qualified.name` (the `id` that almagist_code_outline and almagist_code_find return).",
   }),
   links: Schema.optional(
     Schema.Array(Schema.Struct({ from: GraphId, to: GraphId })).annotate({

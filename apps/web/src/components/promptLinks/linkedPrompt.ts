@@ -13,7 +13,7 @@ export function warnAboutHiddenCharacters(prompt: LinkedPrompt): void {
     title: m(msg("This prompt had hidden characters, it may be malicious")),
     description: m(
       msg(
-        "{count, plural, one {Astrolabe removed {count} hidden character. Read the prompt before you send it.} other {Astrolabe removed {count} hidden characters. Read the prompt before you send it.}}",
+        "{count, plural, one {Almagist removed {count} hidden character. Read the prompt before you send it.} other {Almagist removed {count} hidden characters. Read the prompt before you send it.}}",
         { count: prompt.hiddenCharacters },
       ),
     ),

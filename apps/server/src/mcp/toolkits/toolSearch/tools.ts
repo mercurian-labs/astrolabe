@@ -7,7 +7,7 @@ import * as McpToolExposure from "../../McpToolExposure.ts";
 
 const ToolSearchTool = Tool.make(McpToolExposure.TOOL_SEARCH, {
   description:
-    "Load Astrolabe tools you do not have yet, then call them by name. Search by name or purpose: threads (t3_thread_*), projects (t3_project_*), worktrees, preview_* browser, device_*, html_preview/html_render, schedule_task, pull requests and guides, attachments, request_secret, environment links, and Astrolabe's project docs (astrolabe_project_*), code index (astrolabe_code_*), change groups (astrolabe_change_group_*) and canvases (astrolabe_canvas_*). Exact names work too.",
+    "Load Almagist tools you do not have yet, then call them by name. Search by name or purpose: threads (t3_thread_*), projects (t3_project_*), worktrees, preview_* browser, device_*, html_preview/html_render, schedule_task, pull requests and guides, attachments, request_secret, environment links, and Almagist's project docs (almagist_project_*), code index (almagist_code_*), change groups (almagist_change_group_*) and canvases (almagist_canvas_*). Exact names work too.",
   parameters: Schema.Struct({ query: Schema.String.check(Schema.isMaxLength(500)) }),
   success: Schema.Struct({
     tools: Schema.Array(Schema.Struct({ name: Schema.String, description: Schema.String })),

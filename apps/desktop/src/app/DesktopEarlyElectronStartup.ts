@@ -31,7 +31,7 @@ export interface EarlyLinuxElectronOptions {
 }
 
 export const resolveLinuxDesktopEntryName = (isDevelopment: boolean): string =>
-  isDevelopment ? "com.mercurian.Astrolabe.Development.desktop" : "com.mercurian.Astrolabe.desktop";
+  isDevelopment ? "com.mercurian.Almagist.Development.desktop" : "com.mercurian.Almagist.desktop";
 
 const trimNonEmpty = (value: string | undefined): string | null => {
   const trimmed = value?.trim();

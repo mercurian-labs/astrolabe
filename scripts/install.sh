@@ -1,34 +1,35 @@
 #!/bin/sh
-# Installs the Astrolabe CLI from a GitHub Release archive. Needs only sh, tar,
+# Installs the Almagist CLI from a GitHub Release archive. Needs only sh, tar,
 # sha256sum or shasum, and curl or wget; no Node, npm, or compiler.
 #
-#   curl -fsSL https://raw.githubusercontent.com/mercurian-labs/astrolabe/main/scripts/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/mercurian-labs/almagist/main/scripts/install.sh | sh
 #
 # Environment:
-#   ASTROLABE_CHANNEL           release train to follow: stable, nightly, or preview
+#   ALMAGIST_CHANNEL           release train to follow: stable, nightly, or preview
 #                               (default: stable; preview is a maintainers' test train)
-#   ASTROLABE_VERSION           exact version to install (overrides ASTROLABE_CHANNEL)
-#   ASTROLABE_HOME              Astrolabe home directory (default: ~/.astrolabe)
-#   ASTROLABE_INSTALL_BIN_DIR   where the `astrolabe` command goes (default: ~/.local/bin)
-#   ASTROLABE_RELEASE_BASE_URL  mirror for releases/download (default: GitHub)
+#   ALMAGIST_VERSION           exact version to install (overrides ALMAGIST_CHANNEL)
+#   ALMAGIST_HOME              Almagist home directory (default: ~/.almagist)
+#   ALMAGIST_INSTALL_BIN_DIR   where the `almagist` command goes (default: ~/.local/bin)
+#   ALMAGIST_RELEASE_BASE_URL  mirror for releases/download (default: GitHub)
 #
-# The archive is unpacked into $ASTROLABE_HOME/runtime/versions/<version>, the
-# same layout `astrolabe service install` uses, so the service reuses this download
+# The archive is unpacked into $ALMAGIST_HOME/runtime/versions/<version>, the
+# same layout `almagist service install` uses, so the service reuses this download
 # instead of fetching the release again.
 set -eu
 
-# The rest of the script keeps upstream's T3CODE_* names. A home inherited from T3 Code is ignored.
-T3CODE_CHANNEL="${ASTROLABE_CHANNEL:-${T3CODE_CHANNEL:-}}"
-T3CODE_VERSION="${ASTROLABE_VERSION:-${T3CODE_VERSION:-}}"
-T3CODE_HOME="${ASTROLABE_HOME:-}"
-T3CODE_INSTALL_BIN_DIR="${ASTROLABE_INSTALL_BIN_DIR:-${T3CODE_INSTALL_BIN_DIR:-}}"
-T3CODE_RELEASE_BASE_URL="${ASTROLABE_RELEASE_BASE_URL:-${T3CODE_RELEASE_BASE_URL:-}}"
+# The rest of the script keeps upstream's T3CODE_* names. A home inherited from T3 Code or
+# Astrolabe is ignored.
+T3CODE_CHANNEL="${ALMAGIST_CHANNEL:-${T3CODE_CHANNEL:-}}"
+T3CODE_VERSION="${ALMAGIST_VERSION:-${T3CODE_VERSION:-}}"
+T3CODE_HOME="${ALMAGIST_HOME:-}"
+T3CODE_INSTALL_BIN_DIR="${ALMAGIST_INSTALL_BIN_DIR:-${T3CODE_INSTALL_BIN_DIR:-}}"
+T3CODE_RELEASE_BASE_URL="${ALMAGIST_RELEASE_BASE_URL:-${T3CODE_RELEASE_BASE_URL:-}}"
 
-# Astrolabe's release repository: the same value as CLI_RELEASE_REPOSITORY in
+# Almagist's release repository: the same value as CLI_RELEASE_REPOSITORY in
 # packages/shared/src/cliRelease.ts. Empty turns downloads off.
-repo="mercurian-labs/astrolabe"
+repo="mercurian-labs/almagist"
 base_url="${T3CODE_RELEASE_BASE_URL:-${repo:+https://github.com/${repo}/releases/download}}"
-t3_home="${T3CODE_HOME:-$HOME/.astrolabe}"
+t3_home="${T3CODE_HOME:-$HOME/.almagist}"
 case "$t3_home" in
   /*) ;;
   *)
@@ -38,18 +39,18 @@ case "$t3_home" in
     ;;
 esac
 bin_dir="${T3CODE_INSTALL_BIN_DIR:-$HOME/.local/bin}"
-# Trailing slashes would put `//` in the paths the astrolabe command guard compares.
+# Trailing slashes would put `//` in the paths the almagist command guard compares.
 while [ "${t3_home%/}" != "$t3_home" ] && [ "$t3_home" != / ]; do t3_home="${t3_home%/}"; done
 while [ "${bin_dir%/}" != "$bin_dir" ] && [ "$bin_dir" != / ]; do bin_dir="${bin_dir%/}"; done
 # Absolute, so the PATH hint never adds a folder that changes with the working directory.
 case "$bin_dir" in /*) ;; *) bin_dir="$PWD/$bin_dir" ;; esac
 
 fail() {
-  printf '\nastrolabe install: %s\n' "$1" >&2
+  printf '\nalmagist install: %s\n' "$1" >&2
   exit 1
 }
 [ -n "$base_url" ] ||
-  fail "Astrolabe publishes no CLI releases yet. Set ASTROLABE_RELEASE_BASE_URL to a mirror of the release archives."
+  fail "Almagist publishes no CLI releases yet. Set ALMAGIST_RELEASE_BASE_URL to a mirror of the release archives."
 
 # ANSI stays on stderr, so `curl ... | sh` still gets progress.
 interactive=false
@@ -66,7 +67,7 @@ step() {
 if "$interactive"; then
   printf '\n%s' "$bold" >&2
   printf '  %s\n' '██████████ ████████ ' >&2
-  printf '  %s\n' '    ███       ▄██▀       Astrolabe' >&2
+  printf '  %s\n' '    ███       ▄██▀       Almagist' >&2
   printf '  %s%s     %sCLI installer%s\n' '    ███       ████▄ ' "$reset" "$muted" "$reset$bold" >&2
   printf '  %s\n' '    ███    ▄     ███' >&2
   printf '  %s\n' '    ███    ███████▀ ' >&2
@@ -182,7 +183,7 @@ case "$(uname -m)" in
   *) fail "unsupported architecture $(uname -m)" ;;
 esac
 if [ "${platform}-${arch}" = darwin-x64 ]; then
-  fail "there is no astrolabe CLI for Intel Macs. Install the desktop app from https://astrolabe.sh/download, or run a server from source: https://github.com/${repo}/blob/main/docs/user/install.md#build-from-source"
+  fail "there is no almagist CLI for Intel Macs. Install the desktop app from https://almagist.app/download, or run a server from source: https://github.com/${repo}/blob/main/docs/user/install.md#build-from-source"
 fi
 command -v tar >/dev/null 2>&1 || fail "tar is required"
 if command -v sha256sum >/dev/null 2>&1; then
@@ -199,9 +200,9 @@ if [ -z "$version" ]; then
   case "$channel" in
     stable) tag_pattern='v\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)' ;;
     nightly | preview) tag_pattern="v\([0-9][^\"]*-${channel}\.[0-9]*\.[0-9]*\)" ;;
-    *) fail "ASTROLABE_CHANNEL must be stable, nightly, or preview" ;;
+    *) fail "ALMAGIST_CHANNEL must be stable, nightly, or preview" ;;
   esac
-  [ -n "$repo" ] || fail "there is no release list to search; set ASTROLABE_VERSION"
+  [ -n "$repo" ] || fail "there is no release list to search; set ALMAGIST_VERSION"
   tmp_index="$(mktemp)"
   if [ "$channel" = stable ]; then
     # release.yml marks only plain stable releases latest. This is a github.com
@@ -218,15 +219,15 @@ if [ -z "$version" ]; then
     done
   fi
   rm -f "$tmp_index"
-  [ -n "$version" ] || fail "could not find a ${channel} release; set ASTROLABE_VERSION"
+  [ -n "$version" ] || fail "could not find a ${channel} release; set ALMAGIST_VERSION"
 fi
 case "$version" in
   *-preview.*)
     printf '%s\n' \
-      "astrolabe ${version} is a preview build." \
+      "almagist ${version} is a preview build." \
       "  Preview builds are cut by maintainers from unreleased branches to exercise the release" \
       "  pipeline. They can be broken, receive no fixes, and are never offered as updates." \
-      "  Set ASTROLABE_CHANNEL=stable (the default) for a supported build." >&2
+      "  Set ALMAGIST_CHANNEL=stable (the default) for a supported build." >&2
     if [ "$channel" != "preview" ] && [ -z "${T3CODE_VERSION:-}" ]; then
       fail "refusing a preview build that was not explicitly requested"
     fi
@@ -249,27 +250,27 @@ else
   trap 'printf "\n" >&2; exit 143' TERM
 
   if "$interactive"; then printf '\r\033[2K' >&2; fi
-  printf '  %sInstalling%s Astrolabe %s%s%s\n\n' "$muted" "$reset" "$bold" "$version" "$reset" >&2
+  printf '  %sInstalling%s Almagist %s%s%s\n\n' "$muted" "$reset" "$bold" "$version" "$reset" >&2
   step "Downloading..."
   fetch_status=0
   fetch "${base_url}/v${version}/SHA256SUMS" "${staging}/SHA256SUMS" || fetch_status=$?
   if [ "$fetch_status" -eq 44 ]; then
-    fail "astrolabe ${version} has no release archive for ${platform}-${arch}; releases before the self-contained CLI can only be installed with \`npm install -g @mercurian/astrolabe@${version}\`"
+    fail "almagist ${version} has no release archive for ${platform}-${arch}; releases before the self-contained CLI can only be installed with \`npm install -g almagist@${version}\`"
   elif [ "$fetch_status" -ne 0 ]; then
     fail "could not download the release checksums"
   fi
   expected="$(grep " \*\{0,1\}${archive}\$" "${staging}/SHA256SUMS" | cut -d' ' -f1)"
-  [ -n "$expected" ] || fail "astrolabe ${version} has no release archive for ${platform}-${arch}"
+  [ -n "$expected" ] || fail "almagist ${version} has no release archive for ${platform}-${arch}"
   download "${base_url}/v${version}/${archive}" "${staging}/${archive}" || fail "could not download ${archive}"
 
   step "Verifying the download..."
   actual="$(checksum "${staging}/${archive}")"
   [ "$actual" = "$expected" ] || fail "checksum mismatch for ${archive}"
 
-  step "Extracting Astrolabe..."
+  step "Extracting Almagist..."
   tar -xzf "${staging}/${archive}" -C "$staging" --strip-components=1
   rm -f "${staging}/${archive}" "${staging}/SHA256SUMS"
-  "${staging}/astrolabe" --version >/dev/null || fail "the downloaded executable does not run"
+  "${staging}/almagist" --version >/dev/null || fail "the downloaded executable does not run"
   printf '%s\n' "$version" > "${staging}/.install-complete"
 
   rm -rf "$target_dir"
@@ -279,10 +280,10 @@ else
   trap - EXIT
 fi
 
-step "Setting up the astrolabe command..."
+step "Setting up the almagist command..."
 mkdir -p "$bin_dir"
 # Exec by absolute path: through a symlink, argv0 is the link, and the Cursor SDK looks for its
-# helpers beside it. astrolabe update and astrolabe install write the same script.
+# helpers beside it. almagist update and almagist install write the same script.
 nl='
 '
 launcher_head="#!/bin/sh${nl}exec '"
@@ -304,63 +305,72 @@ script_t3() {
   [ -n "$unquoted" ] && [ "$(launcher_script "$unquoted"; printf x)" = "${contents}x" ] && printf '%s' "$unquoted"
   return 0
 }
-# Replace only this home's own astrolabe launchers: into its versions, or the desktop app's launcher.
+# Replace only this home's own almagist launchers: into its versions, or the desktop app's launcher.
 # Anything else (a user's script, a copied binary) belongs to someone else.
-# Exactly <versions>/<version>/astrolabe ($1 under $2), never another program inside a version.
+# Exactly <versions>/<version>/almagist ($1 under $2), never another program inside a version.
 version_t3() {
   case "$1" in "$2"/*) ;; *) return 1 ;; esac
-  case "${1#"$2"/}" in */*/*) return 1 ;; */astrolabe) return 0 ;; *) return 1 ;; esac
+  case "${1#"$2"/}" in */*/*) return 1 ;; */almagist) return 0 ;; *) return 1 ;; esac
 }
 slot_empty=true
-if [ -e "${bin_dir}/astrolabe" ] || [ -L "${bin_dir}/astrolabe" ]; then
+if [ -e "${bin_dir}/almagist" ] || [ -L "${bin_dir}/almagist" ]; then
   slot_empty=false
   owned=false
   real_versions_dir="$(CDPATH='' cd -P -- "$versions_dir" && pwd)"
-  if [ -L "${bin_dir}/astrolabe" ]; then
-    existing="$(readlink "${bin_dir}/astrolabe" 2>/dev/null || true)"
+  if [ -L "${bin_dir}/almagist" ]; then
+    existing="$(readlink "${bin_dir}/almagist" 2>/dev/null || true)"
     case "$existing" in /*) ;; *) existing="${bin_dir}/${existing}" ;; esac
   else
-    existing="$(script_t3 "${bin_dir}/astrolabe")"
+    existing="$(script_t3 "${bin_dir}/almagist")"
   fi
   if [ -n "$existing" ]; then
-    # Through a symlinked Astrolabe home the path names the alias; resolve its folder to compare.
+    # Through a symlinked Almagist home the path names the alias; resolve its folder to compare.
     existing_dir="$(CDPATH='' cd -P -- "$(dirname -- "$existing")" 2>/dev/null && pwd || true)"
     # The text alone counts only without . or .. segments (a pruned version leaves a dangling path).
     case "$existing" in
       */./* | */../* | */. | */..) ;;
       *)
         if version_t3 "$existing" "$versions_dir" || version_t3 "$existing" "$real_versions_dir" ||
-          [ "$existing" = "${t3_home}/bin/astrolabe" ]; then owned=true; fi
+          [ "$existing" = "${t3_home}/bin/almagist" ]; then owned=true; fi
         ;;
     esac
     if [ -n "$existing_dir" ] && version_t3 "${existing_dir}/${existing##*/}" "$real_versions_dir"; then
       owned=true
     fi
   fi
-  "$owned" || fail "another astrolabe is already at ${bin_dir}/astrolabe. Remove it and run this again, or run ${target_dir}/astrolabe directly."
+  "$owned" || fail "another almagist is already at ${bin_dir}/almagist. Remove it and run this again, or run ${target_dir}/almagist directly."
 fi
-launcher_tmp="$(mktemp "${bin_dir}/.astrolabe.XXXXXX")"
+launcher_tmp="$(mktemp "${bin_dir}/.almagist.XXXXXX")"
 trap 'rm -f "$launcher_tmp"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-launcher_script "${target_dir}/astrolabe" > "$launcher_tmp"
+launcher_script "${target_dir}/almagist" > "$launcher_tmp"
 chmod 755 "$launcher_tmp"
 # An empty spot is hard-linked without -f, so a file that appears after the check above is kept.
 if "$slot_empty"; then
-  ln "$launcher_tmp" "${bin_dir}/astrolabe" || fail "could not write ${bin_dir}/astrolabe; something else was created there."
+  ln "$launcher_tmp" "${bin_dir}/almagist" || fail "could not write ${bin_dir}/almagist; something else was created there."
 else
   # Known race, accepted: a file written here after the ownership check above is overwritten.
   # mv replaces a legacy symlink rather than writing through it.
-  mv -f "$launcher_tmp" "${bin_dir}/astrolabe"
+  mv -f "$launcher_tmp" "${bin_dir}/almagist"
 fi
 rm -f "$launcher_tmp"
 trap - EXIT
+# `gist` is a short alias for the almagist launcher. Never replace someone else's gist.
+gist="${bin_dir}/gist"
+if [ -L "$gist" ] && [ "$(readlink "$gist" 2>/dev/null || true)" = almagist ]; then
+  :
+elif [ -e "$gist" ] || [ -L "$gist" ]; then
+  printf '  %s is someone else'"'"'s, so the gist alias was not added.\n' "$gist" >&2
+else
+  ln -s almagist "$gist" 2>/dev/null || true
+fi
 # Pruning keeps what this launcher points at; a background service cannot see bin_dir otherwise.
-launcher="$(CDPATH='' cd -P -- "$bin_dir" && pwd)/astrolabe"
+launcher="$(CDPATH='' cd -P -- "$bin_dir" && pwd)/almagist"
 launchers="${t3_home}/runtime/launchers"
 grep -qxF "$launcher" "$launchers" 2>/dev/null || printf '%s\n' "$launcher" >> "$launchers"
 if "$interactive"; then printf '\r\033[2K' >&2; fi
-printf '  %sInstalled Astrolabe %s%s\n\n' "$green" "$version" "$reset" >&2
+printf '  %sInstalled Almagist %s%s\n\n' "$green" "$version" "$reset" >&2
 # The folder a shell reads its startup file from: $1 when set and safe to paste, else $2 when
 # unset. A set but unsafe folder prints nothing, since the default would never be read.
 read_from() {
@@ -369,7 +379,7 @@ read_from() {
     /*) case "$1" in *[!A-Za-z0-9_./-]*) ;; *) printf '%s' "$1" ;; esac ;;
   esac
 }
-# A command to paste for zsh, Linux bash, or fish, like `astrolabe install` prints. macOS bash reads only
+# A command to paste for zsh, Linux bash, or fish, like `almagist install` prints. macOS bash reads only
 # one of several startup files, so no single file is safe to change there.
 path_command=
 path_rest="$bin_dir"
@@ -377,7 +387,7 @@ path_prefix=
 case "$bin_dir" in "$HOME"/*) path_rest="${bin_dir#"$HOME"}" path_prefix='$HOME' ;; esac
 case "$path_rest" in *[!A-Za-z0-9_./-]*) path_rest= ;; esac
 if [ -n "$path_rest" ]; then
-  # Last on PATH, so it never shadows another astrolabe.
+  # Last on PATH, so it never shadows another almagist.
   path_line="export PATH=\"\$PATH:${path_prefix}${path_rest}\""
   shell_name="${SHELL:-}"
   case "${shell_name##*/}" in
@@ -393,20 +403,20 @@ if [ -n "$path_rest" ]; then
       [ -z "$config_dir" ] || path_command="mkdir -p ${fish_dir} && printf '\\n%s\\n' 'fish_add_path --append --path ${path_prefix}${path_rest}' >> ${fish_dir}/config.fish" ;;
   esac
 fi
-# An astrolabe earlier on PATH runs instead; the PATH command adds this folder last.
-# A PATH entry with a trailing slash gives `dir//astrolabe`.
-first_t3="$(command -v astrolabe 2>/dev/null | tr -s / || true)"
-case "$first_t3" in "" | "${bin_dir}/astrolabe") first_t3= ;; esac
+# An almagist earlier on PATH runs instead; the PATH command adds this folder last.
+# A PATH entry with a trailing slash gives `dir//almagist`.
+first_t3="$(command -v almagist 2>/dev/null | tr -s / || true)"
+case "$first_t3" in "" | "${bin_dir}/almagist") first_t3= ;; esac
 if [ -n "$first_t3" ]; then
-  printf '  Another astrolabe at %s runs first, so run %s%s/astrolabe%s to use this one.\n\n' "$first_t3" "$bold" "$bin_dir" "$reset"
+  printf '  Another almagist at %s runs first, so run %s%s/almagist%s to use this one.\n\n' "$first_t3" "$bold" "$bin_dir" "$reset"
 else
   case ":${PATH}:" in
-    *":${bin_dir}:"* | *":${bin_dir}/:"*) printf '  Run %sastrolabe%s to use Astrolabe here, or %sastrolabe up%s to use it from your other devices.\n\n' "$bold" "$reset" "$bold" "$reset" ;;
+    *":${bin_dir}:"* | *":${bin_dir}/:"*) printf '  Run %salmagist%s to use Almagist here, or %salmagist up%s to use it from your other devices.\n\n' "$bold" "$reset" "$bold" "$reset" ;;
     *)
       if [ -n "$path_command" ]; then
-        printf '  %s is not on your PATH yet. Add it with:\n\n    %s\n\n  Then open a new terminal and run %sastrolabe%s.\n\n' "$bin_dir" "$path_command" "$bold" "$reset"
+        printf '  %s is not on your PATH yet. Add it with:\n\n    %s\n\n  Then open a new terminal and run %salmagist%s.\n\n' "$bin_dir" "$path_command" "$bold" "$reset"
       else
-        printf '  Add %s to your PATH, then run %sastrolabe%s.\n\n' "$bin_dir" "$bold" "$reset"
+        printf '  Add %s to your PATH, then run %salmagist%s.\n\n' "$bin_dir" "$bold" "$reset"
       fi
       ;;
   esac

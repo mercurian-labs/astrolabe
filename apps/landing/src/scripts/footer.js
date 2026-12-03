@@ -1,4 +1,4 @@
-// Astrolabe · footer: the night band printed on Beethoven basin, with a naming lens. A WebGL2 shader
+// Almagist · footer: the night band printed on Beethoven basin, with a naming lens. A WebGL2 shader
 // prints the 16-bit height (public/assets/footer/terrain.webp) as relight.js does; the lens shows
 // coordinates and the nearest IAU Gazetteer features. WebGL starts only near the viewport and repaints
 // only on change while visible; reduced motion snaps the lens; without WebGL2 a static print shows.

@@ -1,6 +1,6 @@
 /**
  * CORS for `/api/auth/*` and `/api/workspaces/*`. Any origin may call with a bearer token:
- * self-hosted pages and the desktop renderer (`astrolabe://app`) run on unlistable origins, and
+ * self-hosted pages and the desktop renderer (`almagist://app`) run on unlistable origins, and
  * a cookieless caller can only use a token it already holds. Only trusted origins (the hosted
  * web app) get `Allow-Credentials`, so browsers send the session cookie cross-origin to no one else.
  */

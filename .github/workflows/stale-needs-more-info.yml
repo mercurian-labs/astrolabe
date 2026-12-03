@@ -9,7 +9,7 @@ permissions: {}
 
 jobs:
   stale:
-    # Astrolabe: off. Auto-closing "needs more info" issues is upstream's triage policy.
+    # Almagist: off. Auto-closing "needs more info" issues is upstream's triage policy.
     if: false
     runs-on: ubuntu-latest
     permissions:

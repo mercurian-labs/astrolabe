@@ -3,7 +3,7 @@ title: Projects
 pillar: Code
 summary: Every project's worktrees, changes and files in one sidebar, with an editor that saves as you type and sees what your agents see.
 order: 6
-from: Astrolabe
+from: Almagist
 surfaces: [web, desktop, mobile]
 reach: Icon rail → Projects
 walk: [repositories]

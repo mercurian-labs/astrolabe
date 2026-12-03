@@ -186,7 +186,7 @@ export class CloudLinkAuthorizationMissingError extends Schema.TaggedError<Cloud
   {},
 ) {
   override get message(): string {
-    return "Run `astrolabe connect link` to authorize this environment.";
+    return "Run `almagist connect link` to authorize this environment.";
   }
 }
 

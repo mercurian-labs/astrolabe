@@ -20,15 +20,15 @@ agent-written summary.
 ## Context limits
 
 A handoff must leave room for existing provider context, your request and attachments, instructions,
-tools, and subsequent work. If the target conversation has no room for the handoff, Astrolabe starts
+tools, and subsequent work. If the target conversation has no room for the handoff, Almagist starts
 a fresh provider conversation with a bounded selection of saved history and sends your request
 automatically. You do not need to compact manually. If the request and attachments leave too little
-room even in a fresh conversation, shorten the request or select a larger-context model. Astrolabe
+room even in a fresh conversation, shorten the request or select a larger-context model. Almagist
 never shortens your request to make it fit.
 
 Recovery leaves running background work intact. Let it finish or stop it before retrying the handoff.
 
-Server operators can set `ASTROLABE_CONTEXT_HANDOFF_TOKEN_CAP` to change the initial history allowance
+Server operators can set `ALMAGIST_CONTEXT_HANDOFF_TOKEN_CAP` to change the initial history allowance
 (default 16,000; clamped to 1,024–64,000). This is an upper bound, not a provider context-window
 guarantee. Text accounting conservatively charges one token per UTF-8 byte, including attribution
 and JSON escaping. Imported history has a separate 64,000-byte ceiling; your current input and

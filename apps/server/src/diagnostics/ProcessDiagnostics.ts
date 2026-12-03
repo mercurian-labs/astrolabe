@@ -94,7 +94,7 @@ export const make = Effect.fn("makeProcessDiagnostics")(function* () {
           pid: input.pid,
           signal: input.signal,
           signaled: false,
-          message: Option.some("Refusing to signal the Astrolabe server process."),
+          message: Option.some("Refusing to signal the Almagist server process."),
         };
       }
       const current = yield* telemetry.refresh.pipe(Effect.option);

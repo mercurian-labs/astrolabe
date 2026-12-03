@@ -1,0 +1,41 @@
+{
+  "version": "0.1.11",
+  "description": "Control surface for local coding agents: the Almagist server and CLI.",
+  "homepage": "https://almagist.app",
+  "license": "MIT",
+  "notes": [
+    "Update Almagist with `scoop update almagist`. Its data lives in ~/.almagist, which uninstalling leaves in place.",
+    "`gist` is a shorter name for `almagist`; it shadows any other `gist` command on PATH."
+  ],
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/mercurian-labs/almagist/releases/download/v0.1.11/t3-0.1.11-win32-x64.zip",
+      "hash": "REPLACE_WITH_SHA256",
+      "extract_dir": "t3-0.1.11-win32-x64"
+    },
+    "arm64": {
+      "url": "https://github.com/mercurian-labs/almagist/releases/download/v0.1.11/t3-0.1.11-win32-arm64.zip",
+      "hash": "REPLACE_WITH_SHA256",
+      "extract_dir": "t3-0.1.11-win32-arm64"
+    }
+  },
+  "bin": ["almagist.exe", ["almagist.exe", "gist"]],
+  "checkver": {
+    "github": "https://github.com/mercurian-labs/almagist"
+  },
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "https://github.com/mercurian-labs/almagist/releases/download/v$version/t3-$version-win32-x64.zip",
+        "extract_dir": "t3-$version-win32-x64"
+      },
+      "arm64": {
+        "url": "https://github.com/mercurian-labs/almagist/releases/download/v$version/t3-$version-win32-arm64.zip",
+        "extract_dir": "t3-$version-win32-arm64"
+      }
+    },
+    "hash": {
+      "url": "$baseurl/SHA256SUMS"
+    }
+  }
+}

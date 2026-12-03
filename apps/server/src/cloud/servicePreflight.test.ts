@@ -30,12 +30,12 @@ it.each([1, 2])(
     expect(reason).toMatch(new RegExp(`\\b${launcherProtocol}\\b`));
     expect(reason).toMatch(new RegExp(`\\b${SERVICE_LAUNCHER_PROTOCOL}\\b`));
     expect(reason).toContain(
-      "curl -fsSL https://raw.githubusercontent.com/mercurian-labs/astrolabe/main/scripts/install.sh | ASTROLABE_VERSION=9.8.7 sh",
+      "curl -fsSL https://raw.githubusercontent.com/mercurian-labs/almagist/main/scripts/install.sh | ALMAGIST_VERSION=9.8.7 sh",
     );
-    expect(reason).toContain("astrolabe@9.8.7");
-    expect(reason).toContain("~/.local/bin/astrolabe service install");
-    expect(reason).toContain("astrolabe --version");
-    expect(reason).toContain("which -a astrolabe");
+    expect(reason).toContain("almagist@9.8.7");
+    expect(reason).toContain("~/.local/bin/almagist service install");
+    expect(reason).toContain("almagist --version");
+    expect(reason).toContain("which -a almagist");
     expect(reason).not.toMatch(/t3\.codes|T3CODE_VERSION|\bt3\b/);
   },
 );

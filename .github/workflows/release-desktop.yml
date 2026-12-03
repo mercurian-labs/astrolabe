@@ -378,7 +378,7 @@ jobs:
         env:
           # The executable bundles the server again, so it needs the same stamp
           # as release.yml's JS bundle.
-          T3CODE_TELEMETRY_CHANNEL: ${{ github.repository == 'mercurian-labs/astrolabe' && inputs.release_channel || 'dev' }}
+          T3CODE_TELEMETRY_CHANNEL: ${{ github.repository == 'mercurian-labs/almagist' && inputs.release_channel || 'dev' }}
         run: node apps/server/scripts/cli.ts build-exe --verbose ${{ inputs.platform == 'win' && format('--target win-{0}', inputs.arch) || '' }}
 
       - name: Import macOS signing certificate for the CLI archive
@@ -490,7 +490,7 @@ jobs:
           name: cli-${{ inputs.platform }}-${{ inputs.arch }}
           path: release-cli/*
           if-no-files-found: error
-          # Astrolabe: read only within this run; the release keeps the published copy.
+          # Almagist: read only within this run; the release keeps the published copy.
           retention-days: 1
           # The archive is already gzip or zip; deflating it again saves under 2%.
           compression-level: 0
@@ -693,7 +693,7 @@ jobs:
           name: cli-${{ inputs.platform }}-${{ inputs.arch }}
           path: release-cli/*
           if-no-files-found: error
-          # Astrolabe: read only within this run; the release keeps the published copy.
+          # Almagist: read only within this run; the release keeps the published copy.
           retention-days: 1
           # The archive is already gzip or zip; deflating it again saves under 2%.
           compression-level: 0
@@ -736,7 +736,7 @@ jobs:
             appimage=$(ls "$GITHUB_WORKSPACE"/release/*.AppImage)
             chmod +x "$appimage"
             (cd "$RUNNER_TEMP" && "$appimage" --appimage-extract >/dev/null)
-            xvfb-run -a "${check[@]}" --executable "$RUNNER_TEMP/squashfs-root/astrolabe"
+            xvfb-run -a "${check[@]}" --executable "$RUNNER_TEMP/squashfs-root/almagist"
           fi
 
       - name: Upload launch check output
@@ -841,7 +841,7 @@ jobs:
           name: desktop-${{ inputs.platform }}-${{ inputs.arch }}
           path: release-publish/*
           if-no-files-found: error
-          # Astrolabe: about 1.5 GB per release; a private repo pays to store it for the
+          # Almagist: about 1.5 GB per release; a private repo pays to store it for the
           # 90-day default, and the release already publishes these files.
           retention-days: 1
           # Installers, zips and blockmaps are already compressed; deflating them again saves under 0.3%.

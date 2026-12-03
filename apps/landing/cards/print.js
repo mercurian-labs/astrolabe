@@ -1,4 +1,4 @@
-// Astrolabe · share cards · the two-ink print. The ground is the footer's (src/scripts/footer.js)
+// Almagist · share cards · the two-ink print. The ground is the footer's (src/scripts/footer.js)
 // lifted out to print at an exact size; keep it in step with the footer's shader. The plate is inked
 // flat in the same grain, the ground knocked out round it so letters keep their edge; day inverts.
 // `plate` is a same-size canvas (red = ivory/ink cover, green = rust); `ground` defaults to cover.

@@ -56,7 +56,7 @@ interface CompactToolOutput {
   messageId?: string;
   taskId?: string;
   scheduledTaskId?: string;
-  /** Astrolabe: the turn item holding the board an `astrolabe_canvas_show` call drew. */
+  /** Astrolabe: the turn item holding the board an `almagist_canvas_show` call drew. */
   canvasItemId?: string;
   status?: "rolled_back";
   htmlRender?: HtmlRenderReference;
@@ -289,7 +289,7 @@ export function wikiCanvasFromToolItem(item: {
   readonly toolName?: string | null | undefined;
   readonly output?: unknown;
 }): WikiCanvasReference | undefined {
-  if (resolveT3McpToolId(item.toolName) !== "astrolabe_wiki_transform") return undefined;
+  if (resolveT3McpToolId(item.toolName) !== "almagist_wiki_transform") return undefined;
   const output = compactDynamicToolOutput(item.output);
   return output?.isError ? undefined : output?.wikiCanvas;
 }

@@ -35,7 +35,7 @@ jobs:
   deploy_cloud:
     name: Deploy production cloud
     # A manual run from another branch would deploy that branch to production.
-    if: github.repository == 'mercurian-labs/astrolabe' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    if: github.repository == 'mercurian-labs/almagist' && github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     environment:

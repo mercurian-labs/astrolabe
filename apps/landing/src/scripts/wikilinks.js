@@ -1,4 +1,4 @@
-// Astrolabe wikilink index-card popovers, session reading trail, and note view toggle.
+// Almagist wikilink index-card popovers, session reading trail, and note view toggle.
 
 const TRAIL_KEY = "astrolabe.trail";
 const TRAIL_MAX = 6;

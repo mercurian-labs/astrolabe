@@ -20,10 +20,14 @@ const makeTempDir = Effect.gen(function* () {
   });
 });
 
-const writeProjectFile = Effect.fn("writeProjectFile")(function* (cwd: string, contents: string) {
+const writeProjectFile = Effect.fn("writeProjectFile")(function* (
+  cwd: string,
+  contents: string,
+  name = "t3.json",
+) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
-  yield* fileSystem.writeFileString(path.join(cwd, "t3.json"), contents).pipe(Effect.orDie);
+  yield* fileSystem.writeFileString(path.join(cwd, name), contents).pipe(Effect.orDie);
 });
 
 it.layer(layerTest)("T3ProjectFileLoader", (it) => {
@@ -37,6 +41,42 @@ it.layer(layerTest)("T3ProjectFileLoader", (it) => {
         const loaded = yield* loader.load(cwd);
 
         expect(Option.isNone(loaded)).toBe(true);
+      }),
+    );
+
+    it.effect("reads almagist.json before t3.json", () =>
+      Effect.gen(function* () {
+        const loader = yield* T3ProjectFileLoader.T3ProjectFileLoader;
+        const cwd = yield* makeTempDir;
+        yield* writeProjectFile(cwd, '{ "iconPath": "from-t3.svg" }');
+        yield* writeProjectFile(cwd, '{ "iconPath": "from-almagist.svg" }', "almagist.json");
+
+        const loaded = yield* loader.load(cwd);
+
+        expect(Option.getOrNull(loaded)?.iconPath).toBe("from-almagist.svg");
+      }),
+    );
+
+    it.effect("falls back to t3.json when almagist.json is missing", () =>
+      Effect.gen(function* () {
+        const loader = yield* T3ProjectFileLoader.T3ProjectFileLoader;
+        const cwd = yield* makeTempDir;
+        yield* writeProjectFile(cwd, '{ "iconPath": "from-t3.svg" }');
+
+        const loaded = yield* loader.load(cwd);
+
+        expect(Option.getOrNull(loaded)?.iconPath).toBe("from-t3.svg");
+      }),
+    );
+
+    it.effect("never falls back past an invalid almagist.json", () =>
+      Effect.gen(function* () {
+        const loader = yield* T3ProjectFileLoader.T3ProjectFileLoader;
+        const cwd = yield* makeTempDir;
+        yield* writeProjectFile(cwd, '{ "iconPath": "from-t3.svg" }');
+        yield* writeProjectFile(cwd, "{ not json", "almagist.json");
+
+        expect(Option.isNone(yield* loader.load(cwd))).toBe(true);
       }),
     );
   });

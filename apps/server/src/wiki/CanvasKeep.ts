@@ -342,7 +342,7 @@ const make = Effect.gen(function* () {
       if (board === undefined) return yield* gone();
       const { data } = board;
       const codes = data.nodes.flatMap((node) =>
-        node.type === "link" && node.astrolabe?.code !== undefined ? [node.astrolabe.code] : [],
+        node.type === "link" && node.almagist?.code !== undefined ? [node.almagist.code] : [],
       );
 
       // Boards from before `codes` name only the project folder's commit.

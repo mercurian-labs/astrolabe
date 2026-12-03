@@ -16,7 +16,7 @@ import { makeAdminHandler } from "./handler.ts";
 
 const databaseUrl = process.env.DATABASE_URL;
 if (!databaseUrl) throw new Error("DATABASE_URL is required");
-const signInUrl = process.env.AUTH_URL ?? "https://app.astrolabe.sh";
+const signInUrl = process.env.AUTH_URL ?? "https://web.almagist.app";
 const mailFrom = process.env.MAIL_FROM;
 const port = Number(process.env.PORT ?? 4320);
 

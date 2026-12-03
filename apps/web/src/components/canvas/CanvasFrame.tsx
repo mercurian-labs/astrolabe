@@ -39,7 +39,7 @@ const openUrl = (href: string) => {
 };
 
 const namesFolder = (data: CanvasData) =>
-  data.nodes.some((node) => node.type === "link" && node.astrolabe?.code?.root !== undefined);
+  data.nodes.some((node) => node.type === "link" && node.almagist?.code?.root !== undefined);
 
 /**
  * What a canvas's cards can reach from a thread; a guest page has no thread to open files in. A

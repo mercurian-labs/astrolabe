@@ -118,7 +118,7 @@ it("names what's overridden and where from", () => {
       ],
     }),
   ).toBe(
-    "Arguments from this project, Settings from .astrolabe/language-servers.json, On or off from all projects",
+    "Arguments from this project, Settings from .almagist/language-servers.json, On or off from all projects",
   );
 });
 

@@ -27,7 +27,14 @@ export interface RebrandRule {
 }
 
 export const ASTROLABE_REBRAND_RULES: ReadonlyArray<RebrandRule> = [
-  { from: "T3 Code", to: "Astrolabe", translation: "replace" },
+  { from: "T3 Code", to: "Almagist", translation: "replace" },
+  // The fork's earlier name: `--upstream` set to a commit from before the rename carries its catalogs.
+  { from: "Astrolabe", to: "Almagist", translation: "replace" },
+  // Its CLI, npm package, environment variables and project file, renamed with it.
+  { from: "@mercurian/astrolabe", to: "almagist", translation: "replace" },
+  { from: "ASTROLABE_", to: "ALMAGIST_", translation: "replace" },
+  { from: "astrolabe", to: "almagist", translation: "replace" },
+  { from: "t3.json", to: "almagist.json", translation: "replace" },
   {
     from: "T3 Connect",
     to: "Remote access",
@@ -300,7 +307,7 @@ export const rekeyCatalogsCommand = Command.make(
     ),
   },
   ({ upstream, app }) => rekeyCatalogs(upstream, app._tag === "Some" ? [app.value] : APPS),
-).pipe(Command.withDescription("Carry upstream translations onto Astrolabe's rebranded keys."));
+).pipe(Command.withDescription("Carry upstream translations onto Almagist's rebranded keys."));
 
 if (import.meta.main) {
   Command.run(rekeyCatalogsCommand, { version: "0.0.0" }).pipe(

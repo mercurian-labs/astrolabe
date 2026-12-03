@@ -1,6 +1,6 @@
 # Canvases in threads
 
-An agent's `astrolabe_canvas_show` call draws a board in the thread. The tool call is the only
+An agent's `almagist_canvas_show` call draws a board in the thread. The tool call is the only
 record, so a real turn is the test: the Replay provider can't make an MCP call. Use the cheapest
 real model, and ask for a diagram of boxes and arrows that cites a file.
 

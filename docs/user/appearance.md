@@ -85,7 +85,7 @@ in Full access. Ask the agent to set a built-in theme to undo it.
 Environment themes and defaults come from the server serving your web app or the desktop app's
 main local environment. With the desktop app's local environment off, they come from the
 [background service](./background-service.md) on the same machine while the app is connected to
-it. app.astrolabe.sh and other connections do not use them.
+it. web.almagist.app and other connections do not use them.
 
 Select a published theme in **Settings → Appearance** to follow its palette as the server updates
 it. **Duplicate** makes an independent copy you can edit. A saved custom theme with the same ID
@@ -95,21 +95,21 @@ standard theme.
 Run this on the server to set a default and switch connected clients to it:
 
 ```bash
-astrolabe theme set nightfall
+almagist theme set nightfall
 ```
 
 Clients that are offline apply it when they reconnect. Each client applies the setting once;
-choosing another theme afterward sticks until the next `astrolabe theme set`. Run the command again to
+choosing another theme afterward sticks until the next `almagist theme set`. Run the command again to
 reapply it, even if the name is unchanged.
 
-`astrolabe theme clear` removes the default without changing anyone's current theme. `astrolabe theme show` lists
+`almagist theme clear` removes the default without changing anyone's current theme. `almagist theme show` lists
 the default and published themes.
 
 ### Publish a theme
 
-Save a theme exported from T3 Code into `~/.astrolabe/userdata/themes/` on the server, or the `themes`
+Save a theme exported from T3 Code into `~/.almagist/userdata/themes/` on the server, or the `themes`
 directory under your custom state directory. The filename supplies the theme ID: `nightfall.json`
-can be selected with `astrolabe theme set nightfall`. Keep the filename stable when updating its colors.
+can be selected with `almagist theme set nightfall`. Keep the filename stable when updating its colors.
 Do not use `system`, `light`, `dark`, or a built-in theme's ID.
 
 For an integration that generates a palette, this shorter format also works:

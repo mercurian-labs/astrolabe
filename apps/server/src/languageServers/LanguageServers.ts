@@ -134,6 +134,7 @@ import {
   orderOf,
   parseProjectFile,
   PROJECT_FILE,
+  PROJECT_FILES,
   type ProjectFileSettings,
   routesFor,
   withSettings,
@@ -1371,27 +1372,34 @@ const make = Effect.fn("LanguageServers.make")(function* (options: LanguageServe
     return [machine, Object.hasOwn(projects, key) ? projects[key]! : EMPTY_LAYER] as const;
   });
 
-  /** The checkout's own file, which only a trusted project has read. */
+  /** The checkout's own file, which only a trusted project has read: `.almagist/`'s, else `.astrolabe/`'s. */
   const readProjectFile = Effect.fn("LanguageServers.readProjectFile")(function* (cwd: string) {
-    return yield* fileSystem.readFileString(path.join(cwd, PROJECT_FILE)).pipe(
-      Effect.map((text) => ({
-        found: true as const,
-        parsed: parseProjectFile(
-          text,
-          (server) => isLanguageServerId(server) && specOf(server) !== undefined,
+    for (const file of PROJECT_FILES) {
+      const read = yield* fileSystem.readFileString(path.join(cwd, file)).pipe(
+        Effect.map((text) => ({
+          found: true as const,
+          path: file,
+          parsed: parseProjectFile(
+            text,
+            (server) => isLanguageServerId(server) && specOf(server) !== undefined,
+            file,
+          ),
+        })),
+        Effect.catch((error) =>
+          Effect.succeed(
+            error.reason._tag === "NotFound"
+              ? { found: false as const }
+              : {
+                  found: true as const,
+                  path: file,
+                  parsed: { problem: `${file} can't be read: ${error.reason._tag}.` },
+                },
+          ),
         ),
-      })),
-      Effect.catch((error) =>
-        Effect.succeed(
-          error.reason._tag === "NotFound"
-            ? { found: false as const }
-            : {
-                found: true as const,
-                parsed: { problem: `${PROJECT_FILE} can't be read: ${error.reason._tag}.` },
-              },
-        ),
-      ),
-    );
+      );
+      if (read.found) return read;
+    }
+    return { found: false as const };
   });
 
   /** How a server runs in a checkout now; `text` is what a change is noticed by. */
@@ -1590,7 +1598,7 @@ const make = Effect.fn("LanguageServers.make")(function* (options: LanguageServe
     const init = yield* connection.value
       .request("initialize", {
         processId: process.pid,
-        clientInfo: { name: "Astrolabe" },
+        clientInfo: { name: "Almagist" },
         rootUri,
         rootPath: instance.cwd,
         workspaceFolders: [{ uri: rootUri, name: path.basename(instance.cwd) }],
@@ -2076,7 +2084,7 @@ const make = Effect.fn("LanguageServers.make")(function* (options: LanguageServe
       trusted,
       servers,
       projectFile: {
-        path: PROJECT_FILE,
+        path: projectFile.found ? projectFile.path : PROJECT_FILE,
         read: projectFile.found,
         problem: parsed !== null && "problem" in parsed ? parsed.problem : null,
       },
@@ -3399,13 +3407,13 @@ const make = Effect.fn("LanguageServers.make")(function* (options: LanguageServe
   const whyUnusable = (status: LanguageServerStatus) => {
     switch (status.state) {
       case "stopped":
-        return failure("not-running", "The language server was stopped; restart it in Astrolabe.");
+        return failure("not-running", "The language server was stopped; restart it in Almagist.");
       case "disabled":
         return failure("not-running", "The language server is off in the user's settings.");
       case "trust-needed":
         return failure(
           "trust-needed",
-          "The language server needs the user to trust this project in Astrolabe.",
+          "The language server needs the user to trust this project in Almagist.",
         );
       case "failed":
       case "missing":
@@ -3676,8 +3684,8 @@ const make = Effect.fn("LanguageServers.make")(function* (options: LanguageServe
 
   const filesChanged: LanguageServers["Service"]["filesChanged"] = (input) =>
     Effect.suspend(() => {
-      const projectFileChanged = input.changes.some(
-        ({ relativePath }) => relativePath === PROJECT_FILE,
+      const projectFileChanged = input.changes.some(({ relativePath }) =>
+        PROJECT_FILES.some((file) => file === relativePath),
       );
       const watching = [...instances.values()].filter((instance) => instance.cwd === input.cwd);
       return Effect.forEach(

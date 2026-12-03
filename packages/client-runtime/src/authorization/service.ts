@@ -321,7 +321,7 @@ export const make = Effect.gen(function* () {
   const sessionPending = () =>
     new ConnectionTransientError({
       reason: "session-pending",
-      ...translatableDetail(msg("Waiting for your Astrolabe sign-in to load.")),
+      ...translatableDetail(msg("Waiting for your Almagist sign-in to load.")),
     });
 
   const assertSession = Effect.fnUntraced(function* (

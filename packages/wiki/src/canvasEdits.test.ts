@@ -96,7 +96,7 @@ describe("applyCanvasEdits", () => {
       toSide: "left",
       label: "goes to",
     });
-    expect(data.edges.map((edge) => edge.astrolabe?.style?.route)).toEqual([
+    expect(data.edges.map((edge) => edge.almagist?.style?.route)).toEqual([
       undefined,
       "elbow",
       undefined,
@@ -160,7 +160,7 @@ describe("applyCanvasEdits", () => {
       y: 0,
       width: 1,
       height: 1,
-      astrolabe: { path: "a.ts" },
+      almagist: { path: "a.ts" },
     };
     const source = board([card("a", 0, 0), pinned]);
     expect(() => apply(source, [{ op: "edit", card: "a", url: "https://x" }])).toThrow("text card");
@@ -204,7 +204,7 @@ describe("applyCanvasEdits", () => {
     const drawn = serializeCanvas({
       nodes,
       edges,
-      astrolabe: {
+      almagist: {
         drawings: [
           { id: "on-a", type: "arrow", from: { node: "a", side: "top" }, to: { x: 0, y: 0 } },
           { id: "on-b", type: "arrow", from: { x: 0, y: 0 }, to: { node: "b", side: "left" } },
@@ -213,7 +213,7 @@ describe("applyCanvasEdits", () => {
     });
     const { document } = read(apply(drawn, [{ op: "remove", card: "a" }]).source);
     expect(
-      (document as { astrolabe: { drawings: Array<{ id: string }> } }).astrolabe.drawings.map(
+      (document as { almagist: { drawings: Array<{ id: string }> } }).almagist.drawings.map(
         (ink) => ink.id,
       ),
     ).toEqual(["on-b"]);
@@ -388,7 +388,7 @@ describe("an agent's order", () => {
     const keys = (from: string | null) => {
       const { nodes, edges } = read(from).data;
       return [...nodes, ...edges].flatMap((each) =>
-        each.id === "b" || each.id === cards.n ? [] : [[each.id, each.astrolabe?.z]],
+        each.id === "b" || each.id === cards.n ? [] : [[each.id, each.almagist?.z]],
       );
     };
     expect(keys(source).slice(0, 4)).toEqual(keys(keyed));
@@ -565,7 +565,7 @@ describe("a person's edits", () => {
       { id: "e1", fromNode: "a", toNode: "b", style: "dashed" },
       { id: "e2", fromNode: "a", toNode: "gone" },
     ],
-    astrolabe: {
+    almagist: {
       drawings: [
         { id: "s1", type: "stroke", x: 10, y: 10, points: [0, 0, 5, 5], pressure: [1, 0.25] },
         { id: "comet", type: "comet", tail: 3 },
@@ -665,12 +665,12 @@ describe("a person's edits", () => {
   });
 
   it("sets a style beside a shape and what it doesn't know, and clears it away", () => {
-    const shaped = { astrolabe: { shape: "ellipse", style: { sloppiness: 1, dash: "dashed" } } };
+    const shaped = { almagist: { shape: "ellipse", style: { sloppiness: 1, dash: "dashed" } } };
     expect(canvasStyleKeys(shaped, { width: 2, dash: null })).toEqual({
-      astrolabe: { shape: "ellipse", style: { sloppiness: 1, width: 2 } },
+      almagist: { shape: "ellipse", style: { sloppiness: 1, width: 2 } },
     });
-    expect(canvasStyleKeys({ astrolabe: { style: { dash: "dashed" } } }, { dash: null })).toEqual({
-      astrolabe: null,
+    expect(canvasStyleKeys({ almagist: { style: { dash: "dashed" } } }, { dash: null })).toEqual({
+      almagist: null,
     });
   });
 
@@ -762,10 +762,10 @@ describe("a person's edits", () => {
 
   it("puts something new on top once the board keeps an order, and a copy never takes its source's key", () => {
     const two = read(board([card("a", 0, 0), card("b", 50, 0)])).document;
-    const copy = card("copy", 0, 0, { astrolabe: { z: "a0", shape: "ellipse" } });
+    const copy = card("copy", 0, 0, { almagist: { z: "a0", shape: "ellipse" } });
     const unkeyed = applyCanvasHandEdits(two, [{ op: "put-card", node: copy }]).document;
     expect(listed(unkeyed)).toEqual(["a", "b", "copy"]);
-    expect((unkeyed as { nodes: Array<{ astrolabe?: unknown }> }).nodes[2]!.astrolabe).toEqual({
+    expect((unkeyed as { nodes: Array<{ almagist?: unknown }> }).nodes[2]!.almagist).toEqual({
       shape: "ellipse",
     });
     const keyed = applyCanvasHandEdits(
@@ -809,7 +809,7 @@ describe("a person's edits", () => {
       { op: "put-drawing", drawing: { id: "s1", type: "stroke", x: 1, y: 1, points: [0, 0] } },
     ]);
     const { document, data } = read(source);
-    expect((document as { astrolabe: { drawings: unknown[] } }).astrolabe.drawings[1]).toEqual({
+    expect((document as { almagist: { drawings: unknown[] } }).almagist.drawings[1]).toEqual({
       id: "comet",
       type: "comet",
       tail: 3,
@@ -841,7 +841,7 @@ describe("a person's edits", () => {
       from: { node: `n${index}`, side: "top" },
       to: { x: index, y: 0 },
     }));
-    const start = read(serializeCanvas({ nodes, edges: [], astrolabe: { drawings } })).document;
+    const start = read(serializeCanvas({ nodes, edges: [], almagist: { drawings } })).document;
     const removed = applyCanvasHandEdits(start, [
       ...drawings.map(({ id }): CanvasHandEdit => ({ op: "set-drawing", drawing: id, keys: {} })),
       ...drawings
@@ -849,7 +849,7 @@ describe("a person's edits", () => {
         .map(({ id }): CanvasHandEdit => ({ op: "remove-drawing", drawing: id })),
       ...nodes.map(({ id }): CanvasHandEdit => ({ op: "remove-card", card: id })),
     ]);
-    expect(removed.document.astrolabe).toBeUndefined();
+    expect(removed.document.almagist).toBeUndefined();
     expect(serializeCanvas(applyCanvasHandEdits(removed.document, removed.inverse).document)).toBe(
       serializeCanvas(start),
     );
@@ -861,10 +861,57 @@ describe("stories, retired", () => {
     const start = { nodes: [card("a", 0, 0)], edges: [] };
     const stories = [{ title: "Walk", steps: [{ note: "A", cards: ["a"] }] }];
     const { document, inverse } = applyCanvasHandEdits(start, [{ op: "set-stories", stories }]);
-    expect(document).toMatchObject({ astrolabe: { stories } });
+    expect(document).toMatchObject({ almagist: { stories } });
     expect(canvasData(document)).toEqual(canvasData(start));
     expect(serializeCanvas(applyCanvasHandEdits(document, inverse).document)).toBe(
       serializeCanvas(start),
     );
+  });
+});
+
+describe("a board written under astrolabe", () => {
+  const legacy = {
+    nodes: [
+      { ...card("a", 0, 0), astrolabe: { shape: "ellipse", z: "a1" } },
+      { ...card("b", 300, 0), astrolabe: { style: { fill: "2" } } },
+    ],
+    edges: [{ id: "e", fromNode: "a", toNode: "b", astrolabe: { style: { dash: "dotted" } } }],
+    astrolabe: {
+      drawings: [
+        { id: "s", type: "stroke", x: 0, y: 0, points: [0, 0, 5, 5], astrolabe: { z: "a0" } },
+      ],
+    },
+  };
+
+  it("moves to almagist with a person's first edit, and keeps every look", () => {
+    const { document, inverse } = applyCanvasHandEdits(legacy, [
+      { op: "move", card: "a", x: 40, y: 40 },
+    ]);
+    expect(serializeCanvas(document)).not.toContain('"astrolabe"');
+    expect(document).toEqual({
+      nodes: [
+        { ...card("a", 40, 40), almagist: { shape: "ellipse", z: "a1" } },
+        { ...card("b", 300, 0), almagist: { style: { fill: "2" } } },
+      ],
+      edges: [{ id: "e", fromNode: "a", toNode: "b", almagist: { style: { dash: "dotted" } } }],
+      almagist: {
+        drawings: [
+          { id: "s", type: "stroke", x: 0, y: 0, points: [0, 0, 5, 5], almagist: { z: "a0" } },
+        ],
+      },
+    });
+    expect(applyCanvasHandEdits(document, inverse).document).toEqual(
+      JSON.parse(JSON.stringify(legacy).replaceAll('"astrolabe"', '"almagist"')),
+    );
+  });
+
+  it("moves to almagist with an agent's edit of the file", () => {
+    const { source } = apply(serializeCanvas(legacy), [{ op: "remove", card: "b" }]);
+    expect(source).not.toContain('"astrolabe"');
+    const document = JSON.parse(source ?? "");
+    expect(document.nodes).toEqual([
+      { ...card("a", 0, 0), almagist: { shape: "ellipse", z: "a1" } },
+    ]);
+    expect(document.almagist.drawings[0].almagist).toEqual({ z: "a0" });
   });
 });

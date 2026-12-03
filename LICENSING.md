@@ -1,6 +1,6 @@
 # Licensing
 
-The Astrolabe app is open source under MIT. The code behind Mercurian's hosted service is public
+The Almagist app is open source under MIT. The code behind Mercurian's hosted service is public
 too, under a source-available license that turns into MIT after two years. This page says which
 license applies where. The license files are the binding text; if this summary and a license file
 disagree, the license file wins.
@@ -54,7 +54,7 @@ You can:
   notices.
 
 You can't offer it, or something built from it, to others as a commercial product or service that
-competes with Astrolabe: one that substitutes for it, substitutes for another Mercurian product or
+competes with Almagist: one that substitutes for it, substitutes for another Mercurian product or
 service that uses it, or offers the same or substantially similar functionality.
 
 Two years after each version is first made available, that version is also available under MIT,
@@ -62,9 +62,9 @@ with no restriction. Newer versions follow on their own two-year clock.
 
 ## Names and logos
 
-The license on the code does not cover Mercurian's names and logos. "Astrolabe", "Mercurian", and
+The license on the code does not cover Mercurian's names and logos. "Almagist", "Mercurian", and
 their logos and wordmarks are trademarks, covered by the [trademark policy](TRADEMARKS.md). In
-short: say truthfully that something works with Astrolabe, but give a fork or modified build its
+short: say truthfully that something works with Almagist, but give a fork or modified build its
 own name and logo.
 
 The logo and wordmark files (`assets/`, `apps/web/src/assets/brand`, `apps/web/public/brand`,

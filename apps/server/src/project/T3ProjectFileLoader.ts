@@ -7,7 +7,7 @@ import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
 import { T3_PROJECT_FILE_NAME, type T3ProjectFile } from "@t3tools/contracts";
-import { T3ProjectFileFromJson } from "@t3tools/shared/t3ProjectFile";
+import { T3ProjectFileFromJson, readT3ProjectFileText } from "@t3tools/shared/t3ProjectFile";
 
 const decodeT3ProjectFileJson = Schema.decodeEffect(T3ProjectFileFromJson);
 
@@ -21,7 +21,7 @@ export class T3ProjectFileLoadError extends Schema.TaggedError<T3ProjectFileLoad
   },
 ) {
   override get message(): string {
-    return `Failed to ${this.operation} ${T3_PROJECT_FILE_NAME} at ${this.filePath}.`;
+    return `Failed to ${this.operation} the project file at ${this.filePath}.`;
   }
 }
 
@@ -50,27 +50,29 @@ export const make = Effect.gen(function* () {
 
   const load: T3ProjectFileLoader["Service"]["load"] = Effect.fn("T3ProjectFileLoader.load")(
     function* (workspaceRoot) {
-      const filePath = path.join(workspaceRoot, T3_PROJECT_FILE_NAME);
-      const raw = yield* fileSystem.readFileString(filePath).pipe(
-        Effect.asSome,
+      const raw = yield* readT3ProjectFileText(workspaceRoot).pipe(
+        Effect.provideService(FileSystem.FileSystem, fileSystem),
+        Effect.provideService(Path.Path, path),
         Effect.catchTags({
           PlatformError: (error) =>
-            error.reason._tag === "NotFound"
-              ? Effect.succeed(Option.none<string>())
-              : logT3ProjectFileLoadError(
-                  new T3ProjectFileLoadError({
-                    operation: "read",
-                    workspaceRoot,
-                    filePath,
-                    cause: error,
-                  }),
-                ).pipe(Effect.as(Option.none<string>())),
+            logT3ProjectFileLoadError(
+              new T3ProjectFileLoadError({
+                operation: "read",
+                workspaceRoot,
+                filePath:
+                  error.reason._tag === "BadArgument" || error.reason.pathOrDescriptor === undefined
+                    ? path.join(workspaceRoot, T3_PROJECT_FILE_NAME)
+                    : String(error.reason.pathOrDescriptor),
+                cause: error,
+              }),
+            ).pipe(Effect.as(Option.none())),
         }),
       );
       if (Option.isNone(raw)) {
         return Option.none<T3ProjectFile>();
       }
-      return yield* decodeT3ProjectFileJson(raw.value).pipe(
+      const { filePath } = raw.value;
+      return yield* decodeT3ProjectFileJson(raw.value.contents).pipe(
         Effect.asSome,
         Effect.catchTags({
           SchemaError: (error) =>

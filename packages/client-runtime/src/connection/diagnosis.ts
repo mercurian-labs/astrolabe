@@ -111,11 +111,11 @@ function headline(
     case "approval_pending":
       return resolve(msg("{host} is waiting for someone to approve this device", { host }));
     case "outdated":
-      return resolve(msg("{host} runs an older Astrolabe", { host }));
+      return resolve(msg("{host} runs an older Almagist", { host }));
     case "clock_skew":
       return resolve(msg("This device's clock is off"));
     case "not_linked":
-      return resolve(msg("{host} is not linked to your Astrolabe account", { host }));
+      return resolve(msg("{host} is not linked to your Almagist account", { host }));
     case "relay_error":
       return resolve(msg("Remote access returned an error"));
     case "tunnel_pending":
@@ -126,9 +126,9 @@ function headline(
     case "tunnel_down":
       return resolve(msg("{host}'s tunnel is offline", { host }));
     case "origin_unreachable":
-      return resolve(msg("Tunnel works, but Astrolabe on {host} did not answer", { host }));
+      return resolve(msg("Tunnel works, but Almagist on {host} did not answer", { host }));
     case "invalid_response":
-      return resolve(msg("Astrolabe on {host} sent an unexpected answer", { host }));
+      return resolve(msg("Almagist on {host} sent an unexpected answer", { host }));
     case "dns":
       return resolve(msg("{host}'s tunnel address did not resolve", { host }));
     case "tls":
@@ -157,8 +157,8 @@ function headline(
         : resolve(msg("Remote access could not reach {host}'s tunnel", { host }));
     case "server":
       return failure?.reason === "authentication" || failure?.reason === "permission"
-        ? resolve(msg("Astrolabe on {host} did not accept this device", { host }))
-        : resolve(msg("Astrolabe on {host} did not answer", { host }));
+        ? resolve(msg("Almagist on {host} did not accept this device", { host }))
+        : resolve(msg("Almagist on {host} did not answer", { host }));
   }
 }
 
@@ -169,19 +169,17 @@ function steps(
   resolve: MFunctionType,
 ): string[] {
   const checkHost = resolve(
-    msg("On {host}, check Settings > Sharing & access or run `astrolabe connect status`.", {
+    msg("On {host}, check Settings > Sharing & access or run `almagist connect status`.", {
       host,
     }),
   );
   switch (located.cause) {
     case "offline":
-      return [
-        resolve(msg("Connect this device to the internet. Astrolabe reconnects on its own.")),
-      ];
+      return [resolve(msg("Connect this device to the internet. Almagist reconnects on its own."))];
     case "session_pending":
       return [
-        resolve(msg("Wait a moment. Astrolabe retries on its own.")),
-        resolve(msg("If it keeps waiting, reload or restart Astrolabe on this device.")),
+        resolve(msg("Wait a moment. Almagist retries on its own.")),
+        resolve(msg("If it keeps waiting, reload or restart Almagist on this device.")),
       ];
     case "approval_pending": {
       const code =
@@ -201,7 +199,7 @@ function steps(
               ),
             ),
         resolve(
-          msg("Or run `astrolabe auth connect-device approve {code}` on {host}.", {
+          msg("Or run `almagist auth connect-device approve {code}` on {host}.", {
             code: code ?? "<code>",
             host,
           }),
@@ -209,7 +207,7 @@ function steps(
       ];
     }
     case "outdated":
-      return [resolve(msg("Update Astrolabe on {host}.", { host }))];
+      return [resolve(msg("Update Almagist on {host}.", { host }))];
     case "clock_skew":
       return [
         resolve(
@@ -221,17 +219,17 @@ function steps(
     case "not_linked":
       return [
         resolve(
-          msg("Check that this device is signed in to the same Astrolabe account as the host."),
+          msg("Check that this device is signed in to the same Almagist account as the host."),
         ),
         resolve(
           msg("On {host}, open Settings > Sharing & access and turn remote access on.", { host }),
         ),
       ];
     case "tunnel_pending":
-      return [resolve(msg("Wait a minute. Astrolabe retries on its own.")), checkHost];
+      return [resolve(msg("Wait a minute. Almagist retries on its own.")), checkHost];
     case "relay_error":
       return [
-        resolve(msg("Wait a few minutes. Astrolabe retries on its own.")),
+        resolve(msg("Wait a few minutes. Almagist retries on its own.")),
         resolve(msg("If it keeps failing, copy the diagnostics and report it.")),
       ];
     case "tunnel_not_enabled":
@@ -243,7 +241,7 @@ function steps(
     case "released":
     case "tunnel_down":
       return [
-        resolve(msg("Make sure {host} is awake and Astrolabe is running on it.", { host })),
+        resolve(msg("Make sure {host} is awake and Almagist is running on it.", { host })),
         checkHost,
         resolve(
           msg(
@@ -254,7 +252,7 @@ function steps(
       ];
     case "origin_unreachable":
     case "invalid_response":
-      return [resolve(msg("Open or restart Astrolabe on {host}.", { host })), checkHost];
+      return [resolve(msg("Open or restart Almagist on {host}.", { host })), checkHost];
     // The relay saw these on its way to the host, so the fix is on the host.
     case "dns":
     case "tls":
@@ -268,7 +266,7 @@ function steps(
   switch (located.hop) {
     case "device":
       return [
-        resolve(msg("Restart Astrolabe on this device.")),
+        resolve(msg("Restart Almagist on this device.")),
         resolve(
           msg("If it keeps failing, remove {host} from this device and add it again.", { host }),
         ),
@@ -300,7 +298,7 @@ function steps(
             ),
           ]
         : [
-            resolve(msg("Make sure Astrolabe is running on {host}.", { host })),
+            resolve(msg("Make sure Almagist is running on {host}.", { host })),
             resolve(msg("Retry. If it keeps failing, copy the diagnostics.")),
           ];
   }
@@ -376,7 +374,7 @@ function hopLabel(hop: ConnectionHop, host: string, resolve: MFunctionType): str
     case "tunnel":
       return resolve(msg("{host} tunnel", { host }));
     case "server":
-      return resolve(msg("Astrolabe on {host}", { host }));
+      return resolve(msg("Almagist on {host}", { host }));
   }
 }
 
@@ -457,7 +455,7 @@ const HOP_MARK = { ok: "ok", failed: "FAILED", unchecked: "not checked" } as con
 /** One plain-text block for bug reports. */
 export function connectionDiagnosisText(hostLabel: string, diagnosis: ConnectionDiagnosis): string {
   return [
-    `Astrolabe connection to ${hostLabel}: ${diagnosis.headline}`,
+    `Almagist connection to ${hostLabel}: ${diagnosis.headline}`,
     "",
     ...diagnosis.hops.map((hop) => `${hop.label}: ${HOP_MARK[hop.result]}`),
     "",

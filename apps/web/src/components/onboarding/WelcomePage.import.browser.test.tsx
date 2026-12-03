@@ -70,7 +70,7 @@ vi.mock(import("../../cloud/publicConfig"), async (original) => ({
 }));
 vi.mock(import("../../branding"), async (original) => ({
   ...(await original()),
-  MOBILE_APP_URL: "https://astrolabe.sh/mobile",
+  MOBILE_APP_URL: "https://almagist.app/mobile",
 }));
 vi.mock(import("../../cloud/account"), async (original) => ({
   ...(await original()),
@@ -569,7 +569,7 @@ it("stays busy while setup saves after an import with nothing to open", async ()
   expect(state.createProject).toHaveBeenCalledOnce();
 });
 
-it("leaves projects already in Astrolabe out of the default import, unless the box is checked", async () => {
+it("leaves projects already in Almagist out of the default import, unless the box is checked", async () => {
   using _now = setup();
   const existing = ProjectId.make("existing");
   const justAdded = ProjectId.make("just-added");

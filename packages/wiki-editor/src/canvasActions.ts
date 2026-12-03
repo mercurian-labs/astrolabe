@@ -5,6 +5,7 @@ import {
   canvasDrawingEntries,
   canvasEntries,
   canvasInkEnd,
+  canvasUpgraded,
   type CanvasBounds,
   type CanvasData,
   type CanvasEdge,
@@ -212,11 +213,13 @@ export function filesOfDrop(
   };
 }
 
-export const CANVAS_CLIP_TYPE = "application/x-astrolabe-canvas";
+export const CANVAS_CLIP_TYPE = "application/x-almagist-canvas";
+// What a copy made before the Almagist rename still carries.
+export const LEGACY_CANVAS_CLIP_TYPE = "application/x-astrolabe-canvas";
 
 /** As a file holds it, so a board's own text pastes as a clip too. */
 export const serializeClip = ({ nodes, edges, drawings }: CanvasClip): string =>
-  JSON.stringify({ nodes, edges, ...(drawings.length === 0 ? {} : { astrolabe: { drawings } }) });
+  JSON.stringify({ nodes, edges, ...(drawings.length === 0 ? {} : { almagist: { drawings } }) });
 
 const isRecord = (value: unknown): value is Raw =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -225,9 +228,9 @@ const isRecord = (value: unknown): value is Raw =>
 export function parseClip(text: string): CanvasClip | null {
   if (!text.trimStart().startsWith("{")) return null;
   try {
-    const value: unknown = JSON.parse(text);
+    const value = canvasUpgraded(JSON.parse(text));
     if (!isRecord(value) || !Array.isArray(value.nodes)) return null;
-    const drawings = isRecord(value.astrolabe) ? value.astrolabe.drawings : undefined;
+    const drawings = isRecord(value.almagist) ? value.almagist.drawings : undefined;
     return {
       nodes: value.nodes.filter(isRecord),
       edges: Array.isArray(value.edges) ? value.edges.filter(isRecord) : [],
@@ -326,7 +329,7 @@ export function placeClip(
 
 /** A clip pasted around `at`, on the grid, so what it holds keeps its arrangement. */
 export function pasteClip(clip: CanvasClip, at: CanvasPoint, mint: () => string): PlacedClip {
-  const inked = canvasData({ nodes: clip.nodes, astrolabe: { drawings: clip.drawings } });
+  const inked = canvasData({ nodes: clip.nodes, almagist: { drawings: clip.drawings } });
   const drawn = inked.drawings === undefined ? [] : [canvasBounds(inked)];
   const bounds = boundsOfRects([
     ...(clip.nodes.length === 0 ? [] : [boundsOfRaw(clip.nodes)]),

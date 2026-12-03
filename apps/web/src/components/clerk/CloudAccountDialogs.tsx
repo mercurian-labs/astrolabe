@@ -65,9 +65,9 @@ function CloudSignInDialog() {
     >
       <DialogPopup className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>Sign in to Astrolabe</DialogTitle>
+          <DialogTitle>Sign in to Almagist</DialogTitle>
           <DialogDescription>
-            Approve this code at app.astrolabe.sh/device. Astrolabe signs in as soon as you do.
+            Approve this code at web.almagist.app/device. Almagist signs in as soon as you do.
           </DialogDescription>
         </DialogHeader>
         <DialogPanel scrollFade={false}>
@@ -212,7 +212,7 @@ function DeleteAccountDialog({
         toastManager.add({
           type: "success",
           title: onWaitlist ? "You've left the waitlist" : "Account deleted",
-          description: "Your Astrolabe account and its data are gone.",
+          description: "Your Almagist account and its data are gone.",
         });
         return;
       case "SignInAgain":
@@ -242,7 +242,7 @@ function DeleteAccountDialog({
       <AlertDialogPopup>
         <AlertDialogHeader>
           <AlertDialogTitle>
-            {onWaitlist ? "Leave the waitlist?" : "Delete your Astrolabe account?"}
+            {onWaitlist ? "Leave the waitlist?" : "Delete your Almagist account?"}
           </AlertDialogTitle>
           <AlertDialogDescription>
             {onWaitlist

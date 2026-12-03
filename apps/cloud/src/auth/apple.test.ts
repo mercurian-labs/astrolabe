@@ -19,7 +19,7 @@ it.effect("signs Apple's client secret as an ES256 JWT that verifies with the te
       Effect.provideService(
         ConfigProvider.ConfigProvider,
         ConfigProvider.fromUnknown({
-          APPLE_CLIENT_ID: "sh.astrolabe.auth",
+          APPLE_CLIENT_ID: "app.almagist.auth",
           APPLE_KEY_ID: "KEY123",
           APPLE_PRIVATE_KEY: pem,
         }),
@@ -29,7 +29,7 @@ it.effect("signs Apple's client secret as an ES256 JWT that verifies with the te
     expect(JSON.parse(fromBase64url(header!).toString())).toEqual({ alg: "ES256", kid: "KEY123" });
     expect(JSON.parse(fromBase64url(payload!).toString())).toMatchObject({
       iss: "SC9Q89Q4B6",
-      sub: "sh.astrolabe.auth",
+      sub: "app.almagist.auth",
       aud: "https://appleid.apple.com",
     });
     const valid = yield* Effect.promise(() =>

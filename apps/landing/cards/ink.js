@@ -1,4 +1,4 @@
-// Astrolabe · share cards · the plate: what a card says, as one canvas for print.js to ink.
+// Almagist · share cards · the plate: what a card says, as one canvas for print.js to ink.
 // Marks (the brand SVGs) are drawn where their <img> sits; type goes through an SVG foreignObject
 // carrying Fraunces inline, the one font an SVG image can load. Red is the ivory (or ink) cover,
 // green the rust. The elements stay in the page, hidden, for layout.

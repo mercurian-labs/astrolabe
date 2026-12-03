@@ -1,6 +1,6 @@
 # fx
 
-Astrolabe can run [fx](https://fx.sh). fx uses the login on the machine that runs the Astrolabe server.
+Almagist can run [fx](https://fx.sh). fx uses the login on the machine that runs the Almagist server.
 
 ## Set up fx
 
@@ -15,9 +15,9 @@ Astrolabe can run [fx](https://fx.sh). fx uses the login on the machine that run
 
 If `fx` is not on the server's `PATH`, set **Binary path** to the executable.
 
-Astrolabe supports fx 0.0.13 and later. Use the latest release when you can; macOS needs version 15 or later for fx releases after 0.0.13.
+Almagist supports fx 0.0.13 and later. Use the latest release when you can; macOS needs version 15 or later for fx releases after 0.0.13.
 
-Every fx instance on the same machine shares that machine's fx login. Astrolabe does not keep a separate login per instance.
+Every fx instance on the same machine shares that machine's fx login. Almagist does not keep a separate login per instance.
 
 ## Update fx
 
@@ -29,7 +29,7 @@ To update a standalone install manually, run `fx upgrade` on the server's machin
 
 fx can run models through several backends: Vercel AI Gateway, a Codex subscription, a Grok subscription, and any OpenAI-compatible endpoint you configure in fx's settings. In the model picker, the fx tab lists each backend under its own heading. Open a backend to see the models it offers, then pick one. Search lists every backend's models together.
 
-The backend is part of each thread's model choice, so two threads can run on different backends at the same time. Switching it in Astrolabe changes only that thread's fx session. It never changes the default `fx provider` sets for your terminal.
+The backend is part of each thread's model choice, so two threads can run on different backends at the same time. Switching it in Almagist changes only that thread's fx session. It never changes the default `fx provider` sets for your terminal.
 
 Sign-ins are different: every fx instance on a machine shares that machine's fx login. A backend you are signed out of shows as unavailable, with the command to run on that machine, such as `fx login grok`. Refresh the provider after signing in.
 
@@ -51,9 +51,9 @@ fx threads load the MCP servers from fx's profile config, `~/.fx/mcp.json`, on t
 
 T3 Code offers **Full access** only when the server's fx reports it. After you upgrade fx, refresh the provider in **Settings → Providers** to see it. On an older fx, or before the provider check finishes, a thread set to **Full access** runs in **Supervised**.
 
-Astrolabe does not offer **Auto-accept edits** for fx. A thread already set to it runs in **Supervised**. Changing the permission mode restarts the connection and reloads the same fx session.
+Almagist does not offer **Auto-accept edits** for fx. A thread already set to it runs in **Supervised**. Changing the permission mode restarts the connection and reloads the same fx session.
 
-On fx 0.0.14 and later, fx saves the mode Astrolabe sets as its default permission mode. Astrolabe sets it each time it opens an fx thread, so fx in the terminal then starts in that thread's mode.
+On fx 0.0.14 and later, fx saves the mode Almagist sets as its default permission mode. Almagist sets it each time it opens an fx thread, so fx in the terminal then starts in that thread's mode.
 
 A message steered into a running turn stops that turn, and fx answers the new message in the same session.
 

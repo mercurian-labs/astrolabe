@@ -1,4 +1,4 @@
-// Astrolabe · share cards · renderer: `node apps/landing/scripts/render-cards.mjs [path-filter]`.
+// Almagist · share cards · renderer: `node apps/landing/scripts/render-cards.mjs [path-filter]`.
 // Headless Playwright Chromium with SwiftShader WebGL so the grain matches on every machine. Not run
 // at build: rerun after changing a template, art or headline, and commit the output. public/og/ stays
 // under 300 KB each so WhatsApp shows the large preview; share/ is uploaded to the accounts by hand.
@@ -64,7 +64,7 @@ const JOBS = [
     ["download", "Download"],
   ].map(([slug, title]) => ({
     out: `public/og/page-${slug}.jpg`,
-    page: `plate.html?${q({ ink: "night", layout: "page", title, caption: `Fig. 0 · astrolabe.sh/${slug}` })}`,
+    page: `plate.html?${q({ ink: "night", layout: "page", title, caption: `Fig. 0 · almagist.app/${slug}` })}`,
     w: 1200,
     h: 630,
   })),

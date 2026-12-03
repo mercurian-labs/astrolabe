@@ -1,4 +1,4 @@
-/* Astrolabe · drafting
+/* Almagist · drafting
    A drawing board: warm paper, one ruled frame, ink, and rust kept for the main action, the agent at
    work and the marks that matter. Fraunces carries the propositions in sentence case; Plex Mono labels
    the instrument; Plex Sans does the reading. Every corner is square. */
@@ -616,7 +616,7 @@ section {
   padding: 0 var(--pad);
 }
 .mast__brand img {
-  width: 8.5rem;
+  width: 7.45rem;
   height: auto;
 }
 /* The wordmark in the ink the page is in. */
@@ -6075,7 +6075,7 @@ html:not(.js) .hover-only {
   padding: var(--pad);
 }
 .foot__prop img {
-  width: 9rem;
+  width: 7.9rem;
   height: auto;
 }
 .foot__prop p {

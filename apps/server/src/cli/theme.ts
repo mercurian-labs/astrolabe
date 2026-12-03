@@ -91,7 +91,7 @@ export class ThemeFileInvalidError extends Schema.TaggedError<ThemeFileInvalidEr
   { filePath: Schema.String, cause: Schema.Defect() },
 ) {
   override get message(): string {
-    return `${this.filePath} is not a valid theme file. Use a theme exported from Astrolabe, or a seeded file with name, appearance, canvas, and accent.`;
+    return `${this.filePath} is not a valid theme file. Use a theme exported from Almagist, or a seeded file with name, appearance, canvas, and accent.`;
   }
 }
 
@@ -168,7 +168,7 @@ export class ThemeTargetMissingError extends Schema.TaggedError<ThemeTargetMissi
   {},
 ) {
   override get message(): string {
-    return "Provide a theme id or file, or run `astrolabe theme clear` to remove the theme.";
+    return "Provide a theme id or file, or run `almagist theme clear` to remove the theme.";
   }
 }
 

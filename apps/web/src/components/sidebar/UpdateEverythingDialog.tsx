@@ -143,7 +143,7 @@ function UpdateEverythingDialogContent({
           {version !== null ? (
             <>
               <T>
-                Astrolabe{" "}
+                Almagist{" "}
                 <Var>
                   <span className="font-mono text-xs">{version}</span>
                 </Var>
@@ -181,7 +181,7 @@ function UpdateEverythingDialogContent({
               <span role="columnheader">
                 <T>Machine</T>
               </span>
-              <span role="columnheader">{gt("Astrolabe")}</span>
+              <span role="columnheader">{gt("Almagist")}</span>
               <span role="columnheader">
                 <T>Providers</T>
               </span>

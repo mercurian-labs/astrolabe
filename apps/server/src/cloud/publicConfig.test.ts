@@ -23,10 +23,10 @@ it.effect("rejects an insecure runtime relay URL override", () =>
 it.effect("rejects malformed or insecure auth URLs", () =>
   Effect.gen(function* () {
     for (const value of [
-      "app.astrolabe.sh",
-      "http://app.astrolabe.sh",
-      "https://app.astrolabe.sh/nested",
-      "https://app.astrolabe.sh?alias=true",
+      "web.almagist.app",
+      "http://web.almagist.app",
+      "https://web.almagist.app/nested",
+      "https://web.almagist.app?alias=true",
     ]) {
       const result = yield* makeAuthUrlConfig("").pipe(
         provideEnv({ T3CODE_AUTH_URL: value }),
@@ -46,7 +46,7 @@ it.effect("derives the CLI's sign-in endpoints from the injected auth URL", () =
       deviceTokenEndpoint: "https://auth.example.test/api/auth/device/token",
       sessionEndpoint: "https://auth.example.test/api/auth/get-session",
       relayTokenEndpoint: "https://auth.example.test/api/auth/token",
-      clientId: "astrolabe-cli",
+      clientId: "almagist-cli",
     });
   }),
 );

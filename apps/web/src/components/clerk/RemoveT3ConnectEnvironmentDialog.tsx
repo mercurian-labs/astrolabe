@@ -75,14 +75,14 @@ export function RemoveT3ConnectEnvironmentDialog({
             <AlertDialogDescription>
               {shown.registration === "registered" ? (
                 <T>
-                  It stays on your Astrolabe account and keeps its host space. Deregister it in{" "}
+                  It stays on your Almagist account and keeps its host space. Deregister it in{" "}
                   <Var>{accountPageLink}</Var> to free it.
                 </T>
               ) : shown.registration === "unregistered" ? (
-                gt("It's no longer on your Astrolabe account.")
+                gt("It's no longer on your Almagist account.")
               ) : (
                 <T>
-                  This doesn't change your Astrolabe account. To deregister it there, use{" "}
+                  This doesn't change your Almagist account. To deregister it there, use{" "}
                   <Var>{accountPageLink}</Var>.
                 </T>
               )}

@@ -728,7 +728,7 @@ function codexReplayPreamble(input: {
         id: 1,
         method: "initialize",
         params: {
-          clientInfo: { name: "Astrolabe", title: "Astrolabe", version: packageJson.version },
+          clientInfo: { name: "Almagist", title: "Almagist", version: packageJson.version },
           capabilities: {
             experimentalApi: true,
             optOutNotificationMethods: ["turn/diff/updated"],
@@ -745,7 +745,7 @@ function codexReplayPreamble(input: {
       frame: {
         id: 1,
         result: {
-          userAgent: "Astrolabe/0.156.1",
+          userAgent: "Almagist/0.156.1",
           codexHome: "/tmp/codex-home",
           platformFamily: "unix",
           platformOs: "macos",
@@ -1401,7 +1401,7 @@ describe("CodexAdapterV2 session initialize", () => {
       assert.instanceOf(failure.cause, ProviderSetupError);
       assert.equal(
         failure.cause.message,
-        "Codex 0.144.3 does not work with this Astrolabe release. Update Codex to >=0.159.0, then retry.",
+        "Codex 0.144.3 does not work with this Almagist release. Update Codex to >=0.159.0, then retry.",
       );
     }).pipe(
       Effect.scoped,

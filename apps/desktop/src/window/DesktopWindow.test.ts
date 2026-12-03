@@ -84,7 +84,7 @@ function makeFakeBrowserWindow() {
     copyImageAt: vi.fn(),
     focus: vi.fn(),
     isDestroyed: vi.fn(() => false),
-    getURL: vi.fn(() => "astrolabe-dev://app/"),
+    getURL: vi.fn(() => "almagist-dev://app/"),
     getZoomLevel: vi.fn(() => zoomLevel),
     getZoomFactor: vi.fn(() => 1.2 ** zoomLevel),
     setZoomLevel: vi.fn((level: number) => {
@@ -546,7 +546,7 @@ describe("DesktopWindow", () => {
   });
 
   it("rejects renderer navigations whose origin only serializes as null", () => {
-    for (const applicationUrl of ["astrolabe://app/", "astrolabe-dev://app/"]) {
+    for (const applicationUrl of ["almagist://app/", "almagist-dev://app/"]) {
       assert.isTrue(
         DesktopWindow.isSameOriginRendererNavigation({
           applicationUrl,
@@ -556,21 +556,21 @@ describe("DesktopWindow", () => {
       );
     }
     for (const navigationUrl of [
-      "astrolabe://other/",
-      "astrolabe://app.example/",
-      "astrolabe://app:8080/",
-      "astrolabe://user@other/",
-      "astrolabe:app",
-      "astrolabe-dev://app/",
+      "almagist://other/",
+      "almagist://app.example/",
+      "almagist://app:8080/",
+      "almagist://user@other/",
+      "almagist:app",
+      "almagist-dev://app/",
       "file:///etc/passwd",
       "data:text/html,<p>hi</p>",
       "javascript:alert(1)",
       "about:blank",
-      "blob:astrolabe://app/0b5e2c4a",
+      "blob:almagist://app/0b5e2c4a",
     ]) {
       assert.isFalse(
         DesktopWindow.isSameOriginRendererNavigation({
-          applicationUrl: "astrolabe://app/",
+          applicationUrl: "almagist://app/",
           navigationUrl,
         }),
         navigationUrl,
@@ -1587,9 +1587,9 @@ describe("DesktopWindow", () => {
           return yield* Effect.die("will-navigate listener was not registered");
         }
         for (const [url, expectedPrevented] of [
-          ["astrolabe-dev://app/threads?id=1#latest", false],
-          ["astrolabe-dev://other/", true],
-          ["astrolabe://app/", true],
+          ["almagist-dev://app/threads?id=1#latest", false],
+          ["almagist-dev://other/", true],
+          ["almagist://app/", true],
         ] as const) {
           const preventDefault = vi.fn();
           willNavigate({ preventDefault }, url);

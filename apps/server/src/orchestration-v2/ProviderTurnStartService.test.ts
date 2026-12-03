@@ -1603,7 +1603,7 @@ effectIt.effect(
           failure: {
             class: "unknown",
             message:
-              "Astrolabe could not start this turn. Send the message again; if it keeps failing, check the server logs.",
+              "Almagist could not start this turn. Send the message again; if it keeps failing, check the server logs.",
           },
         },
       ]);

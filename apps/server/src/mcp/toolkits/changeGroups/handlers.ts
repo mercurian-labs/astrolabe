@@ -25,15 +25,13 @@ const memberOf = Effect.fn("ChangeGroupToolkit.memberOf")(function* (memberKey: 
   if (member === null) {
     return yield* new OrchestratorMcpFailure({
       code: "invalid_request",
-      message: `"${memberKey}" names no pull request or thread; use a key astrolabe_change_groups shows.`,
+      message: `"${memberKey}" names no pull request or thread; use a key almagist_change_groups shows.`,
     });
   }
   return member;
 });
 
-type ChangeGroupsResult = Tool.Success<
-  (typeof ChangeGroupToolkit.tools)["astrolabe_change_groups"]
->;
+type ChangeGroupsResult = Tool.Success<(typeof ChangeGroupToolkit.tools)["almagist_change_groups"]>;
 
 const readGroup = Effect.fn("ChangeGroupToolkit.readGroup")(function* (
   groupId: string | null,
@@ -48,14 +46,14 @@ const readGroup = Effect.fn("ChangeGroupToolkit.readGroup")(function* (
   if (group === null) {
     return yield* new OrchestratorMcpFailure({
       code: "invalid_request",
-      message: `No change group ${groupId === null ? "" : `has the id "${groupId}" or `}holds those members now; call astrolabe_change_groups without arguments to list them.`,
+      message: `No change group ${groupId === null ? "" : `has the id "${groupId}" or `}holds those members now; call almagist_change_groups without arguments to list them.`,
     });
   }
   return { group };
 });
 
 export const layer = McpToolAccess.toLayer(ChangeGroupToolkit, {
-  astrolabe_change_groups: McpToolAccess.reads(({ groupId, memberKeys }) =>
+  almagist_change_groups: McpToolAccess.reads(({ groupId, memberKeys }) =>
     groupId === undefined && memberKeys === undefined
       ? ChangeGroupService.ChangeGroupService.pipe(
           Effect.flatMap((service) => service.groups),
@@ -65,26 +63,25 @@ export const layer = McpToolAccess.toLayer(ChangeGroupToolkit, {
       : readGroup(groupId ?? null, memberKeys ?? []),
   ),
   // Suggestions and edits come from a live thread's agent, as wiki amendments do.
-  astrolabe_change_group_suggest: McpToolAccess.actsAsCaller(({ groupId, memberKey, note }) =>
+  almagist_change_group_suggest: McpToolAccess.actsAsCaller(({ groupId, memberKey, note }) =>
     memberOf(memberKey.trim()).pipe(
       Effect.flatMap((member) =>
         update(groupId.trim(), { type: "suggest", member, note: note.trim() }),
       ),
     ),
   ),
-  astrolabe_change_group_update: McpToolAccess.actsAsCaller(
-    ({ groupId, action, memberKey, note }) =>
-      action === "remove"
-        ? update(groupId.trim(), { type: "remove", memberKey: memberKey.trim() })
-        : memberOf(memberKey.trim()).pipe(
-            Effect.flatMap((member) =>
-              update(groupId.trim(), {
-                type: "add",
-                member,
-                reason: "manual",
-                note: note?.trim() ?? "",
-              }),
-            ),
+  almagist_change_group_update: McpToolAccess.actsAsCaller(({ groupId, action, memberKey, note }) =>
+    action === "remove"
+      ? update(groupId.trim(), { type: "remove", memberKey: memberKey.trim() })
+      : memberOf(memberKey.trim()).pipe(
+          Effect.flatMap((member) =>
+            update(groupId.trim(), {
+              type: "add",
+              member,
+              reason: "manual",
+              note: note?.trim() ?? "",
+            }),
           ),
+        ),
   ),
 });

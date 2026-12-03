@@ -15,11 +15,11 @@ import {
   resolveLauncherPath,
 } from "../cloud/pinnedRuntime.ts";
 
-const PINNED_RUNTIME_ENTRY = /^(.*)\/runtime\/versions\/[^/]+\/astrolabe$/;
+const PINNED_RUNTIME_ENTRY = /^(.*)\/runtime\/versions\/[^/]+\/almagist$/;
 
 /** The command this CLI installs as, and the npm launcher package that ships it. */
-export const CLI_COMMAND = "astrolabe";
-export const CLI_PACKAGE = "@mercurian/astrolabe";
+export const CLI_COMMAND = "almagist";
+export const CLI_PACKAGE = "almagist";
 
 export type CliRunner = "npx" | "pnpm dlx" | "bunx";
 
@@ -45,7 +45,7 @@ export function detectCliRunner(entryPath: string): CliRunner | null {
 const InstallManifest = Schema.Struct({
   name: Schema.String,
   version: Schema.String,
-  bin: Schema.optionalKey(Schema.Struct({ astrolabe: Schema.String })),
+  bin: Schema.optionalKey(Schema.Struct({ almagist: Schema.String })),
 });
 const decodeInstallManifest = Schema.decodeUnknownEffect(Schema.fromJsonString(InstallManifest));
 
@@ -104,10 +104,9 @@ export const resolveServerInstallation = Effect.gen(function* () {
       baseDir: linked[1] || "/",
     } satisfies ServerInstallation;
   }
-  const match =
-    /^(.*)\/lib\/node_modules\/@mercurian\/astrolabe\/(?:dist\/bin\.mjs|bin\/astrolabe\.mjs)$/.exec(
-      entry,
-    );
+  const match = /^(.*)\/lib\/node_modules\/almagist\/(?:dist\/bin\.mjs|bin\/almagist\.mjs)$/.exec(
+    entry,
+  );
   if (!match) {
     const runner = detectCliRunner(entry);
     return runner === null
@@ -128,7 +127,7 @@ export const resolveServerInstallation = Effect.gen(function* () {
     .readFileString(path.join(packageRoot, "package.json"))
     .pipe(Effect.flatMap(decodeInstallManifest));
   if (manifest.name !== CLI_PACKAGE || !manifest.bin) return null;
-  const bin = yield* fs.realPath(path.join(packageRoot, manifest.bin.astrolabe));
+  const bin = yield* fs.realPath(path.join(packageRoot, manifest.bin.almagist));
   const globalBin = yield* fs.realPath(path.join(prefix, "bin", CLI_COMMAND));
   if (globalBin !== bin || bin !== entry) return null;
   return { kind: "npm-global", prefix } satisfies ServerInstallation;
@@ -183,7 +182,7 @@ const resolveInstallLauncher = Effect.gen(function* () {
 });
 
 /**
- * Uses this install's `astrolabe` on PATH, the originating runner, or its absolute launcher path.
+ * Uses this install's `almagist` on PATH, the originating runner, or its absolute launcher path.
  * Arguments are quoted for POSIX shells or PowerShell on Windows.
  */
 export const resolveHostCliCommand = Effect.fn("invocation.resolveHostCliCommand")(function* (

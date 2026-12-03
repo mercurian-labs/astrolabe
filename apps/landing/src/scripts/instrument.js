@@ -1,4 +1,4 @@
-// Astrolabe · drafting · the instrument beside the headline: an astrolabe set to the visitor's sky
+// Almagist · drafting · the instrument beside the headline: an astrolabe set to the visitor's sky
 // now, engraved for the latitude the time zone suggests (places.js); maths in sky.js. One sweep into
 // place, then at most one redraw a minute and none while hidden; parts turn as SVG transforms, nothing
 // repaints in a loop. Reduced motion arrives set; without JavaScript the static drawing shows.

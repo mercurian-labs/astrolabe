@@ -155,7 +155,7 @@ describe("openCommandPalette", () => {
   });
 });
 
-describe("Astrolabe palette shortcuts", () => {
+describe("Almagist palette shortcuts", () => {
   const astrolabeKeybindings = compileResolvedKeybindingsConfig([
     { key: "mod+k", command: "whichKey.open" },
     { key: "mod+j", command: "commandLine.open" },

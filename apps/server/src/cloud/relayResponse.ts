@@ -62,16 +62,16 @@ export function relayRetryAfterMillis(error: unknown): number | undefined {
 function recoveryHint(error: RelayProtectedError): string {
   switch (error._tag) {
     case "RelayEnvironmentLinkLimitExceededError":
-      return "Turn off remote access for an unused environment, then restart Astrolabe on this machine.";
+      return "Turn off remote access for an unused environment, then restart Almagist on this machine.";
     case "RelayAuthInvalidError":
-      return "Run `astrolabe connect login` to check this machine's authorization. If the stored credential was revoked, sign out with `astrolabe connect logout`, then run `astrolabe connect` again. Restart Astrolabe after signing in.";
+      return "Run `almagist connect login` to check this machine's authorization. If the stored credential was revoked, sign out with `almagist connect logout`, then run `almagist connect` again. Restart Almagist after signing in.";
     case "RelayEnvironmentLinkProofInvalidError":
       if (error.reason === "environment_key_mismatch") {
-        return "Remote access already has this environment linked with a different key. Turn off remote access for it in your account, then restart Astrolabe on this machine.";
+        return "Remote access already has this environment linked with a different key. Turn off remote access for it in your account, then restart Almagist on this machine.";
       }
-      return "Check this machine's date and time, update Astrolabe, then restart it.";
+      return "Check this machine's date and time, update Almagist, then restart it.";
     case "RelayEnvironmentLinkProofExpiredError":
-      return "Check this machine's date and time, update Astrolabe, then restart it.";
+      return "Check this machine's date and time, update Almagist, then restart it.";
     default:
       return "Retry when remote access is available. If this continues, include the trace ID when reporting it.";
   }
@@ -88,7 +88,7 @@ export const filterRelayResponse = Effect.fn("cloud.filter_relay_response")(func
   const requestId = ray && /^[a-zA-Z0-9-]{1,128}$/.test(ray) ? ` Cloudflare Ray ID: ${ray}.` : "";
   const description = Option.isSome(decoded)
     ? `Remote access: ${decoded.value.message}. ${recoveryHint(decoded.value)} Trace ID: ${decoded.value.traceId}.`
-    : `Remote access returned HTTP ${response.status} without a recognized error response. Check that this machine can reach remote access, and any proxy or firewall restrictions, then restart Astrolabe.${requestId}`;
+    : `Remote access returned HTTP ${response.status} without a recognized error response. Check that this machine can reach remote access, and any proxy or firewall restrictions, then restart Almagist.${requestId}`;
 
   // Only a schema-decoded expired-proof 401 is retryable for clock skew; every other 401 is permanent.
   if (

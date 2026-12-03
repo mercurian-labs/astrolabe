@@ -24,7 +24,7 @@ jobs:
     permissions:
       contents: write
     env:
-      PACKAGE_NAME: com.mercurian.astrolabe
+      PACKAGE_NAME: com.mercurian.almagist
     steps:
       - id: credentials
         name: Check for Play credentials

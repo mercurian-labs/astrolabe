@@ -86,7 +86,7 @@ export function UseInAnotherAppDialogHost() {
 function UseInAnotherAppDialog({ requested }: { readonly requested: EnvironmentId | null }) {
   const { environment, label } = useAccessEnvironment(requested);
   const gt = useGT();
-  const title = `${gt("Use Astrolabe in another app (MCP)")} · ${label ?? "Astrolabe"}`;
+  const title = `${gt("Use Almagist in another app (MCP)")} · ${label ?? "Almagist"}`;
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : close())}>
       <WizardPopup>
@@ -416,7 +416,7 @@ function GateScreen({
     case "sign-in":
       return (
         <GateMessage
-          title={gt("Sign in to Astrolabe")}
+          title={gt("Sign in to Almagist")}
           lines={[
             gt(
               "Apps like Poke and Claude run in the cloud. They need a public address to reach {environment}.",
@@ -437,7 +437,7 @@ function GateScreen({
               openAuthPrompt();
             }}
           >
-            <T>Sign in to Astrolabe</T>
+            <T>Sign in to Almagist</T>
           </Button>
         </GateMessage>
       );
@@ -450,7 +450,7 @@ function GateScreen({
         </GateMessage>
       );
     case "update":
-      return <GateMessage title={gt("Update Astrolabe on {environment}", { environment: name })} />;
+      return <GateMessage title={gt("Update Almagist on {environment}", { environment: name })} />;
     case "no-relay-read":
       return (
         <GateMessage
@@ -514,10 +514,10 @@ function GateScreen({
             <p className="text-sm text-muted-foreground">{turnOnHere.reason}</p>
           ) : (
             <div className="space-y-2 text-sm">
-              <CommandBlock command="astrolabe connect link" />
+              <CommandBlock command="almagist connect link" />
               <p>
                 <T>
-                  Restart Astrolabe on <Var>{name}</Var>.
+                  Restart Almagist on <Var>{name}</Var>.
                 </T>
               </p>
               {checkAgain}
@@ -620,10 +620,10 @@ function ConnectStep({
       <p className="text-sm text-muted-foreground">
         {app === null
           ? gt(
-              "When the app opens the sign-in page, choose what it may do and approve with your Astrolabe account.",
+              "When the app opens the sign-in page, choose what it may do and approve with your Almagist account.",
             )
           : gt(
-              "When {app} opens the sign-in page, choose what it may do and approve with your Astrolabe account.",
+              "When {app} opens the sign-in page, choose what it may do and approve with your Almagist account.",
               { app: app.name },
             )}
       </p>

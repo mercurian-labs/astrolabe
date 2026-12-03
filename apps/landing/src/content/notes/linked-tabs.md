@@ -3,7 +3,7 @@ title: Linked tabs
 pillar: Workspace
 summary: A chat's files, diff, terminal, browser and graph open as tabs linked to it, shown whenever that chat is in front.
 order: 17
-from: Astrolabe
+from: Almagist
 surfaces: [web, desktop]
 reach: Chat header → New linked tab (Cmd+Alt+B)
 walk: [panes]

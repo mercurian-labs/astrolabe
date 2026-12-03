@@ -5,7 +5,7 @@ T3 Code can run installed ACP commands or coding agents from the official
 own models, tools, and sign-in, while T3 Code provides projects, threads, checkpoints, and task
 delegation.
 
-Agents that Astrolabe supports as their own providers, such as Codex, Claude, Cursor, Grok, OpenCode,
+Agents that Almagist supports as their own providers, such as Codex, Claude, Cursor, Grok, OpenCode,
 Pi, and [Antigravity](./providers-antigravity.md), don't appear in the Registry list. Enable them in
 **Settings → Providers** instead.
 
@@ -42,7 +42,7 @@ without expanding shell expressions.
 ## Where agents run
 
 Registry agents always run on the machine that hosts your T3 Code server. That stays true when you
-connect through `app.astrolabe.sh`, remote access, or a relay.
+connect through `web.almagist.app`, remote access, or a relay.
 
 Agents install under `tools/<agent-id>/<version>/` inside T3 home. T3 Code verifies SHA-256 when the Registry entry
 provides one; entries without a checksum retain the Registry's HTTPS distribution guarantee.
@@ -51,7 +51,7 @@ version published by the Registry. Their commands are available in a new server 
 sign-in and direct use. Removing an agent's last provider instance removes T3-managed binary files
 but keeps package installs. To use an existing local binary, set **Executable override** explicitly.
 
-Astrolabe checks the Registry for new versions in the background and installs them for Astrolabe-managed
+Almagist checks the Registry for new versions in the background and installs them for Almagist-managed
 agents on the next provider check; a check is skipped while that agent is starting a session.
 Refreshing providers in Settings checks the Registry right away.
 
@@ -102,7 +102,7 @@ backed by that native session. Importing the same agent session again returns th
 including when another client performs the import.
 
 The thread keeps the native session's title and last-update value as provider metadata without
-overwriting a title you set in Astrolabe. Agents that report ACP context usage drive the thread details
+overwriting a title you set in Almagist. Agents that report ACP context usage drive the thread details
 context window and cumulative cost metadata. See
 [commands and skills](./composer.md#commands-and-skills) to show it on web and desktop.
 Text resources and links render as assistant output;

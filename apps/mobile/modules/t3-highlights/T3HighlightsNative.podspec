@@ -5,7 +5,7 @@ package = JSON.parse(File.read(File.join(__dir__, 'package.json')))
 Pod::Spec.new do |s|
   s.name = 'T3HighlightsNative'
   s.version = package['version']
-  s.summary = 'Native @pierre/highlights syntax highlighter for Astrolabe mobile.'
+  s.summary = 'Native @pierre/highlights syntax highlighter for Almagist mobile.'
   s.description = 'Runs the @pierre/highlights lexers, compiled from WebAssembly to C with wasm2c.'
   s.homepage = 'https://t3tools.com'
   s.license = { :type => 'MIT' }

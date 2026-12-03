@@ -19,7 +19,7 @@ concurrency:
 jobs:
   deploy_preview:
     name: Deploy relay preview
-    # Astrolabe: off. Relay preview stages need upstream's preview infrastructure and secrets.
+    # Almagist: off. Relay preview stages need upstream's preview infrastructure and secrets.
     if: false
     runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 20

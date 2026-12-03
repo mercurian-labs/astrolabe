@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>com.mercurian.astrolabe</id>
+  <id>com.mercurian.almagist</id>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
-  <name>Astrolabe</name>
+  <name>Almagist</name>
   <summary>Desktop GUI for coding agents</summary>
   <developer id="com.mercurian">
     <name>Mercurian</name>
   </developer>
   <description>
     <p>
-      Astrolabe is an open-source desktop app for coding agents. Work with
+      Almagist is an open-source desktop app for coding agents. Work with
       your existing agent subscriptions, review code changes, and run commands in
       your projects.
     </p>
@@ -18,15 +18,15 @@
       Connect from desktop, web, or mobile to continue working remotely.
     </p>
   </description>
-  <launchable type="desktop-id">astrolabe.desktop</launchable>
-  <icon type="stock">astrolabe</icon>
+  <launchable type="desktop-id">almagist.desktop</launchable>
+  <icon type="stock">almagist</icon>
   <provides>
-    <binary>astrolabe</binary>
+    <binary>almagist</binary>
   </provides>
   <categories>
     <category>Development</category>
   </categories>
-  <url type="homepage">https://astrolabe.sh</url>
-  <url type="bugtracker">https://github.com/mercurian-labs/astrolabe/issues</url>
-  <url type="vcs-browser">https://github.com/mercurian-labs/astrolabe</url>
+  <url type="homepage">https://almagist.app</url>
+  <url type="bugtracker">https://github.com/mercurian-labs/almagist/issues</url>
+  <url type="vcs-browser">https://github.com/mercurian-labs/almagist</url>
 </component>

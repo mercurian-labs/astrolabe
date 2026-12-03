@@ -3,7 +3,7 @@ title: Drafts
 pillar: Knowledge
 summary: Your edits to docs on a hosted repository's main branch wait in a draft until you open a pull request from it.
 order: 14
-from: Astrolabe
+from: Almagist
 surfaces: [web, desktop, mobile]
 reach: The draft's menu in a document's header
 walk: [project-docs]

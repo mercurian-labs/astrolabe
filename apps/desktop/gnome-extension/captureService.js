@@ -1,6 +1,6 @@
 export const CLIENT_NAMES = [
-  "com.mercurian.Astrolabe.SnapShot",
-  "com.mercurian.Astrolabe.Development.SnapShot",
+  "com.mercurian.Almagist.SnapShot",
+  "com.mercurian.Almagist.Development.SnapShot",
 ];
 
 export function isWaylandSession(meta) {
@@ -42,7 +42,7 @@ export class CaptureService {
           break;
         }
       }
-      if (!allowed) throw new Error("Only Astrolabe may request a snapshot.");
+      if (!allowed) throw new Error("Only Almagist may request a snapshot.");
       const pid = options ? await this._getProcessId(sender) : undefined;
       this._checkSession();
       const snapshot = await this._takeSnapshot(options?.animate ?? false);

@@ -1,4 +1,4 @@
-// Astrolabe · drafting · the observatory plates: buildings (textures from astrolabe-site's
+// Almagist · drafting · the observatory plates: buildings (textures from astrolabe-site's
 // scripts/observatories/) lit by the astrolabe's sun and printed as relight.js prints Mercury, with
 // an eyepiece onto the photograph and rust windows after sunset. Nothing loads until 800 px away; one
 // WebGL context per plate (sharing copies every repaint); far off, the canvas drops to 1 px (frees ~6 MB).

@@ -26,13 +26,13 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer home
     const home = NodePath.join(root, homeName);
     const version = "1.2.3";
     const target = NodePath.join(home, "runtime/versions", version);
-    const launcher = NodePath.join(root, "bin/astrolabe");
+    const launcher = NodePath.join(root, "bin/almagist");
     try {
       await NodeFSP.mkdir(target, { recursive: true });
       await NodeFSP.writeFile(NodePath.join(target, ".install-complete"), `${version}\n`);
       await NodeFSP.writeFile(
-        NodePath.join(target, "astrolabe"),
-        "#!/bin/sh\necho 'astrolabe v1.2.3'\n",
+        NodePath.join(target, "almagist"),
+        "#!/bin/sh\necho 'almagist v1.2.3'\n",
         { mode: 0o755 },
       );
       const install = () =>
@@ -41,10 +41,10 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer home
           env: {
             ...process.env,
             HOME: root,
-            ASTROLABE_HOME: homeName,
-            ASTROLABE_VERSION: version,
-            ASTROLABE_INSTALL_BIN_DIR: NodePath.dirname(launcher),
-            ASTROLABE_RELEASE_BASE_URL: "http://127.0.0.1:1",
+            ALMAGIST_HOME: homeName,
+            ALMAGIST_VERSION: version,
+            ALMAGIST_INSTALL_BIN_DIR: NodePath.dirname(launcher),
+            ALMAGIST_RELEASE_BASE_URL: "http://127.0.0.1:1",
           },
           encoding: "utf8",
         });
@@ -53,16 +53,32 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer home
       expect(first.status, first.stdout + first.stderr).toBe(0);
       const { status, stdout, stderr } = install();
       expect(status, stdout + stderr).toBe(0);
-      expect(stderr).toContain(`Installed Astrolabe ${version}`);
+      expect(stderr).toContain(`Installed Almagist ${version}`);
       expect(await NodeFSP.readFile(launcher, "utf8")).toBe(
-        launcherScript(NodePath.join(target, "astrolabe")),
+        launcherScript(NodePath.join(target, "almagist")),
       );
       expect(
         NodeChildProcess.execFileSync(launcher, ["--version"], {
           cwd: NodeOS.tmpdir(),
           encoding: "utf8",
         }).trim(),
-      ).toBe("astrolabe v1.2.3");
+      ).toBe("almagist v1.2.3");
+      // `gist` is a short alias beside it, and runs the same launcher.
+      const gist = NodePath.join(NodePath.dirname(launcher), "gist");
+      expect(await NodeFSP.readlink(gist)).toBe("almagist");
+      expect(
+        NodeChildProcess.execFileSync(gist, ["--version"], {
+          cwd: NodeOS.tmpdir(),
+          encoding: "utf8",
+        }).trim(),
+      ).toBe("almagist v1.2.3");
+      // Someone else's gist is never replaced.
+      await NodeFSP.rm(gist);
+      await NodeFSP.writeFile(gist, "#!/bin/sh\necho theirs\n", { mode: 0o755 });
+      const beside = install();
+      expect(beside.status, beside.stdout + beside.stderr).toBe(0);
+      expect(beside.stderr).toContain("so the gist alias was not added");
+      expect(await NodeFSP.readFile(gist, "utf8")).toBe("#!/bin/sh\necho theirs\n");
     } finally {
       await NodeFSP.rm(temporaryRoot, { recursive: true, force: true });
     }
@@ -82,10 +98,10 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer chan
       if (failures-- > 0) return response.writeHead(504).end();
       const url = new URL(request.url ?? "/", "http://fixture");
       const body =
-        url.pathname === "/mercurian-labs/astrolabe/releases/latest" &&
+        url.pathname === "/mercurian-labs/almagist/releases/latest" &&
         request.headers.accept === "application/json"
           ? { tag_name: "v1.2.3" }
-          : url.pathname === "/repos/mercurian-labs/astrolabe/releases"
+          : url.pathname === "/repos/mercurian-labs/almagist/releases"
             ? { "1": nightlies, "2": [{ tag_name: `v${version}` }, { tag_name: "v1.2.3" }] }[
                 url.searchParams.get("page") ?? ""
               ]
@@ -113,13 +129,13 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer chan
           const child = NodeChildProcess.spawn("sh", [installer], {
             env: {
               ...process.env,
-              ASTROLABE_VERSION: "",
+              ALMAGIST_VERSION: "",
               T3CODE_VERSION: "",
-              ASTROLABE_CHANNEL: channel,
-              ASTROLABE_HOME: NodePath.join(root, "home"),
-              ASTROLABE_INSTALL_BIN_DIR: NodePath.join(root, "bin"),
+              ALMAGIST_CHANNEL: channel,
+              ALMAGIST_HOME: NodePath.join(root, "home"),
+              ALMAGIST_INSTALL_BIN_DIR: NodePath.join(root, "bin"),
               // A wrong version must fail here instead of downloading a real release.
-              ASTROLABE_RELEASE_BASE_URL: origin,
+              ALMAGIST_RELEASE_BASE_URL: origin,
             },
             stdio: ["ignore", "pipe", "pipe"],
           });
@@ -131,7 +147,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer chan
         },
       );
       expect(code, output).toBe(0);
-      expect(output).toContain(`Installed Astrolabe ${version}`);
+      expect(output).toContain(`Installed Almagist ${version}`);
     } finally {
       server.closeAllConnections();
       await new Promise<void>((resolve) => server.close(() => resolve()));
@@ -182,9 +198,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")(
           },
         );
         expect(code, output).not.toBe(0);
-        expect(output).toMatch(
-          new RegExp(`astrolabe install: .*${archive.replaceAll(".", "\\.")}`),
-        );
+        expect(output).toMatch(new RegExp(`almagist install: .*${archive.replaceAll(".", "\\.")}`));
       } finally {
         server.closeAllConnections();
         await new Promise<void>((resolve) => server.close(() => resolve()));
@@ -194,7 +208,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")(
   },
 );
 
-/** Runs an installer for a version that is already unpacked, so only the astrolabe command step runs. */
+/** Runs an installer for a version that is already unpacked, so only the almagist command step runs. */
 async function installOver(input: {
   readonly script: "install.sh" | "install.ps1";
   readonly home: string;
@@ -215,11 +229,11 @@ async function installOver(input: {
     ...(input.cwd === undefined ? {} : { cwd: input.cwd }),
     env: {
       ...process.env,
-      ASTROLABE_CHANNEL: "",
-      ASTROLABE_VERSION: "1.2.3",
-      ASTROLABE_HOME: input.home,
-      ASTROLABE_INSTALL_BIN_DIR: input.binDir,
-      ASTROLABE_RELEASE_BASE_URL: "http://127.0.0.1:9",
+      ALMAGIST_CHANNEL: "",
+      ALMAGIST_VERSION: "1.2.3",
+      ALMAGIST_HOME: input.home,
+      ALMAGIST_INSTALL_BIN_DIR: input.binDir,
+      ALMAGIST_RELEASE_BASE_URL: "http://127.0.0.1:9",
       ...input.env,
     },
   });
@@ -232,13 +246,13 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("install.sh t3 
     try {
       const home = NodePath.join(root, "home");
       const binDir = NodePath.join(root, "bin");
-      const link = NodePath.join(binDir, "astrolabe");
+      const link = NodePath.join(binDir, "almagist");
       await NodeFSP.mkdir(binDir, { recursive: true });
 
       await NodeFSP.writeFile(link, "#!/bin/sh\necho mine\n");
       const foreign = await installOver({ script: "install.sh", home, binDir });
       expect(foreign.code).not.toBe(0);
-      expect(foreign.output).toContain(`another astrolabe is already at ${link}`);
+      expect(foreign.output).toContain(`another almagist is already at ${link}`);
       expect(await NodeFSP.readFile(link, "utf8")).toBe("#!/bin/sh\necho mine\n");
       // Not even from inside the versions folder, where `.` would resolve into it.
       const fromVersions = await installOver({
@@ -253,13 +267,13 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("install.sh t3 
       // A link that only looks like it points into versions (join() would normalize the ..).
       await NodeFSP.rm(link);
       await NodeFSP.mkdir(NodePath.join(home, "other"), { recursive: true });
-      await NodeFSP.writeFile(NodePath.join(home, "other/astrolabe"), "#!/bin/sh\n");
-      await NodeFSP.symlink(`${home}/runtime/versions/../../other/astrolabe`, link);
+      await NodeFSP.writeFile(NodePath.join(home, "other/almagist"), "#!/bin/sh\n");
+      await NodeFSP.symlink(`${home}/runtime/versions/../../other/almagist`, link);
       const climbing = await installOver({ script: "install.sh", home, binDir });
       expect(climbing.code).not.toBe(0);
-      expect(await NodeFSP.readlink(link)).toBe(`${home}/runtime/versions/../../other/astrolabe`);
+      expect(await NodeFSP.readlink(link)).toBe(`${home}/runtime/versions/../../other/almagist`);
 
-      // Only `<version>/astrolabe` counts, not another program inside a version.
+      // Only `<version>/almagist` counts, not another program inside a version.
       await NodeFSP.rm(link);
       await NodeFSP.symlink(NodePath.join(home, "runtime/versions/1.0.0/helper"), link);
       const sibling = await installOver({ script: "install.sh", home, binDir });
@@ -270,7 +284,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("install.sh t3 
 
       // An upgrade over an older version's link, written through a symlinked T3 home.
       await NodeFSP.rm(link);
-      await NodeFSP.symlink(NodePath.join(home, "runtime/versions/1.0.0/astrolabe"), link);
+      await NodeFSP.symlink(NodePath.join(home, "runtime/versions/1.0.0/almagist"), link);
       await NodeFSP.symlink(home, NodePath.join(root, "alias"));
       const upgrade = await installOver({
         script: "install.sh",
@@ -280,7 +294,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("install.sh t3 
       });
       expect(upgrade.code, upgrade.output).toBe(0);
       expect(await NodeFSP.readFile(link, "utf8")).toBe(
-        launcherScript(NodePath.join(root, "alias/runtime/versions/1.2.3/astrolabe")),
+        launcherScript(NodePath.join(root, "alias/runtime/versions/1.2.3/almagist")),
       );
       expect(upgrade.output).toContain(
         `printf '\\n%s\\n' 'export PATH="$PATH:$HOME/bin"' >> ~/.zshrc`,
@@ -296,7 +310,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("install.sh t3 
       expect(noShell.code, noShell.output).toBe(0);
       expect(noShell.output).toContain(`Add ${binDir} to your PATH`);
 
-      // Its folder on PATH with a trailing slash is still this astrolabe, not another one.
+      // Its folder on PATH with a trailing slash is still this almagist, not another one.
       const slashed = await installOver({
         script: "install.sh",
         home,
@@ -304,7 +318,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("install.sh t3 
         env: { HOME: root, PATH: `${binDir}/:/usr/bin:/bin` },
       });
       expect(slashed.code, slashed.output).toBe(0);
-      expect(slashed.output).toContain("Run astrolabe to use Astrolabe here");
+      expect(slashed.output).toContain("Run almagist to use Almagist here");
 
       // A relative folder is made absolute, so the PATH command never follows the working directory.
       const relative = await installOver({
@@ -318,14 +332,14 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("install.sh t3 
       expect(relative.output).toContain(`'export PATH="$PATH:$HOME/bin"'`);
 
       // A launcher script someone edited is theirs now.
-      const edited = `${launcherScript(NodePath.join(home, "runtime/versions/1.2.3/astrolabe"))}# mine\n`;
+      const edited = `${launcherScript(NodePath.join(home, "runtime/versions/1.2.3/almagist"))}# mine\n`;
       await NodeFSP.writeFile(link, edited);
       const overEdited = await installOver({ script: "install.sh", home, binDir });
       expect(overEdited.code).not.toBe(0);
       expect(await NodeFSP.readFile(link, "utf8")).toBe(edited);
 
       await NodeFSP.rm(link);
-      await NodeFSP.symlink(NodePath.join(home, "bin/astrolabe"), link);
+      await NodeFSP.symlink(NodePath.join(home, "bin/almagist"), link);
       const overDesktop = await installOver({
         script: "install.sh",
         home: `${home}//`,
@@ -333,7 +347,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("install.sh t3 
       });
       expect(overDesktop.code, overDesktop.output).toBe(0);
       expect(await NodeFSP.readFile(link, "utf8")).toBe(
-        launcherScript(NodePath.join(home, "runtime/versions/1.2.3/astrolabe")),
+        launcherScript(NodePath.join(home, "runtime/versions/1.2.3/almagist")),
       );
     } finally {
       await NodeFSP.rm(root, { recursive: true, force: true });
@@ -408,7 +422,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "win32")("install.ps1 t3
         env: { [pathKey]: `${binDir}\\;${process.env[pathKey] ?? ""}` },
       });
       expect(slashed.code, slashed.output).toBe(0);
-      expect(slashed.output).toContain("to use Astrolabe here");
+      expect(slashed.output).toContain("to use Almagist here");
       // The same when the install folder itself is given with a trailing separator.
       const bothSlashed = await installOver({
         script: "install.ps1",
@@ -417,7 +431,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "win32")("install.ps1 t3
         env: { [pathKey]: `${binDir}\\;${process.env[pathKey] ?? ""}` },
       });
       expect(bothSlashed.code, bothSlashed.output).toBe(0);
-      expect(bothSlashed.output).toContain("to use Astrolabe here");
+      expect(bothSlashed.output).toContain("to use Almagist here");
     } finally {
       await NodeFSP.rm(root, { recursive: true, force: true });
     }
@@ -473,8 +487,8 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer chec
           }
           await NodeFSP.mkdir(NodePath.join(root, stem));
           await NodeFSP.writeFile(
-            NodePath.join(root, stem, "astrolabe"),
-            "#!/bin/sh\necho 'astrolabe v1.2.3'\n",
+            NodePath.join(root, stem, "almagist"),
+            "#!/bin/sh\necho 'almagist v1.2.3'\n",
             { mode: 0o755 },
           );
           const archivePath = NodePath.join(root, archiveName);
@@ -501,7 +515,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer chec
                     ...process.env,
                     PATH: tools,
                     T3CODE_VERSION: version,
-                    ASTROLABE_HOME: home,
+                    ALMAGIST_HOME: home,
                     T3CODE_INSTALL_BIN_DIR: NodePath.join(root, "bin"),
                     T3CODE_RELEASE_BASE_URL: `http://127.0.0.1:${address.port}`,
                   },
@@ -522,14 +536,14 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("installer chec
               await NodeFSP.readFile(NodePath.join(versions, version, ".install-complete"), "utf8"),
             ).toBe("1.2.3\n");
             expect(
-              NodeChildProcess.execFileSync(NodePath.join(root, "bin/astrolabe"), ["--version"], {
+              NodeChildProcess.execFileSync(NodePath.join(root, "bin/almagist"), ["--version"], {
                 encoding: "utf8",
               }).trim(),
-            ).toBe("astrolabe v1.2.3");
+            ).toBe("almagist v1.2.3");
           } else {
             expect(code).not.toBe(0);
             expect(output).toContain("checksum mismatch");
-            expect(output).not.toContain("Installed Astrolabe");
+            expect(output).not.toContain("Installed Almagist");
             expect(await NodeFSP.readdir(versions)).toEqual([]);
           }
         } finally {
@@ -557,8 +571,8 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("concurrent ins
       await NodeFSP.mkdir(tools);
       await NodeFSP.mkdir(NodePath.join(root, stem));
       await NodeFSP.writeFile(
-        NodePath.join(root, stem, "astrolabe"),
-        "#!/bin/sh\necho 'astrolabe v1.2.3'\n",
+        NodePath.join(root, stem, "almagist"),
+        "#!/bin/sh\necho 'almagist v1.2.3'\n",
         {
           mode: 0o755,
         },
@@ -612,10 +626,10 @@ if (process.env.T3_TEST_INSTALLER === 'first') await fetch(process.env.T3_TEST_O
               env: {
                 ...process.env,
                 PATH: `${tools}:${process.env.PATH}`,
-                ASTROLABE_VERSION: version,
-                ASTROLABE_HOME: NodePath.join(root, "home"),
-                ASTROLABE_INSTALL_BIN_DIR: NodePath.join(root, "bin", id),
-                ASTROLABE_RELEASE_BASE_URL: origin,
+                ALMAGIST_VERSION: version,
+                ALMAGIST_HOME: NodePath.join(root, "home"),
+                ALMAGIST_INSTALL_BIN_DIR: NodePath.join(root, "bin", id),
+                ALMAGIST_RELEASE_BASE_URL: origin,
                 T3_TEST_ORIGIN: origin,
                 T3_TEST_INSTALLER: id,
               },

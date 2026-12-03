@@ -1,23 +1,23 @@
 # Outside agents
 
-Agents that Astrolabe did not start can work with an environment through its MCP
+Agents that Almagist did not start can work with an environment through its MCP
 server. They can read projects and threads, start and message threads, and
 check which providers and models are available. This covers Claude Code or
 Codex in your own terminal, ChatGPT, and bots that support MCP. Each agent signs
 in once, and you choose what it may do.
 
-## Add Astrolabe to an assistant app
+## Add Almagist to an assistant app
 
-Open the command palette (`Cmd/Ctrl+K`) and choose **Use Astrolabe in another
+Open the command palette (`Cmd/Ctrl+K`) and choose **Use Almagist in another
 app (MCP)**, or use the button in **Settings → Sharing & access**. Pick the
 app and follow the step for that app. Assistants like
 Poke and Claude run in the cloud, so the wizard first asks you to sign in to your
-Astrolabe account and turn on remote access for the environment. To reach your other machines through
+Almagist account and turn on remote access for the environment. To reach your other machines through
 the same connection, turn on **Linked environments** in Labs and
 [link them](./remote-access.md#link-another-environment).
 
 When the app opens the sign-in page, choose what it may do and approve with your
-Astrolabe account. On an older environment, the wizard asks for the level and
+Almagist account. On an older environment, the wizard asks for the level and
 gives you a code to paste instead. A code works once, for 5 minutes, and
 approves only that level.
 
@@ -53,8 +53,8 @@ device is connected over, so an agent on the same device can reach it.
 ## Approve a sign-in
 
 The first time an agent connects, it opens a sign-in page. When the agent
-reaches the environment through remote access, the page opens on the Astrolabe web
-app: sign in with the Astrolabe account the environment is linked to and
+reaches the environment through remote access, the page opens on the Almagist web
+app: sign in with the Almagist account the environment is linked to and
 approve there, without a code. Otherwise the page opens on the environment.
 Either page names the agent and where its access goes:
 
@@ -64,12 +64,12 @@ Either page names the agent and where its access goes:
   Anyone who runs that service gets the access.
 
 Only approve a sign-in you just started. On the environment's own page, enter a
-code from **Use Astrolabe in another app (MCP)**, **Settings → Sharing & access**,
-or `astrolabe auth pairing create` on the host. A browser already signed in to the
+code from **Use Almagist in another app (MCP)**, **Settings → Sharing & access**,
+or `almagist auth pairing create` on the host. A browser already signed in to the
 environment with permission to manage access can approve without a code. On the
 web app, **Use a sign-in code instead** opens the environment's own page.
 
-A code from **Use Astrolabe in another app (MCP)** already carries the level you
+A code from **Use Almagist in another app (MCP)** already carries the level you
 picked there. With another code, choose what the agent may do here: **Auto** is
 selected by default, or the closest lower mode allowed by your organization’s
 policy. Approving without a code starts at **Read only**:
@@ -158,14 +158,14 @@ plain `http`.
 
 ## Scripts on the host
 
-On the machine that runs the environment, `astrolabe thread` uses the same tools
+On the machine that runs the environment, `almagist thread` uses the same tools
 without a sign-in:
 
 ```sh
-id=$(astrolabe thread start . "Find why the tests are slow")
-astrolabe thread send "$id" "Now fix it" --wait
-astrolabe thread show "$id"
-astrolabe thread list
+id=$(almagist thread start . "Find why the tests are slow")
+almagist thread send "$id" "Now fix it" --wait
+almagist thread show "$id"
+almagist thread list
 ```
 
 `.` means the project that contains the current folder, or a git worktree of

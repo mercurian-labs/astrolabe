@@ -158,7 +158,7 @@ describe("a drawn arrow's bends", () => {
   it("move with it, and draw as its line goes through them", () => {
     expect(movedInk(arrow, 10, -5)).toEqual({ from: { x: 10, y: -5 }, bends: [60, 45, 90, 15] });
     const rects = new Map([["c", { x: 200, y: 0, width: 100, height: 100 }]]);
-    const shape = canvasInkShape({ ...arrow, astrolabe: { style: { route: "straight" } } }, rects)!;
+    const shape = canvasInkShape({ ...arrow, almagist: { style: { route: "straight" } } }, rects)!;
     expect(shape.path).toBe("M0 0L50 50L80 20L200 20");
     expect(shape.heads).toHaveLength(1);
     expect(
@@ -169,7 +169,7 @@ describe("a drawn arrow's bends", () => {
 
   it("are added from a stretch's middle, moved, and deleted down to none", () => {
     const rects = new Map([["c", { x: 200, y: 0, width: 100, height: 100 }]]);
-    const line = { ...arrow, astrolabe: { style: { route: "straight" as const } } };
+    const line = { ...arrow, almagist: { style: { route: "straight" as const } } };
     expect(canvasInkShape(line, rects)!.mids).toEqual([
       { x: 25, y: 25 },
       { x: 65, y: 35 },
@@ -184,7 +184,7 @@ describe("a drawn arrow's bends", () => {
     expect(canvasBendRemoved(arrow.bends, 0)).toEqual([80, 20]);
     expect(canvasBendRemoved([80, 20], 0)).toBeNull();
     // An elbow keeps its own route: there's nowhere to pull one from.
-    const elbow = { ...arrow, astrolabe: { style: { route: "elbow" as const } } };
+    const elbow = { ...arrow, almagist: { style: { route: "elbow" as const } } };
     expect(canvasInkShape(elbow, rects)!.mids).toEqual([]);
   });
 });

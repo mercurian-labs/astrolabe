@@ -96,7 +96,7 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>): string =>
     onNone: () =>
       m(
         msg(
-          "Another Astrolabe server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `astrolabe update`. If the older launcher cannot update, run `astrolabe service uninstall` and optionally reinstall with `astrolabe service install` from a current CLI. Use `npx @mercurian/astrolabe@latest` if `astrolabe` is missing or outdated, and pass `--base-dir` with the service's Astrolabe home to each command. Then reopen Astrolabe. You can also set a separate ASTROLABE_HOME and pair with the running server.",
+          "Another Almagist server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `almagist update`. If the older launcher cannot update, run `almagist service uninstall` and optionally reinstall with `almagist service install` from a current CLI. Use `npx almagist@latest` if `almagist` is missing or outdated, and pass `--base-dir` with the service's Almagist home to each command. Then reopen Almagist. You can also set a separate ALMAGIST_HOME and pair with the running server.",
         ),
       ),
     onSome: (owner) => {
@@ -109,13 +109,13 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>): string =>
         return owner.serverVersion
           ? m(
               msg(
-                "The Astrolabe background service is using this Astrolabe home (PID {pid}, port {port}, version {version}). Stop it with `astrolabe service uninstall`, passing `--base-dir` with this Astrolabe home, and reopen Astrolabe. You can also set a separate ASTROLABE_HOME and pair with the running server.",
+                "The Almagist background service is using this Almagist home (PID {pid}, port {port}, version {version}). Stop it with `almagist service uninstall`, passing `--base-dir` with this Almagist home, and reopen Almagist. You can also set a separate ALMAGIST_HOME and pair with the running server.",
               ),
               variables,
             )
           : m(
               msg(
-                "The Astrolabe background service is using this Astrolabe home (PID {pid}, port {port}). Stop it with `astrolabe service uninstall`, passing `--base-dir` with this Astrolabe home, and reopen Astrolabe. You can also set a separate ASTROLABE_HOME and pair with the running server.",
+                "The Almagist background service is using this Almagist home (PID {pid}, port {port}). Stop it with `almagist service uninstall`, passing `--base-dir` with this Almagist home, and reopen Almagist. You can also set a separate ALMAGIST_HOME and pair with the running server.",
               ),
               variables,
             );
@@ -123,13 +123,13 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>): string =>
       return owner.serverVersion
         ? m(
             msg(
-              "Another Astrolabe server (for example `astrolabe serve`, or one started over SSH) is using this Astrolabe home (PID {pid}, port {port}, version {version}). If an Astrolabe app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Astrolabe. You can also set a separate ASTROLABE_HOME and pair with the running server.",
+              "Another Almagist server (for example `almagist serve`, or one started over SSH) is using this Almagist home (PID {pid}, port {port}, version {version}). If an Almagist app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Almagist. You can also set a separate ALMAGIST_HOME and pair with the running server.",
             ),
             variables,
           )
         : m(
             msg(
-              "Another Astrolabe server (for example `astrolabe serve`, or one started over SSH) is using this Astrolabe home (PID {pid}, port {port}). If an Astrolabe app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Astrolabe. You can also set a separate ASTROLABE_HOME and pair with the running server.",
+              "Another Almagist server (for example `almagist serve`, or one started over SSH) is using this Almagist home (PID {pid}, port {port}). If an Almagist app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Almagist. You can also set a separate ALMAGIST_HOME and pair with the running server.",
             ),
             variables,
           );

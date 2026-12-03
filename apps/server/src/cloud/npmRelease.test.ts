@@ -81,14 +81,7 @@ it.effect.each([
     expect(calls).toHaveLength(1);
     expect(calls[0]).toMatchObject({
       command: expect.stringMatching(/[/\\]npm(?:\.cmd)?$/i),
-      args: [
-        "view",
-        "--global",
-        "--json",
-        `@mercurian/astrolabe@${fixture.spec}`,
-        "version",
-        "t3code",
-      ],
+      args: ["view", "--global", "--json", `almagist@${fixture.spec}`, "version", "t3code"],
       maxOutputBytes: 256 * 1024,
     });
     yield* TestClock.adjust("1 minute");
@@ -160,9 +153,9 @@ it.effect("falls back to public npm only when npm is not installed", () =>
     yield* TestClock.adjust("15 seconds");
     expect(Result.isFailure(yield* Fiber.join(stalled))).toBe(true);
     expect(urls).toEqual([
-      "https://registry.npmjs.org/@mercurian%2Fastrolabe/nightly",
-      "https://registry.npmjs.org/@mercurian%2Fastrolabe/9.9.9",
-      "https://registry.npmjs.org/@mercurian%2Fastrolabe/latest",
+      "https://registry.npmjs.org/almagist/nightly",
+      "https://registry.npmjs.org/almagist/9.9.9",
+      "https://registry.npmjs.org/almagist/latest",
     ]);
   }),
 );

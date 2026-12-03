@@ -3,7 +3,7 @@ title: Staleness markers
 pillar: Understanding
 summary: A kept board marks any code card whose cited file has changed since, or is gone from the project.
 order: 5
-from: Astrolabe
+from: Almagist
 surfaces: [web, desktop]
 reach: Code cards on a kept canvas
 walk: [canvas, project-docs]

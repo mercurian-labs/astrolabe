@@ -3,7 +3,7 @@ title: Canvases
 pillar: Understanding
 summary: Boards of cards and arrows an agent draws in a thread, which you can edit, ask about, and keep in the project beside the code.
 order: 2
-from: Astrolabe
+from: Almagist
 surfaces: [web, desktop, mobile]
 reach: A turn's canvases list, or the board's Canvas menu
 walk: [canvas]

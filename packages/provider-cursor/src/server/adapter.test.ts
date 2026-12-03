@@ -1117,8 +1117,8 @@ describe("CursorAdapterV2", () => {
           lastProviderTurn = providerTurn.providerTurn;
         const sent = sentMessages.at(-1)!;
         return {
-          orchestration: sent.includes("## Astrolabe orchestration"),
-          devices: sent.includes("## Astrolabe devices"),
+          orchestration: sent.includes("## Almagist orchestration"),
+          devices: sent.includes("## Almagist devices"),
           runtime: sent.includes("<runtime_info>"),
         };
       });

@@ -177,7 +177,7 @@ describe("wikiCanvasFromToolItem", () => {
     },
   };
   const item = (overrides: object = {}) => ({
-    toolName: "mcp__t3-code__astrolabe_wiki_transform",
+    toolName: "mcp__t3-code__almagist_wiki_transform",
     output,
     ...overrides,
   });
@@ -190,7 +190,7 @@ describe("wikiCanvasFromToolItem", () => {
   });
 
   it("finds nothing for another tool, another transform or a failure", () => {
-    expect(wikiCanvasFromToolItem(item({ toolName: "astrolabe_wiki_amend" }))).toBeUndefined();
+    expect(wikiCanvasFromToolItem(item({ toolName: "almagist_wiki_amend" }))).toBeUndefined();
     const { canvas: _canvas, ...plain } = output.structuredContent;
     expect(wikiCanvasFromToolItem(item({ output: { structuredContent: plain } }))).toBeUndefined();
     expect(wikiCanvasFromToolItem(item({ output: { ...output, isError: true } }))).toBeUndefined();

@@ -31,7 +31,7 @@ it("launch prompt stays a single argv-safe line naming the prompt file", () => {
 it("context file labels the CLI version as the CLI's, not the user's build", () => {
   const context = buildTriageContext({
     ...contextInput,
-    entry: { kind: "cli", cliVersion: "0.0.42", launchedAs: "npx @mercurian/astrolabe triage" },
+    entry: { kind: "cli", cliVersion: "0.0.42", launchedAs: "npx almagist triage" },
     server: "running (pid 42, http://127.0.0.1:3773, version 0.0.43-nightly.20260923.2173)",
   });
   assert.notInclude(context, "Installed version");
@@ -39,7 +39,7 @@ it("context file labels the CLI version as the CLI's, not the user's build", () 
   assert.include(context, "- Triage CLI version: 0.0.42 (");
   assert.include(context, "version 0.0.43-nightly.20260923.2173");
   assert.include(context, "- Repo: https://github.com/acme/astrolabe\n");
-  assert.notInclude(context, "runs inside Astrolabe");
+  assert.notInclude(context, "runs inside Almagist");
 });
 
 it("in-app context warns the agent off its own server and points at the clone in progress", () => {
@@ -57,7 +57,7 @@ it("in-app context warns the agent off its own server and points at the clone in
   });
   assert.notInclude(context, "Triage CLI version");
   assert.include(context, "- Started from: T3 Code Desktop version 0.1.1 on macos (");
-  assert.include(context, "## This session runs inside Astrolabe");
+  assert.include(context, "## This session runs inside Almagist");
   assert.include(context, "/home/u/.t3/source/abc123  (v0.1.1, commit abc123)");
   assert.include(context, "Wait for it instead of\ncloning again.");
 });

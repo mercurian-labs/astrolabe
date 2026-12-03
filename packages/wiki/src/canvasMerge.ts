@@ -387,8 +387,8 @@ export function canvasMerge(base: string, ours: string, theirs: string): CanvasM
     { base, ours, theirs }: Sides<Raw>,
   ) => entries.length > 0 || (key in ours && key in theirs) || !(key in base);
 
-  /** Drawings merge one by one, and the rest of `astrolabe`, such as stories, key by key. */
-  const mergeAstrolabe = (held: Sides<Raw>) => {
+  /** Drawings merge one by one, and the rest of `almagist`, such as stories, key by key. */
+  const mergeExtension = (held: Sides<Raw>) => {
     const merged: Record<string, unknown> = {};
     for (const key of allKeys(held.ours, held.theirs)) {
       const lists = [held.base, held.ours, held.theirs].every(
@@ -417,9 +417,9 @@ export function canvasMerge(base: string, ours: string, theirs: string): CanvasM
     name: (raw) =>
       raw.type === "stroke" ? "A drawing" : `The drawn arrow “${canvasDrawingName(raw, cardName)}”`,
   };
-  const astrolabeOf = (document: Raw) => (isRecord(document.astrolabe) ? document.astrolabe : {});
-  const astrolabes = [was, mine, other].every(
-    (document) => document.astrolabe === undefined || isRecord(document.astrolabe),
+  const extensionOf = (document: Raw) => (isRecord(document.almagist) ? document.almagist : {});
+  const extensions = [was, mine, other].every(
+    (document) => document.almagist === undefined || isRecord(document.almagist),
   );
 
   const document: Record<string, unknown> = {};
@@ -429,9 +429,9 @@ export function canvasMerge(base: string, ours: string, theirs: string): CanvasM
       if (keepList(key, entries, sides)) document[key] = entries;
       continue;
     }
-    if (key === "astrolabe" && astrolabes) {
-      const held = { base: astrolabeOf(was), ours: astrolabeOf(mine), theirs: astrolabeOf(other) };
-      const merged = mergeAstrolabe(held);
+    if (key === "almagist" && extensions) {
+      const held = { base: extensionOf(was), ours: extensionOf(mine), theirs: extensionOf(other) };
+      const merged = mergeExtension(held);
       if (Object.keys(merged).length > 0 || (key in mine && key in other)) {
         document[key] = merged;
       }

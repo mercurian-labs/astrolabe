@@ -177,8 +177,8 @@ function ActiveSshPasswordPrompt({
               <code>
                 <Var>{target}</Var>
               </code>
-              . Astrolabe passes your response to the local SSH process and keeps it in memory to
-              reuse for this host. Astrolabe does not write it to disk.
+              . Almagist passes your response to the local SSH process and keeps it in memory to
+              reuse for this host. Almagist does not write it to disk.
             </T>
           </DialogDescription>
         </DialogHeader>

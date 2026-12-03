@@ -9,11 +9,11 @@ describe("renderPage", () => {
     const rendered = await renderPage(page, {
       providers: ["google"],
       turnstileSiteKey: null,
-      returnOrigins: ["https://app.astrolabe.sh"],
+      returnOrigins: ["https://web.almagist.app"],
     });
 
     expect(rendered.html).toContain(
-      `<script>window.__MERCURIAN_AUTH__={"providers":["google"],"turnstileSiteKey":null,"returnOrigins":["https://app.astrolabe.sh"]}</script>`,
+      `<script>window.__MERCURIAN_AUTH__={"providers":["google"],"turnstileSiteKey":null,"returnOrigins":["https://web.almagist.app"]}</script>`,
     );
     const csp = rendered.headers["content-security-policy"] ?? "";
     // One hash for the settings script, one for the app bundle; nothing else runs.

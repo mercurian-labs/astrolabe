@@ -8,7 +8,7 @@ const data = canvasData({
     { id: "a", type: "text", text: "A", x: -100, y: 0, width: 200, height: 100 },
     { id: "b", type: "text", text: "B", x: 300, y: 200, width: 200, height: 100 },
   ],
-  astrolabe: { drawings: [{ id: "s", type: "stroke", x: 500, y: 300, points: [0, 0, 200, 0] }] },
+  almagist: { drawings: [{ id: "s", type: "stroke", x: 500, y: 300, points: [0, 0, 200, 0] }] },
 });
 
 describe("exporting a board", () => {

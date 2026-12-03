@@ -41,7 +41,7 @@ export function CompactBrandTitle(
         props.fit && showStage ? (event) => setFullWidth(event.nativeEvent.layout.width) : undefined
       }
       aria-level={1}
-      accessibilityLabel={props.accessibilityLabel ?? gt("Astrolabe, Agents")}
+      accessibilityLabel={props.accessibilityLabel ?? gt("Almagist, Agents")}
       accessible
       role="heading"
       className="flex-row items-center gap-1.5"
@@ -51,7 +51,7 @@ export function CompactBrandTitle(
         props.fit && { flexShrink: 0 },
       ]}
     >
-      <AstrolabeWordmark height={Math.round(21 * scale)} />
+      <AstrolabeWordmark height={Math.round(24 * scale)} />
       {showStage ? (
         <View
           className="rounded-full bg-subtle px-1.5 py-0.5"

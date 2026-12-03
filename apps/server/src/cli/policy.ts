@@ -49,7 +49,7 @@ export const describeRunningServer = Effect.fn("cli.policy.describeRunningServer
 ) {
   const state = yield* readPersistedServerRuntimeState(statePath);
   if (Option.isNone(state) || !isProcessAlive(state.value.pid)) {
-    return "No Astrolabe server is running from this Astrolabe home. The installed policy applies when one starts.";
+    return "No Almagist server is running from this Almagist home. The installed policy applies when one starts.";
   }
   const { pid, startedAt, managedPolicy: loaded } = state.value;
   const server = `The running server (pid ${pid}, started ${startedAt})`;
@@ -65,7 +65,7 @@ export const describeRunningServer = Effect.fn("cli.policy.describeRunningServer
     loaded === null
       ? "no policy"
       : `${loaded.organization}'s policy from ${loaded.source} (fingerprint ${loaded.fingerprint})`;
-  return `${server} loaded ${what}. Restart Astrolabe to apply the installed policy.`;
+  return `${server} loaded ${what}. Restart Almagist to apply the installed policy.`;
 });
 
 const showCommand = Command.make("show", projectLocationFlags).pipe(
@@ -154,8 +154,8 @@ const templatesCommand = Command.make("templates", {
       }
       const outputDir = yield* expandHomePath(directory);
       const files = [
-        [path.join(outputDir, "windows", "astrolabe.admx"), windowsAdmx()],
-        [path.join(outputDir, "windows", "en-US", "astrolabe.adml"), windowsAdml()],
+        [path.join(outputDir, "windows", "almagist.admx"), windowsAdmx()],
+        [path.join(outputDir, "windows", "en-US", "almagist.adml"), windowsAdml()],
         [path.join(outputDir, "macos", "t3code.mobileconfig"), profile.profile],
       ] as const;
       for (const [file, contents] of files) {

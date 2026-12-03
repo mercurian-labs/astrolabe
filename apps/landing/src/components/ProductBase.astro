@@ -17,12 +17,12 @@ for (const pillar of PILLARS) {
 }
 const walkedCount = notes.filter((note) => note.walked).length;
 const walkUrl = (feature: string) =>
-  `https://github.com/mercurian-labs/astrolabe/blob/main/.agents/skills/verify-astrolabe/features/${feature}.md`;
+  `https://github.com/mercurian-labs/almagist/blob/main/.agents/skills/verify-astrolabe/features/${feature}.md`;
 // The views product-map.base defines, as the table can filter them (base-filter.js applies each).
 const VIEWS = [
   { id: "all", name: "Product map", count: notes.length },
   { id: "walked", name: "Walked live", count: walkedCount },
-  { id: "astrolabe", name: "Astrolabe's layer", count: notes.filter((n) => n.from === "Astrolabe").length },
+  { id: "astrolabe", name: "Almagist's layer", count: notes.filter((n) => n.from === "Almagist").length },
   { id: "mobile", name: "On the phone", count: notes.filter((n) => n.surfaces.includes("mobile")).length },
 ];
 const shortDate = (date: string) =>
@@ -57,7 +57,7 @@ const shortDate = (date: string) =>
       }
     </div>
     <p class="body head__aside" data-reveal={!standalone ? "" : undefined}>
-      These {notes.length} notes are a folder you could open in Astrolabe: Markdown with properties
+      These {notes.length} notes are a folder you could open in Almagist: Markdown with properties
       and typed links, and this table is their base. {walkedCount} were walked live in the app by our
       own verification skill; each note links the walk that proves it.
     </p>

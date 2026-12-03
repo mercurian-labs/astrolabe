@@ -38,18 +38,18 @@ below.
 
 ## Switch between Stable and Nightly
 
-In the desktop app, change **Settings → About → Update track**. Astrolabe shows each
+In the desktop app, change **Settings → About → Update track**. Almagist shows each
 connected machine it will move and each one it skips, then moves them in one
 step. Remote servers install the latest release on the new track. Remote desktop
 apps reinstall on the new track. This app reinstalls last. Your threads,
 settings, and data stay.
 
 A background service cannot move to an older release remotely. When Stable is
-older than its Nightly, run `astrolabe update --channel stable --allow-downgrade` on
+older than its Nightly, run `almagist update --channel stable --allow-downgrade` on
 that machine.
 
 A switch is blocked for a machine whose database already has changes the
-target release does not support, or when Astrolabe cannot confirm that it does.
+target release does not support, or when Almagist cannot confirm that it does.
 The dialog says why: update a machine on its current track first when its
 release is too old to check, or wait until the target track includes the
 changes. A Mac running the desktop app must switch on that Mac.
@@ -105,28 +105,28 @@ The offered action depends on how the server runs:
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Update server**          | Keep the client open while it installs and reconnects. Supported background services update remotely. For a desktop-hosted server, this also closes and relaunches the desktop app on the host. |
 | **Update the desktop app** | Update the desktop app on the machine running the server, then reopen it if needed.                                                                                                             |
-| **Copy update command**    | Run the command on the named host to update the detected global npm install or installed `astrolabe` command, then restart the server with your usual options.                                  |
-| **Copy relaunch command**  | Stop the command-line server on its host and relaunch with the copied command, keeping your usual subcommand and options. This does not update an installed `astrolabe` command.                |
+| **Copy update command**    | Run the command on the named host to update the detected global npm install or installed `almagist` command, then restart the server with your usual options.                                   |
+| **Copy relaunch command**  | Stop the command-line server on its host and relaunch with the copied command, keeping your usual subcommand and options. This does not update an installed `almagist` command.                 |
 
 On the host, run:
 
 ```sh
-astrolabe update <client-version>
+almagist update <client-version>
 ```
 
 Replace `<client-version>` with the version shown in the notice. The command
 asks before restarting the background service; if you decline, run
-`astrolabe service restart` when you are ready. For a server you started by hand,
+`almagist service restart` when you are ready. For a server you started by hand,
 stop it and start it again afterwards with your usual options such as `--host`
 or `--tailscale-serve`.
 
 If you decline the restart for a background service installed by an older
 release, the service can stay down after a crash or reboot until you run
-`astrolabe service restart`.
+`almagist service restart`.
 
-If you run the server with `npx` rather than an installed `astrolabe`, there is
+If you run the server with `npx` rather than an installed `almagist`, there is
 nothing to update on the host: stop the server and relaunch it as
-`npx @mercurian/astrolabe@<client-version>` with the same subcommand and options.
+`npx almagist@<client-version>` with the same subcommand and options.
 
 ## If an update fails
 
@@ -143,7 +143,7 @@ directory and pair with the running server.
 
 ## If the desktop app does not start
 
-If the desktop app's server keeps failing at startup, Astrolabe shows an "Astrolabe
+If the desktop app's server keeps failing at startup, Almagist shows an "Almagist
 could not start" window instead of the app. If a newer version is available,
 choose **Update** to install it. If not, the window links to the last version
 that started on your computer. Download and install it to go back. Use **Copy
@@ -151,12 +151,12 @@ details** to include the error in a bug report.
 
 ## Registries and proxies
 
-Each server checks Astrolabe releases, and providers installed with npm, through
+Each server checks Almagist releases, and providers installed with npm, through
 its own npm, so the checks use npm's configured registry, authentication, and
 proxy settings. Providers installed with Homebrew or pnpm check through those
 tools.
 Configure npm on the server's machine. If that registry cannot be reached, the
-release shows as unavailable; Astrolabe does not try the public registry instead.
+release shows as unavailable; Almagist does not try the public registry instead.
 Machines without npm check the public npm registry directly.
 
 ## Update providers
@@ -194,5 +194,5 @@ there before refreshing to find newer versions. The same setting controls whethe
 T3 Code downloads model catalog updates, so with it off new models may not appear
 until you enable it and refresh provider status.
 
-Astrolabe's mobile app isn't in the App Store or Google Play yet, and it doesn't
+Almagist's mobile app isn't in the App Store or Google Play yet, and it doesn't
 download updates in the background.

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { isLegalDocumentUrl, LEGAL_URL } from "./legal-document-url";
 
 describe("isLegalDocumentUrl", () => {
-  it.each([LEGAL_URL, "https://astrolabe.sh/terms-of-service", "https://astrolabe.sh/licenses"])(
+  it.each([LEGAL_URL, "https://almagist.app/terms-of-service", "https://almagist.app/licenses"])(
     "keeps a document in the site's legal switcher in the app: %s",
     (url) => {
       expect(isLegalDocumentUrl(url)).toBe(true);

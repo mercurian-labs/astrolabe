@@ -209,7 +209,7 @@ const harness = (options: {
       ),
     ),
   );
-  const call = (args: Record<string, unknown>, name = "astrolabe_canvas_show") =>
+  const call = (args: Record<string, unknown>, name = "almagist_canvas_show") =>
     McpServer.McpServer.pipe(
       Effect.flatMap((server) => server.callTool({ name, arguments: args })),
       Effect.provideService(McpInvocationContext.McpInvocationContext, scope),
@@ -351,10 +351,10 @@ describe("canvas toolkit handlers", () => {
       const document = tools.recorded[0]?.document as {
         readonly nodes: ReadonlyArray<{
           readonly id: string;
-          readonly astrolabe?: { readonly code?: unknown };
+          readonly almagist?: { readonly code?: unknown };
         }>;
       };
-      const codeOf = (id: string) => document.nodes.find((node) => node.id === id)?.astrolabe?.code;
+      const codeOf = (id: string) => document.nodes.find((node) => node.id === id)?.almagist?.code;
       expect(codeOf("web")).toEqual({ path: "src/index.ts" });
       expect(codeOf("server")).toEqual({ root: "api", path: "src/index.ts", lines: [4, 4] });
       expect(codeOf("same")).toEqual({ path: "src/index.ts" });
@@ -426,11 +426,11 @@ describe("canvas toolkit handlers", () => {
       expect(result.isError).not.toBe(true);
       const document = tools.recorded[0]?.document as {
         nodes: ReadonlyArray<{ id: string; x: number }>;
-        astrolabe?: unknown;
+        almagist?: unknown;
       };
       const x = (id: string) => document.nodes.find((node) => node.id === id)?.x ?? NaN;
       expect(x("check")).toBeGreaterThan(x("form"));
-      expect(document.astrolabe).toBeUndefined();
+      expect(document.almagist).toBeUndefined();
     }),
   );
 
@@ -472,7 +472,7 @@ describe("canvas toolkit handlers", () => {
           comment: "For the review",
           ...(threadId === undefined ? {} : { threadId }),
         },
-        "astrolabe_canvas_keep",
+        "almagist_canvas_keep",
       );
       expect(kept).toHaveLength(1);
       expect(kept[0]?.input).toEqual({

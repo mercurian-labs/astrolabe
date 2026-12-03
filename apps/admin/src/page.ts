@@ -29,7 +29,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 });
 const formatDate = (date: Date) => `${dateFormatter.format(date)} UTC`;
 
-// Astrolabe's Mercurian palette (packages/shared/src/mercurianTheme.ts), light only.
+// Almagist's Mercurian palette (packages/shared/src/mercurianTheme.ts), light only.
 const STYLE = `
   :root { color-scheme: light; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
   body { margin: 0; background: oklch(0.976 0 0); color: oklch(0 0 0); }

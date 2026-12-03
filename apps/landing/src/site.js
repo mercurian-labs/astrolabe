@@ -4,4 +4,4 @@
 export const headline = "Understand what your agents build, as fast as they build it.";
 
 export const description =
-  "Run Claude Code, Codex, Cursor and other coding agents side by side in one local workspace. Astrolabe gives agents the tools to explain changes as visual stories, back every step with live code-index evidence, and keep linked docs beside your code that your skills read.";
+  "Run Claude Code, Codex, Cursor and other coding agents side by side in one local workspace. Almagist gives agents the tools to explain changes as visual stories, back every step with live code-index evidence, and keep linked docs beside your code that your skills read.";

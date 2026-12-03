@@ -25,7 +25,7 @@ export class RunningServerUnreachableError extends Schema.TaggedError<RunningSer
   { origin: Schema.String, cause: Schema.Defect() },
 ) {
   override get message(): string {
-    return `The Astrolabe server at ${this.origin} is running but refused the connection, so nothing was changed. Retry, or restart the server and retry.`;
+    return `The Almagist server at ${this.origin} is running but refused the connection, so nothing was changed. Retry, or restart the server and retry.`;
   }
 }
 
@@ -34,7 +34,7 @@ export class RunningServerNoReplyError extends Schema.TaggedError<RunningServerN
   { origin: Schema.String, cause: Schema.Defect() },
 ) {
   override get message(): string {
-    return `The Astrolabe server at ${this.origin} did not reply, so the change may or may not have been made. Check the current state before you retry.`;
+    return `The Almagist server at ${this.origin} did not reply, so the change may or may not have been made. Check the current state before you retry.`;
   }
 }
 
@@ -54,7 +54,7 @@ export const serverClient = Effect.fn("RunningServer.serverClient")(function* (
     environmentAuth.issueSession({
       scopes,
       subject: "cli",
-      label: "astrolabe cli",
+      label: "almagist cli",
       ttl: SESSION_TTL,
     }),
     ({ sessionId }) => environmentAuth.revokeSession(sessionId).pipe(Effect.ignore({ log: true })),

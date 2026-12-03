@@ -109,7 +109,7 @@ anything, with a result for each selected environment. Targets that resolve to
 the environment’s own machine are skipped, since its devices are already local.
 The first device listing installs pinned device tools on the host.
 SSH device hosts currently need macOS or Linux. To use devices on a Windows
-machine, run Astrolabe on that machine and connect to its environment.
+machine, run Almagist on that machine and connect to its environment.
 Node 22.12 or newer and npm must be available to non-interactive SSH commands.
 T3 checks common Homebrew and Android SDK locations; custom installations need
 the appropriate PATH and `ANDROID_HOME` or `ANDROID_SDK_ROOT` on the host.
@@ -130,9 +130,9 @@ localhost without forwarding or another reachable address.
 ## Simlock hosts (alpha)
 
 [Simlock](https://incubator.callstack.com/simlock/) pools iOS simulators and
-Android emulators across machines. If you run a Simlock gateway, Astrolabe can lease
+Android emulators across machines. If you run a Simlock gateway, Almagist can lease
 devices from it. Simlock is new and unreleased, so this integration is an
-alpha: it may change or stop working with a newer Simlock. Astrolabe does not install
+alpha: it may change or stop working with a newer Simlock. Almagist does not install
 or manage Simlock; set up the gateway and its workers yourself. It needs a
 gateway and workers built from Simlock's `main` at
 [6316e10](https://github.com/callstackincubator/simlock/commit/6316e10) or
@@ -140,12 +140,12 @@ later, the first with a lease holder's screen and input.
 
 Turn on **Settings → Labs → Simlock device hosts (alpha)** and **Use devices**
 in Settings → Devices, then choose **Add source → Simlock pool** with an **agent token**
-(`simlock --gateway token create --role agent`). Give each Astrolabe server its own
+(`simlock --gateway token create --role agent`). Give each Almagist server its own
 token: Simlock counts every lease made with one token against the same
 requester, and allows one at a time unless the gateway's
 `lease.maxPerRequester` is raised to the host's **Devices at once**. The token
 leases devices and reaches only its own leases, but commands on a leased device
-run on its worker, so treat it like shell access to your workers. Astrolabe sends it
+run on its worker, so treat it like shell access to your workers. Almagist sends it
 with every request, so use an HTTPS gateway URL, or plain HTTP only over an
 encrypted network such as Tailscale. The gateway
 and workers need `capabilities.stream.enabled` and `capabilities.input.enabled`
@@ -159,13 +159,13 @@ Rotation, appearance, text size, device tools, and screenshots are not offered
 for Simlock devices; agents can still do them through `device_open`. On iOS 27
 simulators, typing on your keyboard does nothing; tap the on-screen keyboard
 instead. Workers must run the same agent-device
-version as Astrolabe (see Device tool updates), and agent-device accepts app installs
+version as Almagist (see Device tool updates), and agent-device accepts app installs
 for a lease only from the folder it was opened from, which `device_open`
 names. A device cannot reach development servers on your machine through
 localhost; use an address its worker can reach.
 
 ## Device tool updates
 
-The connected Astrolabe server manages the device hub and agent tools on its own machine and configured SSH hosts. Required versions install automatically the next time those tools are used. In Settings → Devices, select a version and choose **Check versions** to read installed versions without installing tools or starting devices.
+The connected Almagist server manages the device hub and agent tools on its own machine and configured SSH hosts. Required versions install automatically the next time those tools are used. In Settings → Devices, select a version and choose **Check versions** to read installed versions without installing tools or starting devices.
 
-To receive newer tool versions on a remote environment, update that environment's Astrolabe server. Updating only the browser or mobile app does not update the remote server. An offline host keeps its installed files, but an update needs network access before device support can start; Astrolabe does not fall back to an older version. Reconnect the host and use Retry if installation fails. Existing device and agent-access settings are preserved.
+To receive newer tool versions on a remote environment, update that environment's Almagist server. Updating only the browser or mobile app does not update the remote server. An offline host keeps its installed files, but an update needs network access before device support can start; Almagist does not fall back to an older version. Reconnect the host and use Retry if installation fails. Existing device and agent-access settings are preserved.

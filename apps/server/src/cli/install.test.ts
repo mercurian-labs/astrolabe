@@ -19,15 +19,15 @@ const setup = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-install-" });
-  const runtimeDir = path.join(root, ".astrolabe/runtime");
-  const executable = path.join(runtimeDir, "versions", VERSION, "astrolabe");
+  const runtimeDir = path.join(root, ".almagist/runtime");
+  const executable = path.join(runtimeDir, "versions", VERSION, "almagist");
   yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
   yield* fs.writeFileString(executable, "");
-  const npmPackage = path.join(root, ".npm/_npx/abc/node_modules/@mercurian/astrolabe");
+  const npmPackage = path.join(root, ".npm/_npx/abc/node_modules/almagist");
   yield* fs.makeDirectory(path.join(npmPackage, "bin"), { recursive: true });
   yield* fs.writeFileString(
     path.join(npmPackage, "package.json"),
-    JSON.stringify({ name: "@mercurian/astrolabe", version: VERSION }),
+    JSON.stringify({ name: "almagist", version: VERSION }),
   );
   const binDir = path.join(root, "bin");
   const provide = <A, E, R>(effect: Effect.Effect<A, E, R>, env: NodeJS.ProcessEnv = {}) =>
@@ -40,7 +40,7 @@ const setup = Effect.gen(function* () {
         PATH: "/usr/bin",
         SHELL: "/bin/zsh",
         T3CODE_INSTALL_BIN_DIR: binDir,
-        T3CODE_NPM_LAUNCHER_PATH: path.join(npmPackage, "bin/astrolabe.mjs"),
+        T3CODE_NPM_LAUNCHER_PATH: path.join(npmPackage, "bin/almagist.mjs"),
         ...env,
       }),
     );
@@ -49,19 +49,19 @@ const setup = Effect.gen(function* () {
     npmPackage,
     runtimeDir,
     executable,
-    link: path.join(binDir, "astrolabe"),
+    link: path.join(binDir, "almagist"),
     provide,
   };
 });
 
-it.layer(NodeServices.layer)("astrolabe install", (it) => {
-  it.effect("installs the running runtime, records it, and never replaces another astrolabe", () =>
+it.layer(NodeServices.layer)("almagist install", (it) => {
+  it.effect("installs the running runtime, records it, and never replaces another almagist", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const { root, runtimeDir, executable, link, provide } = yield* setup;
 
-      const older = path.join(runtimeDir, "versions/0.0.1/astrolabe");
+      const older = path.join(runtimeDir, "versions/0.0.1/almagist");
       yield* fs.makeDirectory(path.dirname(link), { recursive: true });
       yield* fs.symlink(older, link);
       const installed = yield* provide(installCli());
@@ -71,23 +71,23 @@ it.layer(NodeServices.layer)("astrolabe install", (it) => {
 
       // A link written through a symlinked Astrolabe home is still ours.
       const alias = path.join(root, "alias");
-      yield* fs.symlink(path.join(root, ".astrolabe"), alias);
+      yield* fs.symlink(path.join(root, ".almagist"), alias);
       yield* fs.remove(link);
-      yield* fs.symlink(path.join(alias, "runtime/versions", VERSION, "astrolabe"), link);
+      yield* fs.symlink(path.join(alias, "runtime/versions", VERSION, "almagist"), link);
       const onPath = yield* provide(installCli(), { PATH: `/usr/bin:${path.join(root, "bin")}/` });
       assert.isTrue(onPath.onPath);
-      // Another astrolabe earlier on PATH still runs first, so `astrolabe` would not run this one.
+      // Another almagist earlier on PATH still runs first, so `almagist` would not run this one.
       const binDir = path.join(root, "bin");
       const otherBin = path.join(root, "other-bin");
       yield* fs.makeDirectory(otherBin);
-      yield* fs.writeFileString(path.join(otherBin, "astrolabe"), "", { mode: 0o755 });
+      yield* fs.writeFileString(path.join(otherBin, "almagist"), "", { mode: 0o755 });
       const installIn = (cwd: string, PATH: string) =>
         provide(installCli().pipe(Effect.provideService(HostProcess.WorkingDirectory, cwd)), {
           PATH,
         });
       const assertShadowed = (result: Effect.Success<ReturnType<typeof installCli>>) => {
         assert.isFalse(result.onPath);
-        assert.equal(result.shadowedBy, path.join(otherBin, "astrolabe"));
+        assert.equal(result.shadowedBy, path.join(otherBin, "almagist"));
         assert.isUndefined(result.pathCommand);
       };
       assertShadowed(yield* provide(installCli(), { PATH: `${otherBin}:${binDir}` }));
@@ -107,30 +107,30 @@ it.layer(NodeServices.layer)("astrolabe install", (it) => {
         assert.isUndefined(installedOnPath.shadowedBy);
       }
       yield* fs.remove(alias);
-      yield* fs.remove(path.join(otherBin, "astrolabe"));
-      yield* fs.makeDirectory(path.join(otherBin, "astrolabe"));
+      yield* fs.remove(path.join(otherBin, "almagist"));
+      yield* fs.makeDirectory(path.join(otherBin, "almagist"));
       const directory = yield* provide(installCli(), {
         PATH: `${otherBin}:${path.join(root, "bin")}`,
       });
       assert.isTrue(directory.onPath);
       assert.isUndefined(directory.shadowedBy);
       const recorded = yield* fs.readFileString(path.join(runtimeDir, "launchers"));
-      assert.equal(recorded, `\n${yield* fs.realPath(path.join(root, "bin"))}/astrolabe\n`);
+      assert.equal(recorded, `\n${yield* fs.realPath(path.join(root, "bin"))}/almagist\n`);
 
       yield* fs.remove(link);
       yield* fs.writeFileString(link, "#!/bin/sh\n");
       const error = yield* provide(installCli()).pipe(Effect.flip);
-      assert.include(error.message, "Another astrolabe is already at");
+      assert.include(error.message, "Another almagist is already at");
       assert.equal(yield* fs.readFileString(link), "#!/bin/sh\n");
 
-      // Only `<version>/astrolabe` is ours, not another program inside a version.
+      // Only `<version>/almagist` is ours, not another program inside a version.
       yield* fs.remove(link);
       yield* fs.symlink(path.join(runtimeDir, "versions/0.0.1/node"), link);
       const sibling = yield* provide(installCli()).pipe(Effect.flip);
-      assert.include(sibling.message, "Another astrolabe is already at");
+      assert.include(sibling.message, "Another almagist is already at");
       // This home's desktop launcher is replaced, as install.sh does.
       yield* fs.remove(link);
-      yield* fs.symlink(path.join(root, ".astrolabe/bin/astrolabe"), link);
+      yield* fs.symlink(path.join(root, ".almagist/bin/almagist"), link);
       yield* provide(installCli());
       assert.equal(yield* fs.readFileString(link), posixLauncherScript(executable));
 
@@ -154,18 +154,18 @@ it.layer(NodeServices.layer)("astrolabe install", (it) => {
       assert.equal(yield* fs.readFileString(link), "#!/bin/sh\necho raced\n");
       yield* fs.remove(link);
 
-      // Windows writes an astrolabe.cmd: only over its own, and only for paths cmd can run.
-      const shim = path.join(root, "bin", "astrolabe.cmd");
+      // Windows writes an almagist.cmd: only over its own, and only for paths cmd can run.
+      const shim = path.join(root, "bin", "almagist.cmd");
       const windows = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
         provide(effect.pipe(Effect.provideService(HostProcess.Platform, "win32")));
       const desktopShim =
         '@echo off\r\nrem Written by T3 Code\r\n"C:\\T3 Code\\T3 Code.exe" "x" %*\r\n';
       yield* fs.writeFileString(shim, desktopShim);
       const foreignShim = yield* windows(installCli()).pipe(Effect.flip);
-      assert.include(foreignShim.message, "Another astrolabe is already at");
+      assert.include(foreignShim.message, "Another almagist is already at");
       assert.equal(yield* fs.readFileString(shim), desktopShim);
-      // A user's wrapper that also runs a managed astrolabe.exe is still theirs.
-      const wrapper = `@echo off\r\nset FOO=1\r\n"${path.join(runtimeDir, "versions/0.0.1/astrolabe.exe")}" %*`;
+      // A user's wrapper that also runs a managed almagist.exe is still theirs.
+      const wrapper = `@echo off\r\nset FOO=1\r\n"${path.join(runtimeDir, "versions/0.0.1/almagist.exe")}" %*`;
       yield* fs.writeFileString(shim, wrapper);
       yield* windows(installCli()).pipe(Effect.flip);
       assert.equal(yield* fs.readFileString(shim), wrapper);
@@ -178,7 +178,7 @@ it.layer(NodeServices.layer)("astrolabe install", (it) => {
       yield* fs.remove(shim);
       yield* fs.writeFileString(
         shim,
-        `@echo off\r\n"${path.join(runtimeDir, "versions/0.0.1/astrolabe.exe")}" %*`,
+        `@echo off\r\n"${path.join(runtimeDir, "versions/0.0.1/almagist.exe")}" %*`,
       );
       const windowsInstalled = yield* windows(installCli());
       assert.equal(yield* fs.readFileString(shim), `@echo off\r\n"${executable}" %*`);
@@ -188,7 +188,7 @@ it.layer(NodeServices.layer)("astrolabe install", (it) => {
         installCli().pipe(
           Effect.provideService(
             HostProcess.ExecutablePath,
-            path.join(runtimeDir, "versions/100%/astrolabe"),
+            path.join(runtimeDir, "versions/100%/almagist"),
           ),
         ),
       ).pipe(Effect.flip);
@@ -197,7 +197,7 @@ it.layer(NodeServices.layer)("astrolabe install", (it) => {
   );
 
   it.effect(
-    "asks npx users without an astrolabe command once per minor release and installs on yes",
+    "asks npx users without an almagist command once per minor release and installs on yes",
     () =>
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
@@ -241,39 +241,39 @@ it.layer(NodeServices.layer)("astrolabe install", (it) => {
         yield* offer(false, { args: ["status", "--json=true"] });
         const globalBin = path.join(root, "global-bin");
         yield* fs.makeDirectory(globalBin);
-        yield* fs.writeFileString(path.join(globalBin, "astrolabe"), "");
-        yield* fs.chmod(path.join(globalBin, "astrolabe"), 0o755);
+        yield* fs.writeFileString(path.join(globalBin, "almagist"), "");
+        yield* fs.chmod(path.join(globalBin, "almagist"), 0o755);
         yield* offer(false, { env: { PATH: globalBin } });
         assert.equal(asked, 0);
         assert.isFalse(yield* fs.exists(link));
 
-        // A directory or non-executable file named `astrolabe` on PATH is not an installed astrolabe.
+        // A directory or non-executable file named `almagist` on PATH is not an installed almagist.
         const dirBin = path.join(root, "dir-bin");
-        yield* fs.makeDirectory(path.join(dirBin, "astrolabe"), { recursive: true });
+        yield* fs.makeDirectory(path.join(dirBin, "almagist"), { recursive: true });
         const nonExecBin = path.join(root, "non-exec-bin");
         yield* fs.makeDirectory(nonExecBin);
-        yield* fs.writeFileString(path.join(nonExecBin, "astrolabe"), "");
+        yield* fs.writeFileString(path.join(nonExecBin, "almagist"), "");
         assert.isFalse(yield* offer(undefined, { env: { PATH: dirBin } }));
         assert.equal(asked, 1);
         assert.isFalse(yield* offer(undefined, { env: { PATH: nonExecBin } }));
         assert.equal(asked, 2);
         asked = 0;
 
-        // A runner's own .bin on PATH, even found through a bare launcher record, is not an installed astrolabe.
+        // A runner's own .bin on PATH, even found through a bare launcher record, is not an installed almagist.
         const npxBin = path.join(npmPackage, "../.bin");
         const pnpmBin = path.join(root, ".cache/pnpm/dlx/abc/node_modules/.bin");
         for (const bin of [npxBin, pnpmBin]) {
           yield* fs.makeDirectory(bin, { recursive: true });
-          yield* fs.writeFileString(path.join(bin, "astrolabe"), "");
-          yield* fs.chmod(path.join(bin, "astrolabe"), 0o755);
+          yield* fs.writeFileString(path.join(bin, "almagist"), "");
+          yield* fs.chmod(path.join(bin, "almagist"), 0o755);
         }
-        yield* fs.writeFileString(path.join(runtimeDir, "launchers"), "astrolabe\n");
+        yield* fs.writeFileString(path.join(runtimeDir, "launchers"), "almagist\n");
         assert.isFalse(yield* offer(undefined, { env: { PATH: `${npxBin}:${pnpmBin}` } }));
         assert.equal(asked, 1);
         assert.isFalse(yield* fs.exists(path.join(runtimeDir, "install-prompt-declined")));
         asked = 0;
 
-        // `service install` is not `astrolabe install`; it still leaves the command unlinked.
+        // `service install` is not `almagist install`; it still leaves the command unlinked.
         yield* offer(false, { args: ["service", "install"] });
         assert.equal(asked, 1);
         yield* offer(false);

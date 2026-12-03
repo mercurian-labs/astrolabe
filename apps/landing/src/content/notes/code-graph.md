@@ -3,7 +3,7 @@ title: Code graph
 pillar: Understanding
 summary: A live graph of the files a thread changed and what they connect to, from folders down to single definitions.
 order: 3
-from: Astrolabe
+from: Almagist
 surfaces: [web, desktop]
 reach: New linked tab → Graph (G), or a file's Open local graph
 walk: [code-graph]

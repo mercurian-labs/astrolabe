@@ -3,7 +3,7 @@ title: Change groups
 pillar: Shipping
 summary: The pull requests and threads that make up one effort, across repositories, with the docs side checked against the code.
 order: 20
-from: Astrolabe
+from: Almagist
 surfaces: [web, desktop, mobile]
 reach: Icon rail → Changes
 walk: [pull-requests]

@@ -46,7 +46,12 @@ import {
   type Ref,
 } from "react";
 
-import { CANVAS_CLIP_TYPE, parseClip, serializeClip } from "./canvasActions";
+import {
+  CANVAS_CLIP_TYPE,
+  LEGACY_CANVAS_CLIP_TYPE,
+  parseClip,
+  serializeClip,
+} from "./canvasActions";
 import { lineDirectionOf, type CanvasHandle, type CanvasPoint } from "./canvasArrange";
 import {
   arrangementEntries,
@@ -332,7 +337,7 @@ function paintProps(item: Parameters<typeof canvasPaint>[0]) {
     ...(dashArray === null ? {} : { "--cv-dash-on": dashArray[0], "--cv-dash-off": dashArray[1] }),
   };
   // A fill its style chose; the tint a colour gives is the stylesheet's.
-  const chosen = item.astrolabe?.style?.fill !== undefined && fill.kind !== "surface";
+  const chosen = item.almagist?.style?.fill !== undefined && fill.kind !== "surface";
   if (chosen && fill.kind === "tint") {
     style["--cv-fill"] = fill.color ?? "var(--muted-foreground)";
     style["--cv-fill-amount"] = `${fill.amount * 100}%`;
@@ -442,7 +447,7 @@ function CodeCard({
 function LinkCard({ node, live }: { readonly node: CanvasLinkNode; readonly live: boolean }) {
   const { host, mode } = useBoard();
   const { url } = node;
-  const caption = node.astrolabe?.caption;
+  const caption = node.almagist?.caption;
   const openable = isOpenableUrl(url);
   if (live && mode === "free" && host.liveLinks === true && /^https?:/i.test(url)) {
     // A page that refuses to be framed stays blank here: only Electron's webview gets past that.
@@ -831,7 +836,7 @@ function SimpleCard({ node }: { readonly node: CanvasNode }) {
     default:
       return (
         <div className="cv-simple-name">
-          {node.type === "link" ? (node.astrolabe?.code?.path ?? node.url) : ""}
+          {node.type === "link" ? (node.almagist?.code?.path ?? node.url) : ""}
         </div>
       );
   }
@@ -993,7 +998,7 @@ const CardNode = memo(function CardNode({
   const live = mode === "fit" || selected;
   const noteFile =
     editing && node.type === "file" && canvasFileKind(node.file) === "note" ? node.file : null;
-  const shape = node.type === "text" ? node.astrolabe?.shape : undefined;
+  const shape = node.type === "text" ? node.almagist?.shape : undefined;
   const sketch = canvasSketchBox(node, paint);
   return (
     <article
@@ -1034,8 +1039,8 @@ const CardNode = memo(function CardNode({
           ) : (
             <FileCard node={node} live={live} />
           )
-        ) : node.astrolabe?.code !== undefined ? (
-          <CodeCard code={node.astrolabe.code} url={node.url} caption={node.astrolabe.caption} />
+        ) : node.almagist?.code !== undefined ? (
+          <CodeCard code={node.almagist.code} url={node.url} caption={node.almagist.caption} />
         ) : (
           <LinkCard node={node} live={live} />
         )}
@@ -1725,7 +1730,7 @@ export function CanvasBoard({
     );
     reads.code.want(
       cards.flatMap((card) => {
-        const code = card.type === "link" ? card.astrolabe?.code : undefined;
+        const code = card.type === "link" ? card.almagist?.code : undefined;
         return code?.repository !== undefined && code.commit !== undefined ? [codeKey(code)] : [];
       }),
     );
@@ -1981,7 +1986,7 @@ export function CanvasBoard({
           ({ ink }) =>
             ink.id === pointsChosen.id &&
             ink.type === "arrow" &&
-            ink.astrolabe?.style?.route !== "elbow",
+            ink.almagist?.style?.route !== "elbow",
         )
       : undefined;
   const points = pointsShape === undefined ? null : pointsChosen;
@@ -2464,7 +2469,10 @@ export function CanvasBoard({
     if (editingTyping(event.target) || !live.editable) return;
     event.preventDefault();
     const at = live.pointer ?? commands.centre;
-    const clip = parseClip(event.clipboardData.getData(CANVAS_CLIP_TYPE));
+    const clip = parseClip(
+      event.clipboardData.getData(CANVAS_CLIP_TYPE) ||
+        event.clipboardData.getData(LEGACY_CANVAS_CLIP_TYPE),
+    );
     if (clip !== null) {
       commands.pasteClip(clip, at);
       return;

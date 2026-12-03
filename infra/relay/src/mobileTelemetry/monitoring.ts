@@ -9,7 +9,7 @@ import { notifierConfig } from "../monitoring.ts";
 import { isPreviewStage } from "../previewStages.ts";
 
 const RUNBOOK_URL =
-  "https://github.com/mercurian-labs/astrolabe/blob/main/docs/operations/05_relay-observability.md#mobile-crashes-and-errors";
+  "https://github.com/mercurian-labs/almagist/blob/main/docs/operations/05_relay-observability.md#mobile-crashes-and-errors";
 
 // A new dataset has none of these fields until a report carries them, and an
 // unknown field fails the whole query, so every one has a default.
@@ -72,7 +72,7 @@ const mobileMonitors: ReadonlyArray<MobileMonitor> = [
   {
     id: "MobileCrashSpikeMonitor",
     severity: "page",
-    name: "Astrolabe mobile: crash spike",
+    name: "Almagist mobile: crash spike",
     description:
       "Crashes (JS and native, each counted once) per 15 min well above the same time over the last 7 days. Usually a bad OTA update or store build: compare app versions on the dashboard.",
     query: ({ logs }) => `${crashes(logs)}\n| summarize crashes = count() by bin_auto(_time)`,
@@ -88,7 +88,7 @@ const mobileMonitors: ReadonlyArray<MobileMonitor> = [
   {
     id: "MobileCrashSpreadMonitor",
     severity: "page",
-    name: "Astrolabe mobile: one crash hitting many installs",
+    name: "Almagist mobile: one crash hitting many installs",
     description:
       "The most widespread crash reached this many installs in an hour. Its message and versions are at the top of the dashboard's Top crashes table.",
     query: ({ logs }) =>
@@ -122,7 +122,7 @@ const mobileMonitors: ReadonlyArray<MobileMonitor> = [
   {
     id: "MobileTelemetryStoppedMonitor",
     severity: "warn",
-    name: "Astrolabe mobile: reports stopped",
+    name: "Almagist mobile: reports stopped",
     description:
       "No startup metrics forwarded in an hour. Every launch sends some, so the relay route, the Axiom token, or the app's endpoint is broken, and crashes go unseen too.",
     query: ({ traces }) =>
@@ -140,7 +140,7 @@ const mobileMonitors: ReadonlyArray<MobileMonitor> = [
   {
     id: "MobileSymbolicationFailingMonitor",
     severity: "warn",
-    name: "Astrolabe mobile: crash stacks not symbolicated",
+    name: "Almagist mobile: crash stacks not symbolicated",
     description:
       "Share of release JS exceptions over 6 h whose stack stayed minified. Map uploads are failing or the relay cannot read them; relay.symbolication.status says which.",
     query: ({ logs }) =>
@@ -312,7 +312,7 @@ export const MobileMonitoring = Effect.fn("MobileMonitoring")(function* (
       return {
         name: relayResourceNameForStage("t3-code-mobile-health", stage),
         owner: "X-AXIOM-EVERYONE",
-        description: `Astrolabe mobile app crashes and errors. Crashes count JS and native once each. Runbook: ${RUNBOOK_URL}`,
+        description: `Almagist mobile app crashes and errors. Crashes count JS and native once each. Runbook: ${RUNBOOK_URL}`,
         refreshTime: 300,
         schemaVersion: 2,
         timeWindowStart: "qr-now-7d",

@@ -67,7 +67,7 @@ anything.
 - [16 · Performance regression checks](./internals/16_performance-regressions.md)
 - [17 · Scripts](./internals/17_scripts.md)
 
-### Astrolabe internals
+### Almagist internals
 
 - [Workspaces sync](./internals/workspaces.md)
 - [Code index](./internals/code-index.md)
@@ -82,5 +82,5 @@ anything.
 - [03 · Release](./operations/03_release.md)
 - [04 · Observability](./operations/04_observability.md)
 - [05 · Relay observability](./operations/05_relay-observability.md)
-- [Astrolabe identity and upstream syncs](./operations/astrolabe-identity.md)
+- [Almagist identity and upstream syncs](./operations/almagist-identity.md)
 - [Release destinations](./operations/release-destinations.md)

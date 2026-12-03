@@ -44,16 +44,16 @@ a speed picker with Standard plus those tiers. A chosen tier is sent as the requ
 use Pi's native session files for resume, rollback, and forks within the same Pi instance. Forks
 preserve the native conversation through the selected turn in the destination workspace.
 Switching providers uses portable conversation context. Extension
-dialogs appear in the Astrolabe composer, and the thread details context window follows Pi's own usage
+dialogs appear in the Almagist composer, and the thread details context window follows Pi's own usage
 reporting while a response streams and after it settles.
 
 Pi skills appear in the composer's `$` menu. This includes user skills and project skills that Pi
 loads for the current workspace; selecting one uses Pi's native skill expansion.
 
 Pi loads its normal user extensions, and project extensions once the folder is trusted in Pi.
-Blocking `select`, `confirm`, `input`, and `editor` dialogs work in Astrolabe. Notifications appear in
+Blocking `select`, `confirm`, `input`, and `editor` dialogs work in Almagist. Notifications appear in
 the work log. Extensions can publish status text near the composer. Terminal titles and generic
-widgets do not have an Astrolabe equivalent.
+widgets do not have an Almagist equivalent.
 
 ## Permission Modes
 

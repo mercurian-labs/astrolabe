@@ -1,4 +1,5 @@
 import {
+  T3_PROJECT_FILE_FALLBACK_NAME,
   T3_PROJECT_FILE_NAME,
   type EnvironmentId,
   type T3ProjectFile,
@@ -20,9 +21,18 @@ export function useT3ProjectFileState(
   environmentId: EnvironmentId,
   cwd: string | null,
 ): T3ProjectFileState {
-  const query = useProjectFileQuery(environmentId, cwd ?? "", T3_PROJECT_FILE_NAME, cwd !== null);
+  const primary = useProjectFileQuery(environmentId, cwd ?? "", T3_PROJECT_FILE_NAME, cwd !== null);
+  // t3.json is read only once almagist.json turns out to be missing.
+  const primaryMissing = !primary.isPending && primary.data === null && primary.readError === null;
+  const fallback = useProjectFileQuery(
+    environmentId,
+    cwd ?? "",
+    T3_PROJECT_FILE_FALLBACK_NAME,
+    cwd !== null && primaryMissing,
+  );
+  const query = primaryMissing ? fallback : primary;
   const contents = query.data && !query.data.truncated ? query.data.contents : null;
-  const isPending = query.isPending;
+  const isPending = primary.isPending || (primaryMissing && fallback.isPending);
   if (contents === null) {
     return {
       status: isPending ? "loading" : "missing",

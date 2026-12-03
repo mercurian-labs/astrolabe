@@ -57,11 +57,11 @@ export function ListSearchToolbar(props: {
   }, [searching, closeSearch, navigation, isTabActive, section]);
   return (
     <AppBar
-      title={gt("Astrolabe")}
+      title={gt("Almagist")}
       titleContent={
         <WorkspaceBrandTitle
           accessibilityLabel={
-            section === "issues" ? gt("Astrolabe, Issues") : gt("Astrolabe, Changes")
+            section === "issues" ? gt("Almagist, Issues") : gt("Almagist, Changes")
           }
           onOpenEnvironments={() => openSettings(navigation, "SettingsEnvironments")}
         />

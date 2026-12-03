@@ -144,7 +144,7 @@ describe("searchSettings", () => {
 
   // The Mobile app row links Astrolabe's store listings once they exist.
   it.skipIf(APP_STORE_URL !== null || GOOGLE_PLAY_URL !== null)(
-    "hides the Mobile app row while Astrolabe has no store listing",
+    "hides the Mobile app row while Almagist has no store listing",
     () => {
       expect(SETTINGS_SEARCH_ITEMS.some((item) => item.id === "mobile-app")).toBe(true);
       expect(searchSettings("App Store")).toEqual([]);

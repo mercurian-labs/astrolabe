@@ -84,7 +84,7 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
     yield* electronDialog.showMessageBox({
       type: "info",
       title: m(msg("You're up to date!")),
-      message: m(msg("Astrolabe {version} is currently the newest version available."), {
+      message: m(msg("Almagist {version} is currently the newest version available."), {
         version: updateState.currentVersion,
       }),
       buttons: [m(msg("OK"))],
@@ -95,9 +95,9 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
       title: m(msg("Update available")),
       message:
         updateState.availableVersion === null
-          ? m(msg("A new version of Astrolabe is available."))
-          : m(msg("Astrolabe {version} is available."), { version: updateState.availableVersion }),
-      detail: m(msg("You're running Astrolabe {version}."), {
+          ? m(msg("A new version of Almagist is available."))
+          : m(msg("Almagist {version} is available."), { version: updateState.availableVersion }),
+      detail: m(msg("You're running Almagist {version}."), {
         version: updateState.currentVersion,
       }),
       buttons: [
@@ -114,8 +114,8 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
       title: m(msg("Update downloading")),
       message:
         updateState.availableVersion === null
-          ? m(msg("A new version of Astrolabe is already downloading."))
-          : m(msg("Astrolabe {version} is already downloading."), {
+          ? m(msg("A new version of Almagist is already downloading."))
+          : m(msg("Almagist {version} is already downloading."), {
               version: updateState.availableVersion,
             }),
       buttons: [m(msg("OK"))],
@@ -127,11 +127,9 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
       title: m(msg("Update ready")),
       message:
         version === null
-          ? m(msg("A new version of Astrolabe is ready to install."))
-          : m(msg("Astrolabe {version} is ready to install."), { version }),
-      detail: m(
-        msg("Astrolabe will restart to install it. Any running tasks will be interrupted."),
-      ),
+          ? m(msg("A new version of Almagist is ready to install."))
+          : m(msg("Almagist {version} is ready to install."), { version }),
+      detail: m(msg("Almagist will restart to install it. Any running tasks will be interrupted.")),
       buttons: [m(msg("Restart", { $context: "button, restarts the app" })), m(msg("Later"))],
       defaultId: 0,
       cancelId: 1,

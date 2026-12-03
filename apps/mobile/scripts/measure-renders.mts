@@ -85,10 +85,10 @@ const connectInspector = Effect.fn("measure.connectInspector")(function* (metro:
   const targets = yield* http
     .get(`${metro}/json/list`)
     .pipe(Effect.flatMap(HttpClientResponse.schemaBodyJson(InspectorTargets)));
-  const target = targets.find((entry) => entry.appId.startsWith("com.mercurian.astrolabe"));
+  const target = targets.find((entry) => entry.appId.startsWith("com.mercurian.almagist"));
   if (!target)
     return yield* new MeasureError({
-      message: `No Astrolabe app is attached to Metro at ${metro}.`,
+      message: `No Almagist app is attached to Metro at ${metro}.`,
     });
   // Expo closes inspector sockets unless Origin matches Metro's advertised URL; pass that URL as --metro.
   const socket = yield* Socket.makeWebSocket(target.webSocketDebuggerUrl, {
@@ -340,11 +340,11 @@ const command = Command.make(
   "measure-renders",
   {
     server: Flag.String("server").pipe(
-      Flag.withDescription("Astrolabe server origin the app is paired with."),
+      Flag.withDescription("Almagist server origin the app is paired with."),
       Flag.withDefault(""),
     ),
     token: Flag.String("token").pipe(
-      Flag.withDescription("Bearer token from `astrolabe auth session issue --token-only`."),
+      Flag.withDescription("Bearer token from `almagist auth session issue --token-only`."),
       Flag.withDefault(""),
     ),
     route: Flag.String("route").pipe(
@@ -354,7 +354,7 @@ const command = Command.make(
       Flag.optional,
     ),
     metro: Flag.String("metro").pipe(Flag.withDefault("http://127.0.0.1:8081")),
-    scheme: Flag.String("scheme").pipe(Flag.withDefault("astrolabe-dev")),
+    scheme: Flag.String("scheme").pipe(Flag.withDefault("almagist-dev")),
     runs: Flag.Int("runs").pipe(Flag.withDefault(3)),
     window: Flag.Int("window").pipe(
       Flag.withDescription("Seconds to record; defaults to 12 for a reply and 6 for --route."),

@@ -1,4 +1,4 @@
-// Astrolabe · drafting · the page's two themes: light while the instrument's sun is up, dark once it
+// Almagist · drafting · the page's two themes: light while the instrument's sun is up, dark once it
 // has set, as macOS's Auto appearance turns, unless the visitor has picked one with the header's
 // switch, which is remembered in this browser. drafting.css holds both palettes under data-theme; this
 // picks one, crossfades at the flip, and hands the prints (relight.js, plate.js) the inks they print in.

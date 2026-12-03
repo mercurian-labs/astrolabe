@@ -1,0 +1,45 @@
+# Maintainer: Mercurian <noreply@almagist.app>
+
+# The self-contained Almagist CLI (Node single executable plus its web client) from
+# mercurian-labs/almagist releases. Not the desktop app; see ../README.md.
+pkgname=almagist-bin
+pkgver=0.1.11
+pkgrel=1
+pkgdesc='Control surface for local coding agents: the Almagist server and CLI'
+arch=('x86_64' 'aarch64')
+url='https://almagist.app'
+license=('MIT')
+depends=('glibc' 'gcc-libs')
+optdepends=('git: projects, worktrees and checkpoints')
+provides=("almagist=$pkgver")
+conflicts=('almagist' 'gist')
+options=('!debug' '!strip')
+
+_stem_x86_64="t3-${pkgver}-linux-x64"
+_stem_aarch64="t3-${pkgver}-linux-arm64"
+source_x86_64=("https://github.com/mercurian-labs/almagist/releases/download/v${pkgver}/${_stem_x86_64}.tar.gz")
+sha256sums_x86_64=('REPLACE_WITH_SHA256')
+source_aarch64=("https://github.com/mercurian-labs/almagist/releases/download/v${pkgver}/${_stem_aarch64}.tar.gz")
+sha256sums_aarch64=('REPLACE_WITH_SHA256')
+
+package() {
+  local stem_var="_stem_${CARCH}"
+  local stem="${!stem_var}"
+
+  install -d "$pkgdir/opt/almagist"
+  cp -a --no-preserve=ownership "$srcdir/$stem/." "$pkgdir/opt/almagist/"
+  chmod -R u=rwX,go=rX "$pkgdir/opt/almagist"
+  chmod 755 "$pkgdir/opt/almagist/almagist"
+
+  # Exec by absolute path: through a symlink, argv0 is the link and the Cursor SDK looks for its
+  # helpers beside it (scripts/install.sh writes the same launcher).
+  install -Dm755 /dev/stdin "$pkgdir/usr/bin/almagist" <<'EOF'
+#!/bin/sh
+exec /opt/almagist/almagist "$@"
+EOF
+  ln -s almagist "$pkgdir/usr/bin/gist"
+
+  install -Dm644 "$srcdir/$stem/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "$srcdir/$stem/LICENSE.node.txt" \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE.node.txt"
+}

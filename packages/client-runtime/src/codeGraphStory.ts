@@ -4,7 +4,7 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
 /**
- * Astrolabe: an `astrolabe_code_graph_show` call's input, read as every client reads it: the
+ * Astrolabe: an `almagist_code_graph_show` call's input, read as every client reads it: the
  * Graph tab draws it (`codeGraphViews.ts`) and the work log names what it showed.
  */
 

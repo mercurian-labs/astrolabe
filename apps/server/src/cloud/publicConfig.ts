@@ -15,7 +15,7 @@ declare const __T3CODE_BUILD_RELAY_CLIENT_OTLP_TRACES_DATASET__: string | undefi
 declare const __T3CODE_BUILD_RELAY_CLIENT_OTLP_TRACES_TOKEN__: string | undefined;
 
 /** Names the CLI on the device approval page. */
-const CLOUD_CLI_CLIENT_ID = "astrolabe-cli";
+const CLOUD_CLI_CLIENT_ID = "almagist-cli";
 
 function validateRelayUrl(value: string) {
   const relayUrl = normalizeSecureRelayUrl(value);
@@ -98,18 +98,18 @@ export function makeRelayUrlConfig(fallback = buildTimeRelayUrl) {
 export const relayUrlConfig = makeRelayUrlConfig();
 
 /**
- * The sign-in pages' origin (app.astrolabe.sh). Overridable so a CLI
+ * The sign-in pages' origin (web.almagist.app). Overridable so a CLI
  * can point at a local cloud stack, which serves plain HTTP on loopback.
  */
 export function makeAuthUrlConfig(fallback = buildTimeAuthUrl) {
   return makePublicValueConfig("T3CODE_AUTH_URL", fallback).pipe(Config.mapEffect(validateAuthUrl));
 }
 
-const NIGHTLY_HOSTED_APP_URL = "https://nightly.app.astrolabe.sh";
+const NIGHTLY_HOSTED_APP_URL = "https://nightly.web.almagist.app";
 
 /**
  * Where agent sign-ins on the remote access address are approved. A nightly build defaults to the
- * nightly hosted app, which ships the same approval page; app.astrolabe.sh serves stable.
+ * nightly hosted app, which ships the same approval page; web.almagist.app serves stable.
  */
 export const agentApprovalAppUrlConfig = makePublicValueConfig(
   "T3CODE_HOSTED_APP_URL",
@@ -170,7 +170,7 @@ function makePublicValueConfig(name: string, fallback: string) {
 
 /**
  * The CLI signs in with Better Auth's device authorization grant, whatever
- * machine it runs on: the user approves a short code at app.astrolabe.sh/device
+ * machine it runs on: the user approves a short code at web.almagist.app/device
  * from any browser. The grant returns a Better Auth session token, which the
  * CLI trades at `/token` for the short-lived relay token every client uses.
  */

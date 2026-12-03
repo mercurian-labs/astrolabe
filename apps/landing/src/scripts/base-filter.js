@@ -5,7 +5,7 @@
 const VIEWS = {
   all: () => true,
   walked: (row) => row.dataset.walked === "true",
-  astrolabe: (row) => row.dataset.from === "Astrolabe",
+  astrolabe: (row) => row.dataset.from === "Almagist",
   mobile: (row) => (row.dataset.surfaces || "").split(" ").includes("mobile"),
 };
 

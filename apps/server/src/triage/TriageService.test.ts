@@ -83,7 +83,7 @@ const makeTriage = (
   });
 
 it.effect.skipIf(TRIAGE_REPOSITORY !== null)(
-  "refuses to prepare a session while Astrolabe has no public repository",
+  "refuses to prepare a session while Almagist has no public repository",
   () =>
     Effect.gen(function* () {
       const triage = yield* Layer.build(TriageService.layer).pipe(

@@ -1,4 +1,4 @@
-// Astrolabe · share cards · the plate (see plate.html for the query).
+// Almagist · share cards · the plate (see plate.html for the query).
 
 import { caption, done, fit, fonts, frame, params } from "./frame.js";
 import { inkPlate } from "./ink.js";
@@ -66,7 +66,7 @@ done(
 
     if (spec.monogram) return;
     const km = terrain.metresPerPixel / 1000 / scale; // kilometres per CSS px
-    caption(card, "tl", params.get("caption") ?? "Fig. 0 · astrolabe.sh");
+    caption(card, "tl", params.get("caption") ?? "Fig. 0 · almagist.app");
     caption(card, "tr", "Beethoven basin · 20.9° S 124.2° W");
     const bar = caption(card, "br", "");
     bar.classList.add("scale");

@@ -4,7 +4,7 @@ import { normalizeSecureRelayUrl } from "@t3tools/shared/relayUrl";
 
 export interface CloudPublicConfig {
   readonly auth: {
-    /** The sign-in pages' origin, e.g. https://app.astrolabe.sh. */
+    /** The sign-in pages' origin, e.g. https://web.almagist.app. */
     readonly url: string | null;
   };
   readonly relay: {

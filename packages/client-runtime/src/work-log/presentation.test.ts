@@ -164,7 +164,7 @@ describe("resolveWorkEntryToolPresentation", () => {
       { caption: "The adapter starts the turn.", focus: ["src/adapter.ts"] },
     ];
     const entry = (input: unknown, toolLifecycleStatus: "inProgress" | "completed") => ({
-      label: "mcp__t3-code__astrolabe_code_graph_show",
+      label: "mcp__t3-code__almagist_code_graph_show",
       itemType: "dynamic_tool" as const,
       toolLifecycleStatus,
       toolData: { input },

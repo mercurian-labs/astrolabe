@@ -3,7 +3,7 @@ title: Links across folders
 pillar: Knowledge
 summary: A link finds its note in any folder of the project, and an ambiguous one is marked instead of guessed.
 order: 11
-from: Astrolabe
+from: Almagist
 surfaces: [web, desktop, mobile]
 reach: "Type [[ in a note"
 walk: [project-docs]

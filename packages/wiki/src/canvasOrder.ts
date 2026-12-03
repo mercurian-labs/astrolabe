@@ -1,5 +1,5 @@
 /**
- * Which of a board's things is on top of which: one order, kept as a key on each at `astrolabe.z`.
+ * Which of a board's things is on top of which: one order, kept as a key on each at `almagist.z`.
  * Sections stack beneath everything else; cards, arrows and drawings share one order above them.
  * Pure, and the phone draws by it too: no array methods newer than its engine has.
  */
@@ -123,8 +123,8 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 /** A file entry's order key, when it has one the board can use. */
 export function canvasOrderKeyOf(raw: unknown): string | undefined {
-  if (!isRecord(raw) || !isRecord(raw.astrolabe)) return undefined;
-  const { z } = raw.astrolabe;
+  if (!isRecord(raw) || !isRecord(raw.almagist)) return undefined;
+  const { z } = raw.almagist;
   return isCanvasOrderKey(z) ? z : undefined;
 }
 
@@ -195,20 +195,20 @@ const contentUnkeyed = (data: Pick<CanvasData, "nodes" | "edges" | "drawings">):
 export const canvasLayerOf = (layer: CanvasLayer): CanvasNode | CanvasEdge | CanvasInk =>
   layer.kind === "card" ? layer.node : layer.kind === "arrow" ? layer.edge : layer.ink;
 
-const layerKey = (layer: CanvasLayer) => canvasLayerOf(layer).astrolabe?.z;
+const layerKey = (layer: CanvasLayer) => canvasLayerOf(layer).almagist?.z;
 
 /** A board's things in the order they're drawn, on screen, in an image and on the phone alike. */
 export function canvasStack(data: Pick<CanvasData, "nodes" | "edges" | "drawings">): CanvasStack {
   return {
-    sections: canvasStackOrder(sectionsUnkeyed(data.nodes), (node) => node.astrolabe?.z),
+    sections: canvasStackOrder(sectionsUnkeyed(data.nodes), (node) => node.almagist?.z),
     content: canvasStackOrder(contentUnkeyed(data), layerKey),
   };
 }
 
-/** The `set-card`, `set-arrow` or `set-drawing` keys that give `raw` the key `z`, its `astrolabe` kept. */
+/** The `set-card`, `set-arrow` or `set-drawing` keys that give `raw` the key `z`, its `almagist` kept. */
 export function canvasOrderKeys(
   raw: Readonly<Record<string, unknown>>,
   z: string,
-): { readonly astrolabe: Record<string, unknown> } {
-  return { astrolabe: { ...(isRecord(raw.astrolabe) ? raw.astrolabe : {}), z } };
+): { readonly almagist: Record<string, unknown> } {
+  return { almagist: { ...(isRecord(raw.almagist) ? raw.almagist : {}), z } };
 }

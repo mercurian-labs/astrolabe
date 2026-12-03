@@ -15,9 +15,9 @@ and the model you picked. Sent messages have a **Copy prompt link** button too.
 You can also write a link by hand:
 
 ```
-https://app.astrolabe.sh/new?prompt=Rate%20my%20swearing
-https://app.astrolabe.sh/new?prompt=Fix%20the%20build&repo=owner/name&provider=codex&model=gpt-5.5
-https://app.astrolabe.sh/new?pr=owner/name/123&prompt=Fix%20the%20failing%20check
+https://web.almagist.app/new?prompt=Rate%20my%20swearing
+https://web.almagist.app/new?prompt=Fix%20the%20build&repo=owner/name&provider=codex&model=gpt-5.5
+https://web.almagist.app/new?pr=owner/name/123&prompt=Fix%20the%20failing%20check
 ```
 
 | Parameter  | Meaning                                                                       |
@@ -32,7 +32,7 @@ Encode the prompt for a URL. In JavaScript, use `encodeURIComponent`.
 
 ## Open a link
 
-On app.astrolabe.sh, the link first asks where to open it: the desktop or mobile app, this browser
+On web.almagist.app, the link first asks where to open it: the desktop or mobile app, this browser
 when it is connected to a machine, or the download page. Select **Remember my choice** to skip
 this step next time.
 
@@ -47,7 +47,7 @@ this step next time.
   worktree. T3 Code checks the code out only after you confirm, because the checkout runs your
   setup script on it.
 
-A thread link with a prompt, such as `https://app.astrolabe.sh/<environment>/<thread>?prompt=…`,
+A thread link with a prompt, such as `https://web.almagist.app/<environment>/<thread>?prompt=…`,
 puts the prompt in that thread's composer. If you already typed a draft there, T3 Code asks
 before it replaces it.
 
@@ -57,8 +57,8 @@ malicious.
 
 ## Share a thread
 
-**Copy thread** copies a link such as `https://app.astrolabe.sh/threads/<environment>/<thread>`. Paste
-it anywhere, such as Slack, a GitHub comment, or your notes. On a phone with Astrolabe installed, it
+**Copy thread** copies a link such as `https://web.almagist.app/threads/<environment>/<thread>`. Paste
+it anywhere, such as Slack, a GitHub comment, or your notes. On a phone with Almagist installed, it
 opens the thread in the app. Elsewhere, opening it asks where to open it, like a prompt link, then
-opens the thread. Only someone connected to the machine that runs the thread can see it. In Astrolabe,
+opens the thread. Only someone connected to the machine that runs the thread can see it. In Almagist,
 a thread link in a message opens the thread in the app.

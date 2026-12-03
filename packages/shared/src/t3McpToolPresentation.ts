@@ -446,58 +446,68 @@ const CURRENT_T3_MCP_TOOLS: Readonly<Record<string, T3McpToolDefinition>> = {
   html_preview: tool(["Preview", "Previewing", "Previewed", "an HTML page"], "html-preview"),
   html_render: tool(["Render", "Rendering", "Rendered", "an HTML page"], "html-render"),
   send_to_user: tool(["Send", "Sending", "Sent", "a message"], "send-to-user"),
-  astrolabe_change_groups: tool(["List", "Listing", "Listed", "change groups"], "wiki-read"),
-  astrolabe_change_group_suggest: tool(
+  almagist_change_groups: tool(["List", "Listing", "Listed", "change groups"], "wiki-read"),
+  almagist_change_group_suggest: tool(
     ["Suggest", "Suggesting", "Suggested", "a change group member"],
     "wiki-amend",
   ),
-  astrolabe_change_group_update: tool(
+  almagist_change_group_update: tool(
     ["Update", "Updating", "Updated", "a change group"],
     "wiki-amend",
   ),
-  astrolabe_project_orient: tool(["Read", "Reading", "Read", "a skill map"], "wiki-read"),
-  astrolabe_project_links: tool(["Read", "Reading", "Read", "project links"], "wiki-read"),
-  astrolabe_project_query: tool(["Query", "Querying", "Queried", "a base"], "wiki-read"),
-  astrolabe_project_transform: tool(
-    ["Change", "Changing", "Changed", "project docs"],
-    "wiki-amend",
-  ),
+  almagist_project_orient: tool(["Read", "Reading", "Read", "a skill map"], "wiki-read"),
+  almagist_project_links: tool(["Read", "Reading", "Read", "project links"], "wiki-read"),
+  almagist_project_query: tool(["Query", "Querying", "Queried", "a base"], "wiki-read"),
+  almagist_project_transform: tool(["Change", "Changing", "Changed", "project docs"], "wiki-amend"),
   // Retired tools, kept so past turns still read as what they did.
-  astrolabe_wiki_list: tool(["List", "Listing", "Listed", "wikis"], "wiki-read"),
-  astrolabe_wiki_read: tool(["Read", "Reading", "Read", "a wiki note"], "wiki-read"),
-  astrolabe_wiki_search: tool(["Search", "Searching", "Searched", "a wiki"], "wiki-read"),
-  astrolabe_wiki_write: tool(["Write", "Writing", "Wrote", "a wiki note"], "wiki-amend"),
-  astrolabe_wiki_orient: tool(["Read", "Reading", "Read", "a wiki skill map"], "wiki-read"),
-  astrolabe_wiki_links: tool(["Read", "Reading", "Read", "wiki links"], "wiki-read"),
-  astrolabe_wiki_query: tool(["Query", "Querying", "Queried", "a wiki base"], "wiki-read"),
-  astrolabe_wiki_change_request: tool(
+  almagist_wiki_list: tool(["List", "Listing", "Listed", "wikis"], "wiki-read"),
+  almagist_wiki_read: tool(["Read", "Reading", "Read", "a wiki note"], "wiki-read"),
+  almagist_wiki_search: tool(["Search", "Searching", "Searched", "a wiki"], "wiki-read"),
+  almagist_wiki_write: tool(["Write", "Writing", "Wrote", "a wiki note"], "wiki-amend"),
+  almagist_wiki_orient: tool(["Read", "Reading", "Read", "a wiki skill map"], "wiki-read"),
+  almagist_wiki_links: tool(["Read", "Reading", "Read", "wiki links"], "wiki-read"),
+  almagist_wiki_query: tool(["Query", "Querying", "Queried", "a wiki base"], "wiki-read"),
+  almagist_wiki_change_request: tool(
     ["Review", "Reviewing", "Reviewed", "a wiki pull request"],
     "wiki-read",
   ),
-  astrolabe_wiki_amend: tool(["Amend", "Amending", "Amended", "a wiki"], "wiki-amend"),
-  astrolabe_wiki_transform: tool(["Amend", "Amending", "Amended", "a wiki"], "wiki-amend"),
-  astrolabe_code_outline: tool(["Outline", "Outlining", "Outlined", "code"], "code-read"),
-  astrolabe_code_find: tool(["Find", "Finding", "Found", "code uses"], "code-read"),
-  astrolabe_code_changes: tool(["Read", "Reading", "Read", "code changes"], "code-read"),
-  astrolabe_code_map: tool(["Map", "Mapping", "Mapped", "code dependencies"], "code-read"),
-  astrolabe_code_diagnostics: tool(
+  almagist_wiki_amend: tool(["Amend", "Amending", "Amended", "a wiki"], "wiki-amend"),
+  almagist_wiki_transform: tool(["Amend", "Amending", "Amended", "a wiki"], "wiki-amend"),
+  almagist_code_outline: tool(["Outline", "Outlining", "Outlined", "code"], "code-read"),
+  almagist_code_find: tool(["Find", "Finding", "Found", "code uses"], "code-read"),
+  almagist_code_changes: tool(["Read", "Reading", "Read", "code changes"], "code-read"),
+  almagist_code_map: tool(["Map", "Mapping", "Mapped", "code dependencies"], "code-read"),
+  almagist_code_diagnostics: tool(
     ["Check", "Checking", "Checked", "code diagnostics"],
     "code-read",
   ),
-  astrolabe_code_definition: tool(["Find", "Finding", "Found", "a definition"], "code-read"),
-  astrolabe_code_references: tool(["Find", "Finding", "Found", "references"], "code-read"),
-  astrolabe_code_graph_show: tool(["Show", "Showing", "Showed", "a code graph"], "code-graph"),
-  astrolabe_canvas_show: tool(["Draw", "Drawing", "Drew", "a canvas"], "canvas"),
-  astrolabe_canvas_keep: tool(["Keep", "Keeping", "Kept", "a canvas"], "wiki-amend"),
+  almagist_code_definition: tool(["Find", "Finding", "Found", "a definition"], "code-read"),
+  almagist_code_references: tool(["Find", "Finding", "Found", "references"], "code-read"),
+  almagist_code_graph_show: tool(["Show", "Showing", "Showed", "a code graph"], "code-graph"),
+  almagist_canvas_show: tool(["Draw", "Drawing", "Drew", "a canvas"], "canvas"),
+  almagist_canvas_keep: tool(["Keep", "Keeping", "Kept", "a canvas"], "wiki-amend"),
 };
 
-// Astrolabe's wiki and change-group tools were `t3_*` until 2026-10-30; older threads still say so.
+// Past threads record Astrolabe's tools as `astrolabe_*` (renamed to `almagist_*`), and the wiki and
+// change-group tools as `t3_*` (until 2026-10-30).
+const LEGACY_T3_MCP_TOOL_NAMES: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.keys(CURRENT_T3_MCP_TOOLS)
+    .filter((name) => name.startsWith("almagist_"))
+    .flatMap((name) => [
+      [name.replace(/^almagist_/, "astrolabe_"), name],
+      ...(/^almagist_(?:wiki|change_group)/.test(name)
+        ? [[name.replace(/^almagist_/, "t3_"), name]]
+        : []),
+    ]),
+);
+
 const T3_MCP_TOOLS: Readonly<Record<string, T3McpToolDefinition>> = {
   ...CURRENT_T3_MCP_TOOLS,
   ...Object.fromEntries(
-    Object.entries(CURRENT_T3_MCP_TOOLS)
-      .filter(([name]) => /^astrolabe_(?:wiki|change_group)/.test(name))
-      .map(([name, definition]) => [name.replace(/^astrolabe_/, "t3_"), definition]),
+    Object.entries(LEGACY_T3_MCP_TOOL_NAMES).map(([legacy, name]) => [
+      legacy,
+      CURRENT_T3_MCP_TOOLS[name]!,
+    ]),
   ),
 };
 
@@ -558,7 +568,8 @@ function parseT3McpToolName(value: string): string | null {
 
 export function resolveT3McpToolId(toolName: string | null | undefined): string | null {
   const name = toolName == null ? null : resolveT3McpToolName(toolName);
-  return name !== null && Object.hasOwn(T3_MCP_TOOLS, name) ? name : null;
+  if (name === null || !Object.hasOwn(T3_MCP_TOOLS, name)) return null;
+  return LEGACY_T3_MCP_TOOL_NAMES[name] ?? name;
 }
 
 type SummaryInput = Readonly<Record<string, unknown>>;

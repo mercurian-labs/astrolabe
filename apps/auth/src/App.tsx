@@ -94,7 +94,7 @@ export function App() {
     return (
       <Page>
         <Heading title="Your account was deleted">
-          Your Astrolabe account and its data are gone, and every device it was signed in on is
+          Your Almagist account and its data are gone, and every device it was signed in on is
           signed out.
         </Heading>
       </Page>

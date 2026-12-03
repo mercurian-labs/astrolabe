@@ -27,11 +27,11 @@ import { connectPairingUrl as connectPairingUrlCommand } from "../connection/onb
 
 const RELAY_REMOVAL_ACCOUNT_NOTE: Record<Discovery.RelayEnvironmentRegistration, string> = {
   registered: msg(
-    "It stays on your Astrolabe account and keeps its host space. Deregister it under Account → Remote access to free it.",
+    "It stays on your Almagist account and keeps its host space. Deregister it under Account → Remote access to free it.",
   ),
-  unregistered: msg("It's no longer on your Astrolabe account."),
+  unregistered: msg("It's no longer on your Almagist account."),
   unknown: msg(
-    "This doesn't change your Astrolabe account. To deregister it there, use Account → Remote access.",
+    "This doesn't change your Almagist account. To deregister it there, use Account → Remote access.",
   ),
 };
 

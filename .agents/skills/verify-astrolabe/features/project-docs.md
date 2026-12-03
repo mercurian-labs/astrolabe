@@ -75,7 +75,7 @@ _selector to confirm on walk_ is described from the code but no test pins it.
   by the Wikis section become Projects tabs. `/settings/wikis` → `/settings/projects`:
   _selector to confirm on walk_.
 - **Agents** (`mcp/toolkits/projectDocs/`): agents edit docs with their own file tools in the
-  thread's folders, and use `astrolabe_project_orient`, `_links`, `_query` and `_transform` for
+  thread's folders, and use `almagist_project_orient`, `_links`, `_query` and `_transform` for
   what file edits can't do. `<workspace_folders>` says per folder how far the provider's tools
   reach (`folderReach` in `contracts/workspaceFolders.ts`). Prove it with a real turn that never
   names the folder.

@@ -429,7 +429,7 @@ const requireAccepted = Effect.fn("requireAccepted")(function* (
       status: submission.status ?? "without a status",
     });
   }
-  yield* Effect.log(`[cli-archive] Notarized astrolabe (${submission.id}).`);
+  yield* Effect.log(`[cli-archive] Notarized almagist (${submission.id}).`);
 });
 
 /** Apple Silicon requires signed binaries; notarization's hardened runtime also requires every native addon signed. */
@@ -481,7 +481,7 @@ export const signMacArchiveContents = Effect.fn("signMacArchiveContents")(functi
     return;
   }
   // notarytool requires an archive; bare executables rely on online tickets because they cannot be stapled.
-  const notarizeZip = path.join(path.dirname(input.executablePath), ".notarize-astrolabe.zip");
+  const notarizeZip = path.join(path.dirname(input.executablePath), ".notarize-almagist.zip");
   yield* runCommand(
     ChildProcess.make("ditto", ["-c", "-k", "--keepParent", input.executablePath, notarizeZip]),
     "ditto (notarization zip)",
@@ -497,7 +497,7 @@ export const signMacArchiveContents = Effect.fn("signMacArchiveContents")(functi
   // The ticket lives with Apple, not in the archive, so the archive bytes are final before approval.
   yield* fs.writeFileString(deferred, submission.id);
   yield* Effect.log(
-    `[cli-archive] Submitted astrolabe for notarization (${submission.id}). Run await-notarization before publishing.`,
+    `[cli-archive] Submitted almagist for notarization (${submission.id}). Run await-notarization before publishing.`,
   );
 });
 
@@ -583,7 +583,7 @@ const signWindowsExecutable = Effect.fn("signWindowsExecutable")(function* (
   yield* stripStaleAuthenticodeEntry(executablePath);
   if ((yield* HostProcess.Platform) !== "win32") {
     yield* signWithJsign(executablePath);
-    yield* Effect.log("[cli-archive] Signed astrolabe.exe (Azure Trusted Signing via jsign).");
+    yield* Effect.log("[cli-archive] Signed almagist.exe (Azure Trusted Signing via jsign).");
     return;
   }
   const quote = (value: string) => `'${value.replaceAll("'", "''")}'`;
@@ -600,9 +600,9 @@ const signWindowsExecutable = Effect.fn("signWindowsExecutable")(function* (
   ].join(" ");
   yield* runCommand(
     ChildProcess.make("pwsh", ["-NoProfile", "-NonInteractive", "-Command", script]),
-    "Invoke-TrustedSigning astrolabe.exe",
+    "Invoke-TrustedSigning almagist.exe",
   );
-  yield* Effect.log("[cli-archive] Signed astrolabe.exe (Azure Trusted Signing).");
+  yield* Effect.log("[cli-archive] Signed almagist.exe (Azure Trusted Signing).");
 });
 
 const buildCliArchive = Effect.fn("buildCliArchive")(function* (input: {
@@ -617,13 +617,13 @@ const buildCliArchive = Effect.fn("buildCliArchive")(function* (input: {
   const path = yield* Path.Path;
   const repoRoot = yield* RepoRoot;
   const serverDir = path.join(repoRoot, "apps/server");
-  const executableName = input.platform === "win" ? "astrolabe.exe" : "astrolabe";
+  const executableName = input.platform === "win" ? "almagist.exe" : "almagist";
   // tsdown suffixes cross-built executables; prefer the exact target over the plain host build.
   const targetKey = `${input.platform === "mac" ? "darwin" : input.platform}-${input.arch}`;
   const targetExecutable = path.join(
     serverDir,
     "dist-exe",
-    `astrolabe-${targetKey}${input.platform === "win" ? ".exe" : ""}`,
+    `almagist-${targetKey}${input.platform === "win" ? ".exe" : ""}`,
   );
   // The unsuffixed executable is valid only for the host platform and architecture.
   const hostPlatform = yield* HostProcess.Platform;
@@ -759,7 +759,7 @@ const command = Command.make(
   },
   (input) => buildCliArchive(input).pipe(Effect.scoped),
 ).pipe(
-  Command.withDescription("Package the astrolabe single-executable into a per-platform archive."),
+  Command.withDescription("Package the almagist single-executable into a per-platform archive."),
   Command.withSubcommands([
     Command.make(
       "await-notarization",

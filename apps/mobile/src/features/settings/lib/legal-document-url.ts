@@ -1,4 +1,4 @@
-const DEFAULT_MARKETING_SITE_URL = "https://astrolabe.sh";
+const DEFAULT_MARKETING_SITE_URL = "https://almagist.app";
 
 function resolveMarketingSiteUrl(override: string | undefined): URL {
   try {

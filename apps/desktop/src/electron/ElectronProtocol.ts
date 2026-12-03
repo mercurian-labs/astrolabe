@@ -13,8 +13,8 @@ import * as Scope from "effect/Scope";
 import * as Electron from "electron";
 
 const DESKTOP_HOST = "app";
-const DESKTOP_PRODUCTION_SCHEME = "astrolabe";
-const DESKTOP_DEVELOPMENT_SCHEME = "astrolabe-dev";
+const DESKTOP_PRODUCTION_SCHEME = "almagist";
+const DESKTOP_DEVELOPMENT_SCHEME = "almagist-dev";
 
 export function getDesktopScheme(isDevelopment: boolean): string {
   return isDevelopment ? DESKTOP_DEVELOPMENT_SCHEME : DESKTOP_PRODUCTION_SCHEME;

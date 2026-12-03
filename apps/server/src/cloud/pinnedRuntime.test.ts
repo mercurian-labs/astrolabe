@@ -62,7 +62,7 @@ const extractingRunner = (fs: FileSystem.FileSystem, path: Path.Path, commands: 
           return yield* Effect.die(`unexpected command ${input.command}`);
         }
         yield* fs
-          .writeFileString(path.join(stagingDir, "astrolabe"), "#!/bin/sh\n")
+          .writeFileString(path.join(stagingDir, "almagist"), "#!/bin/sh\n")
           .pipe(Effect.orDie);
         return {
           stdout: "",
@@ -101,7 +101,7 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
             Effect.orDie,
           ),
       });
-      assert.equal(paths.entryPath, path.join(paths.versionDir, "astrolabe"));
+      assert.equal(paths.entryPath, path.join(paths.versionDir, "almagist"));
       assert.deepEqual(pinnedRuntimeCommand(paths), { command: paths.entryPath, args: [] });
       assert.deepEqual(requests, [
         `https://releases.example/download/v${version}/SHA256SUMS`,
@@ -171,7 +171,7 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
 
   // Once CLI_RELEASE_REPOSITORY is set, the install downloads from it instead.
   it.effect.skipIf(CLI_RELEASE_REPOSITORY !== null)(
-    "downloads nothing while Astrolabe publishes no releases and no mirror is set",
+    "downloads nothing while Almagist publishes no releases and no mirror is set",
     () =>
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
@@ -190,7 +190,7 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
           validate: () => Effect.die("must not validate without a download"),
         }).pipe(Effect.flip);
         assert.instanceOf(error, PinnedRuntimeInstallError);
-        assert.include(error.message, "Astrolabe publishes none yet");
+        assert.include(error.message, "Almagist publishes none yet");
         assert.deepEqual(requests, []);
       }),
   );
@@ -637,12 +637,12 @@ it.layer(NodeServices.layer)("ensurePinnedRuntimeInstalled", (it) => {
   );
 });
 
-it("isVersionExecutable accepts only <version>/astrolabe, never another drive or program", () => {
+it("isVersionExecutable accepts only <version>/almagist, never another drive or program", () => {
   const win32 = NodePath.win32 as unknown as Path.Path;
   assert.isTrue(
-    isVersionExecutable(win32, "C:\\t3\\versions", "C:\\t3\\versions\\1.0.0\\astrolabe.exe"),
+    isVersionExecutable(win32, "C:\\t3\\versions", "C:\\t3\\versions\\1.0.0\\almagist.exe"),
   );
-  assert.isFalse(isVersionExecutable(win32, "C:\\t3\\versions", "D:\\astrolabe.exe"));
+  assert.isFalse(isVersionExecutable(win32, "C:\\t3\\versions", "D:\\almagist.exe"));
   assert.isFalse(
     isVersionExecutable(win32, "C:\\t3\\versions", "C:\\t3\\versions\\1.0.0\\node.exe"),
   );
@@ -677,7 +677,7 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
     ) {
       const directory = path.join(versionsDir, version);
       yield* fs.makeDirectory(directory, { recursive: true });
-      yield* fs.writeFileString(path.join(directory, "astrolabe"), "");
+      yield* fs.writeFileString(path.join(directory, "almagist"), "");
       if (completed === "never") return;
       const sentinel = path.join(directory, ".install-complete");
       yield* fs.writeFileString(sentinel, `${version}\n`);
@@ -717,17 +717,17 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
       yield* fs.makeDirectory(customBinDir);
       // Chained: the launcher reaches its runtime through a second link.
       yield* fs.symlink(
-        path.join(versionsDir, "1.2.0", "astrolabe"),
+        path.join(versionsDir, "1.2.0", "almagist"),
         path.join(baseDir, "alias-t3"),
       );
-      yield* fs.symlink(path.join(baseDir, "alias-t3"), path.join(binDir, "astrolabe"));
+      yield* fs.symlink(path.join(baseDir, "alias-t3"), path.join(binDir, "almagist"));
       yield* fs.symlink(
-        path.join(versionsDir, "1.2.5", "astrolabe"),
-        path.join(customBinDir, "astrolabe"),
+        path.join(versionsDir, "1.2.5", "almagist"),
+        path.join(customBinDir, "almagist"),
       );
       yield* fs.writeFileString(
         path.join(baseDir, "runtime", "launchers"),
-        `${path.join(customBinDir, "astrolabe")}\n`,
+        `${path.join(customBinDir, "almagist")}\n`,
       );
       yield* fs.writeFileString(
         path.join(baseDir, "runtime", "service-state.json"),
@@ -741,13 +741,11 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
       const removed = yield* prunePinnedRuntimes({
         baseDir,
         keep: ["2.0.0"],
-        references: [
-          `ExecStart=${path.join(versionsDir, "1.3.5", "astrolabe")} __service-launcher`,
-        ],
+        references: [`ExecStart=${path.join(versionsDir, "1.3.5", "almagist")} __service-launcher`],
       }).pipe(
         Effect.provideService(
           ProcessRunner.ProcessRunner,
-          lsofRunner(`p42\nftxt\nn${path.join(versionsDir, "1.3.0", "astrolabe")}\n`),
+          lsofRunner(`p42\nftxt\nn${path.join(versionsDir, "1.3.0", "almagist")}\n`),
         ),
         Effect.provideService(HostProcess.Platform, "darwin"),
         Effect.provideService(HostProcess.Environment, { T3CODE_INSTALL_BIN_DIR: binDir }),
@@ -760,7 +758,7 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
       // The launcher found on PATH is remembered for a service that cannot see it.
       assert.equal(
         yield* fs.readFileString(path.join(baseDir, "runtime", "launchers")),
-        `${path.join(customBinDir, "astrolabe")}\n\n${path.join(binDir, "astrolabe")}\n`,
+        `${path.join(customBinDir, "almagist")}\n\n${path.join(binDir, "almagist")}\n`,
       );
       assert.deepEqual((yield* fs.readDirectory(versionsDir)).toSorted(), [
         ".staging-abc",
@@ -840,15 +838,12 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
       const { baseDir, versionsDir } = yield* setup(["1.0.0", "1.1.0"]);
       const binDir = path.join(baseDir, "bin");
       yield* fs.makeDirectory(binDir);
-      yield* fs.symlink(
-        path.join(versionsDir, "1.1.0", "astrolabe"),
-        path.join(binDir, "astrolabe"),
-      );
+      yield* fs.symlink(path.join(versionsDir, "1.1.0", "almagist"), path.join(binDir, "almagist"));
       const ownDir = path.join(versionsDir, "1.0.0");
       if (recorded) {
         yield* fs.writeFileString(
           path.join(baseDir, "runtime", "launchers"),
-          `${path.join(ownDir, "astrolabe")}\n`,
+          `${path.join(ownDir, "almagist")}\n`,
         );
       }
 
@@ -891,12 +886,12 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
         const binDir = path.join(versionsDir, "bin");
         yield* fs.makeDirectory(binDir);
         yield* fs.symlink(
-          path.join(versionsDir, "1.0.0", "astrolabe"),
-          path.join(binDir, "astrolabe"),
+          path.join(versionsDir, "1.0.0", "almagist"),
+          path.join(binDir, "almagist"),
         );
         yield* fs.writeFileString(
           path.join(baseDir, "runtime", "launchers"),
-          `${path.join(binDir, "astrolabe")}\n`,
+          `${path.join(binDir, "almagist")}\n`,
         );
       } else {
         const linkedDir = path.join(via === "linked dir" ? baseDir : versionsDir, "current");
@@ -928,10 +923,7 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
       const { baseDir, versionsDir } = yield* setup(["1.0.0", "1.1.0"]);
       const binDir = path.join(baseDir, "custom-bin");
       yield* fs.makeDirectory(binDir);
-      yield* fs.symlink(
-        path.join(versionsDir, "1.0.0", "astrolabe"),
-        path.join(binDir, "astrolabe"),
-      );
+      yield* fs.symlink(path.join(versionsDir, "1.0.0", "almagist"), path.join(binDir, "almagist"));
       const launchersFile = path.join(baseDir, "runtime", "launchers");
       yield* fs.writeFileString(launchersFile, recorded);
       const prune = (environment: Record<string, string>) =>
@@ -961,7 +953,7 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
       const removed = yield* prune({});
 
       assert.deepEqual(removed, []);
-      assert.isTrue(yield* fs.exists(path.join(versionsDir, "1.0.0", "astrolabe")));
+      assert.isTrue(yield* fs.exists(path.join(versionsDir, "1.0.0", "almagist")));
     }),
   );
 
@@ -970,7 +962,7 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const { baseDir, versionsDir } = yield* setup(["1.0.0", "1.1.0"]);
-      const shim = path.join(baseDir, "astrolabe.cmd");
+      const shim = path.join(baseDir, "almagist.cmd");
       yield* fs.writeFileString(
         shim,
         `@echo off\r\n"${path.join(versionsDir, "1.0.0", "t3.exe").toUpperCase()}" %*`,
@@ -1023,11 +1015,11 @@ it.layer(NodeServices.layer)("prunePinnedRuntimes", (it) => {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
         const { baseDir, versionsDir } = yield* setup(["1.0.0", "1.1.0"]);
-        const entry = path.join(versionsDir, "1.0.0", "astrolabe");
+        const entry = path.join(versionsDir, "1.0.0", "almagist");
         // Multicall coreutils (Ubuntu's uutils) refuse to run renamed, so copy Node instead.
         yield* fs.copyFile(process.execPath, entry);
         yield* fs.chmod(entry, 0o755);
-        const link = path.join(baseDir, "astrolabe");
+        const link = path.join(baseDir, "almagist");
         yield* fs.symlink(entry, link);
         // Its argv names only the link, as with `t3 serve` run from PATH. Removing the link after
         // spawning leaves the process's executable as the only reference.
@@ -1082,15 +1074,15 @@ it.layer(NodeServices.layer)("launcher lookup on PATH", (it) => {
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-launcher-path-" });
       const versionsDir = path.join(root, ".t3", "runtime", "versions");
-      const executable = path.join(versionsDir, "1.0.0", "astrolabe");
+      const executable = path.join(versionsDir, "1.0.0", "almagist");
       yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
       yield* fs.writeFileString(executable, "", { mode: 0o755 });
       const bin = path.join(root, "bin");
       yield* fs.makeDirectory(bin);
-      yield* fs.writeFileString(path.join(bin, "astrolabe"), posixLauncherScript(executable), {
+      yield* fs.writeFileString(path.join(bin, "almagist"), posixLauncherScript(executable), {
         mode: 0o755,
       });
-      const script = yield* fs.realPath(path.join(bin, "astrolabe"));
+      const script = yield* fs.realPath(path.join(bin, "almagist"));
       const missing = path.join(root, "missing");
       const lookup = (searchPath: string) =>
         findPosixLauncher({ launchedAs: executable, versionsDir }).pipe(

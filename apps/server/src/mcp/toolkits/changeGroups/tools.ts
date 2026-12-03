@@ -26,11 +26,11 @@ const RULES =
 // TrimmedNonEmptyString's annotations never reach the advertised schema, so these stay plain.
 const groupId = Schema.NonEmptyString.annotate({
   description:
-    "The group's id, as astrolabe_change_groups shows it: the thread the group started from.",
+    "The group's id, as almagist_change_groups shows it: the thread the group started from.",
 });
 const memberKey = Schema.NonEmptyString.annotate({
   description:
-    "A pull request's or a thread's key, as astrolabe_change_groups shows it: `pr:<host>/<owner>/<repo>#<number>` or `thread:<threadId>`.",
+    "A pull request's or a thread's key, as almagist_change_groups shows it: `pr:<host>/<owner>/<repo>#<number>` or `thread:<threadId>`.",
 });
 
 export const ChangeGroupSummary = Schema.Struct({
@@ -69,14 +69,14 @@ export const ChangeGroupSummary = Schema.Struct({
   ),
 });
 
-const ChangeGroupsTool = Tool.make("astrolabe_change_groups", {
+const ChangeGroupsTool = Tool.make("almagist_change_groups", {
   ...shared,
   description: `List this environment's change groups: each group's members (code and documentation, with why each is there), the threads working on it (with why each is there), and its state. Pass groupId to read one group in full instead, as a change group the user attached says to: each member's branches, state, checks and link, and its threads. ${RULES}`,
   parameters: Schema.Struct({
     groupId: Schema.optional(
       Schema.NonEmptyString.annotate({
         description:
-          "Read this one group: its id, as an attached change group or astrolabe_change_groups shows it. Leave out to list every group.",
+          "Read this one group: its id, as an attached change group or almagist_change_groups shows it. Leave out to list every group.",
       }),
     ),
     memberKeys: Schema.optional(
@@ -94,7 +94,7 @@ const ChangeGroupsTool = Tool.make("astrolabe_change_groups", {
   .annotate(Tool.Readonly, true)
   .annotate(Tool.Destructive, false);
 
-const ChangeGroupSuggestTool = Tool.make("astrolabe_change_group_suggest", {
+const ChangeGroupSuggestTool = Tool.make("almagist_change_group_suggest", {
   ...shared,
   description:
     "Suggest a pull request or a thread for a group, with one sentence on why it is part of the same effort. A person accepts or dismisses it; a dismissed suggestion is not suggested again.",
@@ -109,10 +109,10 @@ const ChangeGroupSuggestTool = Tool.make("astrolabe_change_group_suggest", {
   .annotate(Tool.Destructive, false)
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
-const ChangeGroupUpdateTool = Tool.make("astrolabe_change_group_update", {
+const ChangeGroupUpdateTool = Tool.make("almagist_change_group_update", {
   ...shared,
   description:
-    "Add a pull request or a thread to a group, or take one out, as a coordinator builds its group on purpose. Prefer astrolabe_change_group_suggest when the person should decide.",
+    "Add a pull request or a thread to a group, or take one out, as a coordinator builds its group on purpose. Prefer almagist_change_group_suggest when the person should decide.",
   parameters: Schema.Struct({
     groupId,
     action: Schema.Literals(["add", "remove"]).annotate({

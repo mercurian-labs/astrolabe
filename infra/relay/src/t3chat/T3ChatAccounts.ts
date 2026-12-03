@@ -35,7 +35,7 @@ export class T3ChatRequestFailed extends Schema.TaggedError<T3ChatRequestFailed>
 }
 
 /**
- * Upstream's bridge to T3 Chat accounts and plan-based tunnel caps. Astrolabe's relay has no
+ * Upstream's bridge to T3 Chat accounts and plan-based tunnel caps. Almagist's relay has no
  * T3 Chat link (it would send the account's email to t3.chat), so the service is never available.
  */
 export class T3ChatAccounts extends Context.Service<

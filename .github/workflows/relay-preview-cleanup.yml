@@ -23,7 +23,7 @@ permissions:
 jobs:
   cleanup_pr:
     name: Tear down relay preview
-    # Astrolabe: off. Relay preview stages need upstream's preview infrastructure and secrets.
+    # Almagist: off. Relay preview stages need upstream's preview infrastructure and secrets.
     if: false
     # Job-level so that events which skip this job, such as a closed PR without
     # the label, never take the group's pending slot. GitHub replaces a pending
@@ -94,7 +94,7 @@ jobs:
 
   list_closed_previews:
     name: List closed relay previews
-    # Astrolabe: off. Relay preview stages need upstream's preview infrastructure and secrets.
+    # Almagist: off. Relay preview stages need upstream's preview infrastructure and secrets.
     if: false
     runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 10
@@ -119,7 +119,7 @@ jobs:
   sweep_pr:
     name: Retry teardown for PR ${{ matrix.number }}
     needs: list_closed_previews
-    # Astrolabe: off. Relay preview stages need upstream's preview infrastructure and secrets.
+    # Almagist: off. Relay preview stages need upstream's preview infrastructure and secrets.
     if: false
     runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 30

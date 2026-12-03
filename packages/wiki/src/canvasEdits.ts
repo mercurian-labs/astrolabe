@@ -13,6 +13,7 @@ import {
   canvasOrderKeys,
   canvasOrderKeysBetween,
   canvasStack,
+  canvasUpgraded,
   parseCanvas,
   serializeCanvas,
   type CanvasBounds,
@@ -251,7 +252,7 @@ const presetOf = (color: CanvasEditColor) => CANVAS_PRESETS[color] ?? color;
 
 /** An agent's route, in the style a board reads; curved is what an arrow has without one. */
 const routed = (route: CanvasRoute | undefined) =>
-  route === undefined || route === "curved" ? {} : { astrolabe: { style: { route } } };
+  route === undefined || route === "curved" ? {} : { almagist: { style: { route } } };
 
 const given = (list: unknown): unknown[] => (Array.isArray(list) ? [...list] : []);
 
@@ -301,20 +302,20 @@ export type CanvasStylePatch = {
 
 /**
  * The `set-card`, `set-arrow` or `set-drawing` keys that put `patch` into what `raw` holds as its
- * style: the rest of its `astrolabe` (a shape, a code card's code) and what this version doesn't
- * know are kept, and an emptied style or `astrolabe` goes.
+ * style: the rest of its `almagist` (a shape, a code card's code) and what this version doesn't
+ * know are kept, and an emptied style or `almagist` goes.
  */
 export function canvasStyleKeys(
   raw: Readonly<Record<string, unknown>>,
   patch: CanvasStylePatch,
-): { readonly astrolabe: Raw | null } {
-  const astrolabe = isRecord(raw.astrolabe) ? raw.astrolabe : {};
+): { readonly almagist: Raw | null } {
+  const almagist = isRecord(raw.almagist) ? raw.almagist : {};
   const style = Object.entries(patch).reduce<Raw>(
     (kept, [key, value]) => withKey(kept, key, value ?? null),
-    isRecord(astrolabe.style) ? astrolabe.style : {},
+    isRecord(almagist.style) ? almagist.style : {},
   );
-  const next = withKey(astrolabe, "style", Object.keys(style).length === 0 ? null : style);
-  return { astrolabe: Object.keys(next).length === 0 ? null : next };
+  const next = withKey(almagist, "style", Object.keys(style).length === 0 ? null : style);
+  return { almagist: Object.keys(next).length === 0 ? null : next };
 }
 
 export interface CanvasHandOutcome {
@@ -329,9 +330,10 @@ export interface CanvasHandOutcome {
  * same on the server and in the client that drew them, so what lands is what was shown.
  */
 export function applyCanvasHandEdits(
-  document: unknown,
+  file: unknown,
   edits: ReadonlyArray<CanvasHandEdit>,
 ): CanvasHandOutcome {
+  const document = canvasUpgraded(file);
   if (!isRecord(document)) throw new CanvasEditError("This file doesn't hold a canvas.");
   let nodes = given(document.nodes);
   let edges = given(document.edges);
@@ -404,7 +406,7 @@ export function applyCanvasHandEdits(
     return end;
   };
 
-  let astrolabe = isRecord(document.astrolabe) ? document.astrolabe : undefined;
+  let almagist = isRecord(document.almagist) ? document.almagist : undefined;
   // Read only once an edit is about drawings, so a board without any writes none. Like cards,
   // a removal leaves a hole, and places are counted again only when something is put back.
   const ink: {
@@ -413,7 +415,7 @@ export function applyCanvasHandEdits(
     at: Map<string, number> | null;
     on: Map<unknown, number[]> | null;
   } = { list: null, holes: 0, at: null, on: null };
-  const drawingList = () => (ink.list ??= given(astrolabe?.drawings));
+  const drawingList = () => (ink.list ??= given(almagist?.drawings));
   const drawingCount = () => drawingList().length - ink.holes;
   const drawingAt = (id: string) => {
     const position = (ink.at ??= placesIn(drawingList(), "drawing")).get(id);
@@ -487,7 +489,7 @@ export function applyCanvasHandEdits(
     (top ??= highestKey([
       ...nodes.filter((raw) => isRecord(raw) && raw.type !== "group"),
       ...edges,
-      ...(ink.list ?? given(astrolabe?.drawings)),
+      ...(ink.list ?? given(almagist?.drawings)),
     ]));
   const fresh = (raw: Raw, section: boolean): Raw => {
     const below = section ? null : topKey();
@@ -543,13 +545,13 @@ export function applyCanvasHandEdits(
         break;
       }
       case "set-stories": {
-        others.push({ op: "set-stories", stories: given(astrolabe?.stories) });
+        others.push({ op: "set-stories", stories: given(almagist?.stories) });
         const kept = withKey(
-          astrolabe ?? {},
+          almagist ?? {},
           "stories",
           edit.stories.length === 0 ? null : edit.stories,
         );
-        astrolabe = Object.keys(kept).length === 0 ? undefined : kept;
+        almagist = Object.keys(kept).length === 0 ? undefined : kept;
         break;
       }
       case "move":
@@ -612,7 +614,7 @@ export function applyCanvasHandEdits(
         const stored = raw.id ?? edit.card;
         for (const arrow of arrowIndex().get(stored) ?? []) removeArrow(arrow);
         // A drawn arrow on it goes too, as its arrows do.
-        if (astrolabe?.drawings !== undefined || ink.list !== null) {
+        if (almagist?.drawings !== undefined || ink.list !== null) {
           for (const at of anchoredOn().get(stored) ?? []) {
             if (anchoredTo(drawingList()[at], stored)) removeDrawing(at);
           }
@@ -662,15 +664,15 @@ export function applyCanvasHandEdits(
   closeHoles();
   closeInkHoles();
   if (ink.list !== null) {
-    const kept = withKey(astrolabe ?? {}, "drawings", ink.list.length === 0 ? null : ink.list);
-    astrolabe = Object.keys(kept).length === 0 ? undefined : kept;
+    const kept = withKey(almagist ?? {}, "drawings", ink.list.length === 0 ? null : ink.list);
+    almagist = Object.keys(kept).length === 0 ? undefined : kept;
   }
   // Obsidian stacks by the list alone, so a new order puts the list in it too.
-  const sorted = reordered ? stackedNodes(nodes, edges, astrolabe?.drawings) : null;
+  const sorted = reordered ? stackedNodes(nodes, edges, almagist?.drawings) : null;
   const unsorted = sorted === null ? [] : [sorted.inverse];
   if (sorted !== null) nodes = sorted.nodes;
   restored.sort((a, b) => (a.at ?? 0) - (b.at ?? 0));
-  const rest = withKey({ ...document, nodes, edges }, "astrolabe", astrolabe ?? null);
+  const rest = withKey({ ...document, nodes, edges }, "almagist", almagist ?? null);
   inkRestored.sort((a, b) => (a.at ?? 0) - (b.at ?? 0));
   return {
     document: rest,
@@ -689,9 +691,9 @@ function highestKey(raws: ReadonlyArray<unknown>): string | null {
 }
 
 function withoutOrderKey(raw: Raw): Raw {
-  if (!isRecord(raw.astrolabe) || !("z" in raw.astrolabe)) return raw;
-  const astrolabe = withKey(raw.astrolabe, "z", null);
-  return withKey(raw, "astrolabe", Object.keys(astrolabe).length === 0 ? null : astrolabe);
+  if (!isRecord(raw.almagist) || !("z" in raw.almagist)) return raw;
+  const almagist = withKey(raw.almagist, "z", null);
+  return withKey(raw, "almagist", Object.keys(almagist).length === 0 ? null : almagist);
 }
 
 /**
@@ -706,7 +708,7 @@ function stackedNodes(
   if (!nodes.some((raw) => canvasOrderKeyOf(raw) !== undefined)) return null;
   const ids = nodes.map((raw) => (isRecord(raw) && typeof raw.id === "string" ? raw.id : ""));
   if (ids.includes("") || new Set(ids).size !== ids.length) return null;
-  const { sections, content } = canvasStack(canvasData({ nodes, edges, astrolabe: { drawings } }));
+  const { sections, content } = canvasStack(canvasData({ nodes, edges, almagist: { drawings } }));
   const rank = new Map<string, number>();
   for (const node of sections) rank.set(node.id, rank.size);
   for (const layer of content) if (layer.kind === "card") rank.set(layer.node.id, rank.size);
@@ -813,7 +815,7 @@ function replay(file: string, source: string, edits: ReadonlyArray<CanvasEdit>, 
   };
   let drawings: unknown[] | null = null;
   const drawingsNow = () =>
-    (drawings ??= given(isRecord(document.astrolabe) ? document.astrolabe.drawings : undefined));
+    (drawings ??= given(isRecord(document.almagist) ? document.almagist.drawings : undefined));
   let nodesReordered = false;
   let drawingsKeyed = false;
   // Once a board keeps an order, what an agent adds goes on top of it, as a person's does.
@@ -832,7 +834,7 @@ function replay(file: string, source: string, edits: ReadonlyArray<CanvasEdit>, 
     canvasData({
       nodes: nodes.filter((node) => node !== undefined),
       edges: edges.filter((edge) => edge !== undefined),
-      astrolabe: { drawings: drawingsNow() },
+      almagist: { drawings: drawingsNow() },
     });
   const order = (edit: Extract<CanvasStructureEdit, { op: "order" }>) => {
     const places = [edit.layer, edit.above, edit.below].filter((place) => place !== undefined);
@@ -960,11 +962,11 @@ function replay(file: string, source: string, edits: ReadonlyArray<CanvasEdit>, 
               ? text === undefined &&
                 path === undefined &&
                 subpath === undefined &&
-                !isRecord(raw.astrolabe)
+                !isRecord(raw.almagist)
               : raw.type === "file" && text === undefined && url === undefined;
         if (!fits) {
           throw new CanvasEditError(
-            raw.type === "link" && isRecord(raw.astrolabe)
+            raw.type === "link" && isRecord(raw.almagist)
               ? `Card "${edit.card}" is pinned to code at a commit, so it can't be edited: remove it and add another.`
               : `Card "${edit.card}" is a ${String(raw.type)} card, which that doesn't apply to: remove it and add another, or set its label.`,
           );
@@ -1097,27 +1099,27 @@ function replay(file: string, source: string, edits: ReadonlyArray<CanvasEdit>, 
   }
 
   // A drawn arrow on a removed card goes with it, as a person's removal takes it.
-  let astrolabe = document.astrolabe;
-  if (isRecord(astrolabe) && (removed.size > 0 || drawingsKeyed)) {
+  let almagist = document.almagist;
+  if (isRecord(almagist) && (removed.size > 0 || drawingsKeyed)) {
     const list = drawingsNow();
     const goes = (raw: unknown) =>
       isRecord(raw) && [raw.from, raw.to].some((end) => isRecord(end) && removed.has(end.node));
     const kept = list.filter((raw) => !goes(raw));
     if (kept.length < list.length || drawingsKeyed) {
-      const next = withKey(astrolabe, "drawings", kept.length === 0 ? null : kept);
-      astrolabe = Object.keys(next).length === 0 ? undefined : next;
+      const next = withKey(almagist, "drawings", kept.length === 0 ? null : kept);
+      almagist = Object.keys(next).length === 0 ? undefined : next;
     }
   }
   const shown = nodes.filter((node) => node !== undefined);
   const edgesShown = edges.filter((edge) => edge !== undefined);
-  const drawnNow = isRecord(astrolabe) ? astrolabe.drawings : undefined;
+  const drawnNow = isRecord(almagist) ? almagist.drawings : undefined;
   return {
     // The serializer leaves out a key whose value is undefined.
     source: serializeCanvas({
       ...document,
       nodes: (nodesReordered ? stackedNodes(shown, edgesShown, drawnNow)?.nodes : null) ?? shown,
       edges: edgesShown,
-      astrolabe,
+      almagist,
     }),
     cards: Object.fromEntries([...refs].filter(([, id]) => nodeAt.has(id))),
     notes,
@@ -1304,7 +1306,7 @@ export function canvasOrderChanges(
   const wanted = new Set(picked.map(refKey));
   const sections = stack.sections.map((node): StackEntry => ({
     ref: { kind: "card", id: node.id },
-    z: node.astrolabe?.z,
+    z: node.almagist?.z,
     bounds: node,
   }));
   const content = stack.content.map((layer): StackEntry => {
@@ -1315,7 +1317,7 @@ export function canvasOrderChanges(
         : layer.kind === "arrow"
           ? arrowBox(layer.edge, nodes)
           : canvasInkBounds(layer.ink, nodes);
-    return { ref: { kind: layer.kind, id: item.id }, z: item.astrolabe?.z, bounds };
+    return { ref: { kind: layer.kind, id: item.id }, z: item.almagist?.z, bounds };
   });
   return [sections, content].flatMap((band) => {
     const moved = movedBand(band, wanted, move);
@@ -1333,7 +1335,7 @@ export function canvasOrderEdits(
     card: new Map(canvasEntries(file.nodes, "node").map(({ id, raw }) => [id, raw])),
     arrow: new Map(canvasEntries(file.edges, "edge").map(({ id, raw }) => [id, raw])),
     drawing: new Map(
-      canvasEntries(isRecord(file.astrolabe) ? file.astrolabe.drawings : undefined, "drawing").map(
+      canvasEntries(isRecord(file.almagist) ? file.almagist.drawings : undefined, "drawing").map(
         ({ id, raw }) => [id, raw],
       ),
     ),

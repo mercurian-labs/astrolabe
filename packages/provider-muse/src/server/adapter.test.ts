@@ -459,7 +459,7 @@ describe("MuseAdapterV2", () => {
       // Muse joins input parts with no separator, so the instructions must end their own line.
       const parts = turns(fake)[0]!.params.input as ReadonlyArray<{ readonly text?: string }>;
       assert.match(
-        parts.find((part) => part.text?.includes("Astrolabe project docs"))!.text!,
+        parts.find((part) => part.text?.includes("Almagist project docs"))!.text!,
         /\n\n$/,
       );
     }).pipe(Effect.scoped, Effect.provide(testLayer)),

@@ -76,7 +76,7 @@ export function SidebarFolderDrop(props: { children: ReactNode }) {
         stackedThreadToast({
           type: "error",
           title: gt('Could not add "{name}"', { name: folder.name }),
-          description: response?.message ?? gt("Astrolabe could not read the folder's path."),
+          description: response?.message ?? gt("Almagist could not read the folder's path."),
         }),
       );
     }

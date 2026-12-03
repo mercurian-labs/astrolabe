@@ -269,7 +269,7 @@ export function canvasInkArrowLine(
   const skip = [ink.from, ink.to].flatMap((end) => ("node" in end ? [end.node] : []));
   return canvasArrowLine(
     `drawing:${ink.id}`,
-    ink.astrolabe?.style?.route,
+    ink.almagist?.style?.route,
     lineEnd(ink.from, from, rects, fromHead),
     lineEnd(ink.to, to, rects, toHead),
     canvasInkBends(ink),

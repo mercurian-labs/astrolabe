@@ -6,7 +6,7 @@ and the focus bar. The product's name reads Astrolabe everywhere a person sees i
 including server and provider messages, and the hosted relay service is called
 **Remote access**. The rules for what is renamed and what keeps upstream's
 spelling live in
-[docs/operations/astrolabe-identity.md](../../../../docs/operations/astrolabe-identity.md).
+[docs/operations/almagist-identity.md](../../../../docs/operations/almagist-identity.md).
 
 ## Sub-features
 
@@ -33,7 +33,7 @@ spelling live in
   tools and system notifications (`WorkEntryIcon` in `components/chat/TimelineToolActivityIcon.tsx`).
 - **Visible names**: client, server and provider text says Astrolabe, and the
   relay service is Remote access. The allowed exceptions (the "T3 Code" theme card and a few
-  more) are listed in `docs/operations/astrolabe-identity.md`; judge grep hits against that
+  more) are listed in `docs/operations/almagist-identity.md`; judge grep hits against that
   list, not this one. Upstream's app-store links are hidden, not kept (`branding.ts` sets
   them to null). What users add and run threads in is a **project** everywhere; "repository"
   means the git repository only.
@@ -51,10 +51,9 @@ Mercurian, then T3 Code, and leave out Iris. Focus bar color: Appearance →
 **Create theme** (or a card's **Duplicate**) opens the theme editor → turn on
 **Advanced** if it is off → Brand & content → **Focus bar**.
 
-Branding: the wordmark on the boot screen and the welcome wizard, then the
-monogram tile heading the icon rail (`[data-app-rail-mark]`). The sidebar's
-title-bar row holds no wordmark, and narrow windows (under 768px) have no rail,
-so their chrome shows no mark.
+Branding: the Almagist wordmark on the boot screen, the welcome wizard and the
+sidebar's title-bar row (`[data-sidebar-brand]`), which narrow windows (under
+768px) hide, so their chrome shows no mark. The icon rail holds no mark.
 
 ## Driving it with the Browser panel
 
@@ -88,10 +87,9 @@ returns that button, its `backgroundColor` is not transparent, and its
 `--brand-rust` `#a0492a`). Reading `--pivot` alone does not prove the dot
 paints, so save a screenshot of the button.
 
-The rail monogram is aria-hidden mask spans, absent from the accessibility
-snapshot. On a window 768px or wider, `elementFromPoint` at the centre of
-`nav[aria-label="Sections"] [data-app-rail-mark]` lands inside it, and its rust
-layer (`[data-app-rail-mark] > span > span:last-child`) has a `backgroundColor`
+The header wordmark is aria-hidden mask spans inside a link named for the product. On a window
+768px or wider, `elementFromPoint` at the centre of `[data-sidebar-brand]` lands inside it, and
+its rust layer (`[data-sidebar-brand] > span > span:last-child`) has a `backgroundColor`
 of `rgb(160, 73, 42)` and a `maskImage` (in dev Vite inlines the small rust layer as a
 `data:image/svg+xml` URI, so don't match on its file name).
 `document.title` contains "Astrolabe".

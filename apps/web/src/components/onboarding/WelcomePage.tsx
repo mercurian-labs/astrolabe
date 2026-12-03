@@ -138,7 +138,7 @@ export function WelcomePage({
     environments.find((environment) => environment.environmentId === environmentId)?.label ??
     gt("this computer");
   const agentReady = useWelcomeAgents(environmentId).readyCount > 0;
-  // The phone and `astrolabe` on PATH belong to the primary computer, so only it offers them.
+  // The phone and `almagist` on PATH belong to the primary computer, so only it offers them.
   const isPrimary = usePrimaryEnvironmentId() === environmentId;
   // The same access Settings → Sharing & access checks.
   const canReadRelay = useEnvironmentScope(environmentId, AuthRelayReadScope);
@@ -278,9 +278,9 @@ export function WelcomePage({
         {isElectron ? <WorkspacePageHeader electron /> : null}
         <div className="min-h-0 flex-1 overflow-y-auto scrollbar-gutter-both">
           <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-6 pt-12 pb-8 sm:pt-20">
-            <AstrolabeWordmark small label={gt("Astrolabe")} className="mb-8 h-6 self-start" />
+            <AstrolabeWordmark small label={gt("Almagist")} className="mb-8 h-7 self-start" />
             <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-              <T>Welcome to Astrolabe</T>
+              <T>Welcome to Almagist</T>
             </h1>
             <p className="mt-1.5 text-sm text-muted-foreground">
               <T>
@@ -957,7 +957,7 @@ function PhoneSection({
             <SmartphoneIcon className="size-4" />
           </RowIcon>
           <span className="min-w-0 flex-1 text-sm font-medium text-foreground">
-            <T>Use Astrolabe on your phone</T>
+            <T>Use Almagist on your phone</T>
           </span>
           <CollapsibleTrigger render={<Button variant="ghost-muted" size="xs" />}>
             {open ? gt("Hide") : gt("Set up")}
@@ -983,7 +983,7 @@ function PhoneSection({
                 size={124}
                 level="M"
                 marginSize={2}
-                title={gt("Astrolabe app for iPhone and Android")}
+                title={gt("Almagist app for iPhone and Android")}
               />
             </div>
           </div>
@@ -1077,10 +1077,10 @@ function PhoneConnectLink({ environmentId }: { readonly environmentId: Environme
   return (
     <>
       <p className="text-sm text-foreground">
-        <T>Sign in to Astrolabe here, then in the app with the same account.</T>
+        <T>Sign in to Almagist here, then in the app with the same account.</T>
       </p>
       <Button variant="outline" size="xs" disabled={!isLoaded} onClick={openAuthPrompt}>
-        <T>Sign in to Astrolabe</T>
+        <T>Sign in to Almagist</T>
       </Button>
     </>
   );
@@ -1959,7 +1959,7 @@ function ImportRowMeta({
   );
 }
 
-/** The desktop app links `astrolabe` on a fresh install; this puts its folder on PATH if not. */
+/** The desktop app links `almagist` on a fresh install; this puts its folder on PATH if not. */
 function CliPathSetup() {
   const { state, busy, run } = useDesktopCliCommand();
   const setup = state?.pathSetup;
@@ -1973,11 +1973,11 @@ function CliPathSetup() {
         {setup.added ? (
           <T>
             Added to <Var>{setup.file}</Var>. Open a new terminal to use{" "}
-            <code className="font-mono">astrolabe</code>.
+            <code className="font-mono">almagist</code>.
           </T>
         ) : (
           <T>
-            Use <code className="font-mono">astrolabe</code> from any terminal. Adds one line to{" "}
+            Use <code className="font-mono">almagist</code> from any terminal. Adds one line to{" "}
             <Var>{setup.file}</Var>.
           </T>
         )}

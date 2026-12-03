@@ -6,8 +6,8 @@ on:
       - "v*.*.*"
       - "!v*-nightly.*"
       - "!v*-preview.*"
-  # Astrolabe: no `schedule:` trigger. Upstream cuts a nightly every 30 minutes
-  # when main has changed; Astrolabe releases only on a tag push or a manual
+  # Almagist: no `schedule:` trigger. Upstream cuts a nightly every 30 minutes
+  # when main has changed; Almagist releases only on a tag push or a manual
   # dispatch. The `schedule` checks below stay so restoring the cron is enough.
   workflow_dispatch:
     inputs:
@@ -54,7 +54,7 @@ jobs:
   # without it and checks the variable itself.
   resolve_commit:
     name: Resolve release commit
-    if: github.repository == 'mercurian-labs/astrolabe'
+    if: github.repository == 'mercurian-labs/almagist'
     runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 5
     outputs:
@@ -205,7 +205,7 @@ jobs:
             echo "release_channel=stable" >> "$GITHUB_OUTPUT"
             echo "version=$version" >> "$GITHUB_OUTPUT"
             echo "tag=v$version" >> "$GITHUB_OUTPUT"
-            echo "name=Astrolabe v$version" >> "$GITHUB_OUTPUT"
+            echo "name=Almagist v$version" >> "$GITHUB_OUTPUT"
             echo "cli_dist_tag=latest" >> "$GITHUB_OUTPUT"
             if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
               echo "is_prerelease=false" >> "$GITHUB_OUTPUT"
@@ -411,7 +411,7 @@ jobs:
     environment:
       name: ${{ inputs.channel != 'preview' && 'production' || '' }}
     outputs:
-      # Astrolabe deploys no relay or sign-in service yet. With neither
+      # Almagist deploys no relay or sign-in service yet. With neither
       # RELAY_DOMAIN (or RELAY_API_ZONE_NAME) nor AUTH_URL set, every output is
       # empty and `configured` is false: clients build with remote access and
       # sign-in hidden (hasCloudPublicConfig in apps/web/src/cloud/publicConfig.ts),
@@ -608,7 +608,7 @@ jobs:
       # other repositories report "dev" telemetry.
       - name: Build JS bundle
         env:
-          T3CODE_TELEMETRY_CHANNEL: ${{ github.repository == 'mercurian-labs/astrolabe' && needs.preflight.outputs.release_channel || 'dev' }}
+          T3CODE_TELEMETRY_CHANNEL: ${{ github.repository == 'mercurian-labs/almagist' && needs.preflight.outputs.release_channel || 'dev' }}
         run: vp run ${{ steps.bundle_build.outputs.script }}
 
       # Two paths under apps/ so the artifact root is apps/; consumers download
@@ -635,7 +635,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: npm-launcher
-          path: npm-packages/@mercurian/astrolabe.tgz
+          path: npm-packages/almagist.tgz
           if-no-files-found: error
           retention-days: 30
 
@@ -741,7 +741,7 @@ jobs:
       resource_key: linux-arm64
       cli_archive: true
 
-  # Astrolabe: Windows does not ship yet, so the desktop_win_x64 and
+  # Almagist: Windows does not ship yet, so the desktop_win_x64 and
   # desktop_win_arm64 jobs are not run. release-desktop.yml keeps every Windows
   # path (Linux-hosted packaging, the native verify job on windows-2025 and
   # windows-11-arm, the embedded Linux CLI archive for WSL, Azure Trusted
@@ -801,7 +801,7 @@ jobs:
         timeout-minutes: 5
         env:
           GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
-          PACKAGE_NAME: com.mercurian.astrolabe
+          PACKAGE_NAME: com.mercurian.almagist
           APK_OUTPUT_DIR: ${{ runner.temp }}/android-apk
         run: |
           if [ -n "$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON" ]; then
@@ -937,7 +937,7 @@ jobs:
           > [!WARNING]
           > **This is a preview build. Do not install it unless you know exactly why you are here.**
           >
-          > Preview builds are cut by maintainers from unreleased branches to exercise the release pipeline. They can be broken, receive no fixes, are never offered as updates, and are not supported. If you want Astrolabe, install the [latest release](https://github.com/${{ github.repository }}/releases/latest) instead.
+          > Preview builds are cut by maintainers from unreleased branches to exercise the release pipeline. They can be broken, receive no fixes, are never offered as updates, and are not supported. If you want Almagist, install the [latest release](https://github.com/${{ github.repository }}/releases/latest) instead.
 
           Built from `${{ needs.preflight.outputs.ref }}`.
           EOF
@@ -1113,9 +1113,9 @@ jobs:
         env:
           RELEASE_VERSION: ${{ needs.preflight.outputs.version }}
         run: |
-          built="$(tar -xzOf npm-packages/astrolabe.tgz package/package.json | jq -r .version)"
+          built="$(tar -xzOf npm-packages/almagist.tgz package/package.json | jq -r .version)"
           if [[ "$built" != "$RELEASE_VERSION" ]]; then
-            echo "::error::npm-launcher holds @mercurian/astrolabe@$built, expected @mercurian/astrolabe@$RELEASE_VERSION." >&2
+            echo "::error::npm-launcher holds almagist@$built, expected almagist@$RELEASE_VERSION." >&2
             exit 1
           fi
 
@@ -1124,18 +1124,18 @@ jobs:
           DIST_TAG: ${{ needs.preflight.outputs.cli_dist_tag }}
         run: |
           # The ./ keeps npm from reading the path as a GitHub owner/repo spec.
-          if ! npm publish --access public --tag "$DIST_TAG" --provenance ./npm-packages/astrolabe.tgz; then
-            echo "::error::npm publish failed. Make sure package @mercurian/astrolabe has a trusted publisher registered for .github/workflows/release.yml (see docs/operations/release-destinations.md)." >&2
+          if ! npm publish --access public --tag "$DIST_TAG" --provenance ./npm-packages/almagist.tgz; then
+            echo "::error::npm publish failed. Make sure package almagist has a trusted publisher registered for .github/workflows/release.yml (see docs/operations/release-destinations.md)." >&2
             exit 1
           fi
 
-  # Astrolabe: no AUR publish. publish-aur.yml and packaging/aur still package
+  # Almagist: no AUR publish. publish-aur.yml and packaging/aur still package
   # upstream's `t3code-bin` from pingdotgg/t3code's AppImage; see that workflow.
 
-  # Astrolabe: the hosted web app has upstream's shape on Cloudflare Workers.
-  # Stable releases deploy the latest channel (latest.app.astrolabe.sh) and
-  # nightlies the nightly one (nightly.app.astrolabe.sh), both from
-  # apps/web/wrangler.jsonc; app.astrolabe.sh is the router Worker that serves
+  # Almagist: the hosted web app has upstream's shape on Cloudflare Workers.
+  # Stable releases deploy the latest channel (latest.web.almagist.app) and
+  # nightlies the nightly one (nightly.web.almagist.app), both from
+  # apps/web/wrangler.jsonc; web.almagist.app is the router Worker that serves
   # one of them by the Settings cookie (apps/web/cloudflare/router.ts, upstream's
   # vercel.ts). Previews deploy neither. It deploys after npm so a channel's
   # client never runs ahead of the server its dist-tag installs. Without
@@ -1204,7 +1204,7 @@ jobs:
           APP_VERSION: ${{ needs.preflight.outputs.version }}
           T3CODE_AUTH_URL: ${{ needs.relay_public_config.outputs.auth_url }}
           T3CODE_RELAY_URL: ${{ needs.relay_public_config.outputs.relay_url }}
-          VITE_HOSTED_APP_URL: https://app.astrolabe.sh
+          VITE_HOSTED_APP_URL: https://web.almagist.app
           VITE_HOSTED_APP_CHANNEL: ${{ env.HOSTED_CHANNEL }}
         run: |
           vp run --filter @t3tools/web build
@@ -1222,9 +1222,9 @@ jobs:
           fi
           vp dlx wrangler@4.151.3 deploy -c cloudflare/router.wrangler.jsonc
 
-  # Astrolabe: no marketing jobs. Upstream's build_marketing/deploy_marketing
+  # Almagist: no marketing jobs. Upstream's build_marketing/deploy_marketing
   # promote apps/marketing (T3 Code's own site, Vercel project
-  # `t3code-marketing`) on nightlies. Astrolabe's site is apps/landing, which
+  # `t3code-marketing`) on nightlies. Almagist's site is apps/landing, which
   # deploys outside this workflow.
 
   # Commits the version bump as the Release App. It installs nothing and runs no

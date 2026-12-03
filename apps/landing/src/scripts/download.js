@@ -1,4 +1,4 @@
-// Astrolabe · drafting · the download page
+// Almagist · drafting · the download page
 //
 // Points `[data-asset]` links at the channel's latest release. data-release is pending, ready, none (no
 // release yet) or unavailable (GitHub unreachable, so links stay on the releases page). The inline

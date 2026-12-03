@@ -107,7 +107,7 @@ function EmptyMobileClients() {
         </EmptyTitle>
         <EmptyDescription>
           <T>
-            Install Astrolabe on your phone and sign in to get push notifications and Live
+            Install Almagist on your phone and sign in to get push notifications and Live
             Activities.
           </T>
         </EmptyDescription>

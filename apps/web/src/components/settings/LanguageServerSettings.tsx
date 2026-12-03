@@ -58,8 +58,8 @@ const checksAtom = Atom.family((key: string) =>
 const SOURCES: Record<NonNullable<LanguageServerCheck["source"]>, string> = {
   project: "the project's own",
   path: "installed on this machine",
-  cache: "downloaded by Astrolabe",
-  download: "downloaded by Astrolabe",
+  cache: "downloaded by Almagist",
+  download: "downloaded by Almagist",
 };
 
 const describe = (check: LanguageServerCheck) => {
@@ -667,7 +667,7 @@ export function LanguageServerProjectSettings({ members }: { members: ReadonlyAr
       )}
       <SettingsRow
         title="Changes here apply to"
-        description="All projects covers this machine. A project's own settings override it and the project's .astrolabe/language-servers.json, and also reach servers running restricted in untrusted projects."
+        description="All projects covers this machine. A project's own settings override it and the project's .almagist/language-servers.json, and also reach servers running restricted in untrusted projects."
         control={
           <span className="flex items-center gap-2">
             {members.length > 1 ? (

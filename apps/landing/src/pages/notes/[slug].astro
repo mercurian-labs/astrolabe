@@ -58,11 +58,11 @@ const outgoingNodes = note.outgoing.map((item, index) => {
 
 // Each walk is a feature file of verify-astrolabe, the skill that drives the app to prove it.
 const walkUrl = (feature: string) =>
-  `https://github.com/mercurian-labs/astrolabe/blob/main/.agents/skills/verify-astrolabe/features/${feature}.md`;
+  `https://github.com/mercurian-labs/almagist/blob/main/.agents/skills/verify-astrolabe/features/${feature}.md`;
 const shortLabel = (text: string) => (text.length > 15 ? `${text.slice(0, 14)}…` : text);
 ---
 
-<Layout title={`${note.title} · Astrolabe`} description={note.summary}>
+<Layout title={`${note.title} · Almagist`} description={note.summary}>
   <Header />
 
   <main id="main" class="note" data-note-slug={note.slug} data-note-title={note.title}>
@@ -243,7 +243,7 @@ const shortLabel = (text: string) => (text.length > 15 ? `${text.slice(0, 14)}�
         <svg class="arw" aria-hidden="true"><use href="#i-arrow" /></svg>
       </a>
       <a class="link" href="/download">
-        Download Astrolabe
+        Download Almagist
         <svg class="arw" aria-hidden="true"><use href="#i-arrow" /></svg>
       </a>
     </div>

@@ -17,7 +17,7 @@ const card = (id: string, z?: string) => ({
   y: 0,
   width: 100,
   height: 100,
-  ...(z === undefined ? {} : { astrolabe: { z } }),
+  ...(z === undefined ? {} : { almagist: { z } }),
 });
 const group = (id: string, width: number, z?: string) => ({
   id,
@@ -26,13 +26,13 @@ const group = (id: string, width: number, z?: string) => ({
   y: 0,
   width,
   height: 100,
-  ...(z === undefined ? {} : { astrolabe: { z } }),
+  ...(z === undefined ? {} : { almagist: { z } }),
 });
 const edge = (id: string, z?: string) => ({
   id,
   fromNode: "a",
   toNode: "b",
-  ...(z === undefined ? {} : { astrolabe: { z } }),
+  ...(z === undefined ? {} : { almagist: { z } }),
 });
 const stroke = (id: string, z?: string) => ({
   id,
@@ -40,7 +40,7 @@ const stroke = (id: string, z?: string) => ({
   x: 0,
   y: 0,
   points: [0, 0, 5, 5],
-  ...(z === undefined ? {} : { astrolabe: { z } }),
+  ...(z === undefined ? {} : { almagist: { z } }),
 });
 
 const stacked = (document: unknown) => {
@@ -57,7 +57,7 @@ describe("canvasStack", () => {
       stacked({
         nodes: [card("a"), group("small", 200), group("big", 900), card("b"), group("tie", 200)],
         edges: [edge("e1"), edge("e2")],
-        astrolabe: { drawings: [stroke("s1"), stroke("s2")] },
+        almagist: { drawings: [stroke("s1"), stroke("s2")] },
       }),
     ).toEqual({
       sections: ["big", "small", "tie"],
@@ -76,7 +76,7 @@ describe("canvasStack", () => {
           group("h", 900),
         ],
         edges: [edge("a", "a7")],
-        astrolabe: { drawings: [stroke("a", "a3")] },
+        almagist: { drawings: [stroke("a", "a3")] },
       }),
     ).toEqual({
       // A section without a key keeps its place by size until it has one.

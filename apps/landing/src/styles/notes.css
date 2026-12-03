@@ -1,4 +1,4 @@
-/* Astrolabe · drafting · concept note pages
+/* Almagist · drafting · concept note pages
    Atomic Markdown notes on the same ruled paper: reading trail, local link graph SVG, backlinks,
    rendered prose and raw Markdown view. Every colour is a page token, following twilight mode. */
 
@@ -124,7 +124,7 @@
   text-wrap: pretty;
 }
 
-/* The note's frontmatter, as a properties block reads in Obsidian and Astrolabe. */
+/* The note's frontmatter, as a properties block reads in Obsidian and Almagist. */
 .note__props {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);

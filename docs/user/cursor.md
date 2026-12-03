@@ -15,7 +15,7 @@ The adapter currently uses the SDK's local-agent runtime so runs operate in the 
 workspace. Cursor cloud agents need repository and cloud-environment configuration that T3 Code does
 not expose yet.
 
-Custom Cursor MCP servers and plugins are not configured in Astrolabe. They load from the environment
+Custom Cursor MCP servers and plugins are not configured in Almagist. They load from the environment
 machine's Cursor config when the agent opens: project `.cursor/mcp.json`, user `~/.cursor/mcp.json`,
 and installed plugins under `~/.cursor/plugins`. A project's own Cursor config, including its
 `.cursor/mcp.json`, loads only in **Full access**; in the other
@@ -49,7 +49,7 @@ The adapter supports:
 - creating and resuming local Cursor agent threads;
 - changing the model and model parameters between turns;
 - assistant text, reasoning, tool activity, plans, and todo streaming;
-- thread-scoped Astrolabe MCP tools alongside ambient Cursor MCP/plugins from disk;
+- thread-scoped Almagist MCP tools alongside ambient Cursor MCP/plugins from disk;
 - image attachments;
 - interruption, queued app messages, and in-turn steering;
 - provider conversation snapshots through `Agent.messages.list()`;

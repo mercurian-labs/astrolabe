@@ -343,7 +343,7 @@ describe("scoreThreadSearch beyond Latin text and titles", () => {
     // Nor is it in the flat astrolabe-<hex> form used when an `astrolabe` branch blocks nested refs.
     const flat = thread("Add search", { branch: "astrolabe-abcd1234" });
     expect(scoreThreadSearch("astrolabe", flat, NOW)).toBeNull();
-    expect(scoreThreadSearch("astrolabe connect", flat, NOW)).toBeNull();
+    expect(scoreThreadSearch("almagist connect", flat, NOW)).toBeNull();
     expect(scoreThreadSearch("abcd1234", flat, NOW)).not.toBeNull();
     for (const query of [
       "astrolabe-abcd",

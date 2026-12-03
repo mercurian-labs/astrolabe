@@ -707,18 +707,14 @@ describe("withMessageSenderNote", () => {
     senderThreadId: ThreadId.make("t"),
   } as const;
   it.each([
-    [
-      thread,
-      "Hi",
-      '[Astrolabe: the agent in T3 thread "t" sent this message, not the user.]\n\nHi',
-    ],
-    [thread, "", '[Astrolabe: the agent in T3 thread "t" sent this message, not the user.]'],
+    [thread, "Hi", '[Almagist: the agent in T3 thread "t" sent this message, not the user.]\n\nHi'],
+    [thread, "", '[Almagist: the agent in T3 thread "t" sent this message, not the user.]'],
     [thread, " /git/review staged", " /git/review staged"],
     [thread, "$deploy ship it", "$deploy ship it"],
     [
       thread,
       "$25 left",
-      '[Astrolabe: the agent in T3 thread "t" sent this message, not the user.]\n\n$25 left',
+      '[Almagist: the agent in T3 thread "t" sent this message, not the user.]\n\n$25 left',
     ],
     [
       {
@@ -731,17 +727,17 @@ describe("withMessageSenderNote", () => {
         },
       },
       "Hi",
-      '[Astrolabe: the agent in T3 thread "r" on linked environment "e" sent this message, not the user.]\n\nHi',
+      '[Almagist: the agent in T3 thread "r" on linked environment "e" sent this message, not the user.]\n\nHi',
     ],
     [
       { createdBy: "user", creationSource: "web", scheduledTaskId: ScheduledTaskId.make("s") },
       "Hi",
-      '[Astrolabe: scheduled task "s" sent this prompt, not the user typing in this chat.]\n\nHi',
+      '[Almagist: scheduled task "s" sent this prompt, not the user typing in this chat.]\n\nHi',
     ],
     [
       { createdBy: "agent", creationSource: "mcp" },
       "Hi",
-      "[Astrolabe: this message came through Astrolabe's tools, not from the user typing in this chat.]\n\nHi",
+      "[Almagist: this message came through Almagist's tools, not from the user typing in this chat.]\n\nHi",
     ],
     [{ createdBy: "user", creationSource: "web" }, "Hi", "Hi"],
     [{ createdBy: "agent", creationSource: "server" }, "Hi", "Hi"],

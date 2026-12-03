@@ -1,8 +1,8 @@
 # Trademark policy
 
-Mercurian, Inc. owns the names "Astrolabe" and "Mercurian" and their logos and wordmarks (the
+Mercurian, Inc. owns the names "Almagist" and "Mercurian" and their logos and wordmarks (the
 "Marks"). The code is open, and we want people to talk about it, build on it, and fork it. The Marks
-are how people know a build came from us, so they work differently: Astrolabe's [code
+are how people know a build came from us, so they work differently: Almagist's [code
 licenses](LICENSING.md) don't grant any rights to them. This policy says what you can do without
 asking.
 
@@ -10,29 +10,29 @@ None of the Marks is registered yet. Mercurian claims them as unregistered trade
 
 ## Uses that need no permission
 
-- **Saying what's true.** You can use the names to refer to Astrolabe or Mercurian accurately: "works
-  with Astrolabe", "an Astrolabe plugin for X", "a tutorial on Astrolabe", "built from Astrolabe's
+- **Saying what's true.** You can use the names to refer to Almagist or Mercurian accurately: "works
+  with Almagist", "an Almagist plugin for X", "a tutorial on Almagist", "built from Almagist's
   source code", or a review, comparison, or news article.
 - **Sharing official builds.** You can redistribute unmodified official builds, as released by
   Mercurian, under their own name and logo, as long as you don't suggest you made them.
-- **Linking to us.** You can use the logo to link to astrolabe.sh or to an official download page.
+- **Linking to us.** You can use the logo to link to almagist.app or to an official download page.
 
 When you use a Mark, don't change it, don't abbreviate it or combine it with other words or logos,
 and keep your own name and branding more prominent than ours.
 
 ## Forks and modified builds
 
-The code licenses let you fork Astrolabe and change it. They don't let you call the result
-Astrolabe. If you publish a fork, or distribute a build you've changed, it must:
+The code licenses let you fork Almagist and change it. They don't let you call the result
+Almagist. If you publish a fork, or distribute a build you've changed, it must:
 
 - use a different name and a different logo, neither confusingly similar to ours, in the app, its
   icons, its listings, its package names, and its website;
-- not use the Marks as part of its own name ("Astrolabe Pro", "OpenAstrolabe", "Mercurian Code");
-- be described accurately if you mention where it came from, for example "based on Astrolabe's
+- not use the Marks as part of its own name ("Almagist Pro", "OpenAlmagist", "Mercurian Code");
+- be described accurately if you mention where it came from, for example "based on Almagist's
   source code, not affiliated with Mercurian".
 
 Changing the names, ids, and icons in your own copy is enough; you don't need to remove every
-mention of Astrolabe from code, comments, or history. A private build you change and use only
+mention of Almagist from code, comments, or history. A private build you change and use only
 inside your own organisation doesn't need renaming.
 
 ## Uses that aren't permitted

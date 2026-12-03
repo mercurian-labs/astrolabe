@@ -675,13 +675,13 @@ export function withMessageSenderNote(
   const agent = message.createdBy === "agent";
   const note =
     agent && message.linkedSender !== undefined
-      ? `[Astrolabe: the agent in T3 thread ${JSON.stringify(message.linkedSender.threadId)} on linked environment ${JSON.stringify(message.linkedSender.environmentId)} sent this message, not the user.]`
+      ? `[Almagist: the agent in T3 thread ${JSON.stringify(message.linkedSender.threadId)} on linked environment ${JSON.stringify(message.linkedSender.environmentId)} sent this message, not the user.]`
       : agent && message.senderThreadId !== undefined
-        ? `[Astrolabe: the agent in T3 thread ${JSON.stringify(message.senderThreadId)} sent this message, not the user.]`
+        ? `[Almagist: the agent in T3 thread ${JSON.stringify(message.senderThreadId)} sent this message, not the user.]`
         : message.scheduledTaskId !== undefined
-          ? `[Astrolabe: scheduled task ${JSON.stringify(message.scheduledTaskId)} sent this prompt, not the user typing in this chat.]`
+          ? `[Almagist: scheduled task ${JSON.stringify(message.scheduledTaskId)} sent this prompt, not the user typing in this chat.]`
           : agent && message.creationSource === "mcp"
-            ? "[Astrolabe: this message came through Astrolabe's tools, not from the user typing in this chat.]"
+            ? "[Almagist: this message came through Almagist's tools, not from the user typing in this chat.]"
             : undefined;
   if (note === undefined || LEADING_COMMAND.test(text)) return text;
   return text === "" ? note : `${note}\n\n${text}`;
@@ -1881,7 +1881,7 @@ const OrchestrationV2CanvasFields = {
   code: Schema.optional(CanvasShowCode),
   /** When the user last changed it, which the agent hears about on its next turn. */
   editedAt: Schema.optional(Schema.DateTimeUtc),
-  /** Tool-call items whose `astrolabe_canvas_show` invocations this canvas item represents. */
+  /** Tool-call items whose `almagist_canvas_show` invocations this canvas item represents. */
   sourceToolItemIds: Schema.optional(Schema.Array(TurnItemId)),
 } as const;
 

@@ -67,7 +67,7 @@ const locateFailure = (error: LanguageServerError) =>
     message:
       error.reason === "unsupported" || error.reason === "document"
         ? error.message
-        : `${error.message} Use astrolabe_code_find instead.`,
+        : `${error.message} Use almagist_code_find instead.`,
   });
 
 /** The calling thread and its checkout: the thread's worktree, else the project's own folder. */
@@ -143,13 +143,13 @@ const branchBase = Effect.fn("CodeTools.branchBase")(function* (cwd: string) {
 });
 
 export const layer = McpToolAccess.toLayer(CodeToolkit, {
-  astrolabe_code_outline: McpToolAccess.readsAsCaller((input) =>
+  almagist_code_outline: McpToolAccess.readsAsCaller((input) =>
     read((index, checkout) => index.outline({ ...checkout, ...input })),
   ),
-  astrolabe_code_find: McpToolAccess.readsAsCaller((input) =>
+  almagist_code_find: McpToolAccess.readsAsCaller((input) =>
     read((index, checkout) => index.find({ ...checkout, ...input })),
   ),
-  astrolabe_code_changes: McpToolAccess.readsAsCaller(({ since = "turn" }) =>
+  almagist_code_changes: McpToolAccess.readsAsCaller(({ since = "turn" }) =>
     Effect.gen(function* () {
       const { threadId, checkout } = yield* readCheckout();
       const from =
@@ -165,12 +165,12 @@ export const layer = McpToolAccess.toLayer(CodeToolkit, {
       return { from, ...changes };
     }),
   ),
-  astrolabe_code_map: McpToolAccess.readsAsCaller((input) =>
+  almagist_code_map: McpToolAccess.readsAsCaller((input) =>
     read((index, checkout) => index.map({ ...checkout, ...input })),
   ),
-  astrolabe_code_definition: McpToolAccess.readsAsCaller((input) => locate(input, "definition")),
-  astrolabe_code_references: McpToolAccess.readsAsCaller((input) => locate(input, "references")),
-  astrolabe_code_diagnostics: McpToolAccess.readsAsCaller(({ paths }) =>
+  almagist_code_definition: McpToolAccess.readsAsCaller((input) => locate(input, "definition")),
+  almagist_code_references: McpToolAccess.readsAsCaller((input) => locate(input, "references")),
+  almagist_code_diagnostics: McpToolAccess.readsAsCaller(({ paths }) =>
     Effect.gen(function* () {
       const { checkout } = yield* readCheckout();
       const languageServers = yield* LanguageServers.LanguageServers;
@@ -197,7 +197,7 @@ export const layer = McpToolAccess.toLayer(CodeToolkit, {
     }),
   ),
   // The view is the call itself: the thread keeps it, and its Graph tab draws it from there.
-  astrolabe_code_graph_show: McpToolAccess.readsAsCaller(({ steps }) =>
+  almagist_code_graph_show: McpToolAccess.readsAsCaller(({ steps }) =>
     Effect.gen(function* () {
       const focus = [...new Set(steps.flatMap((step) => step.focus))];
       const ids = [
@@ -214,7 +214,7 @@ export const layer = McpToolAccess.toLayer(CodeToolkit, {
       if (focus.every((id) => unknown.includes(id))) {
         return yield* new OrchestratorMcpFailure({
           code: "invalid_request",
-          message: `None of the steps' focus nodes are in this checkout: ${focus.join(", ")}. Use paths relative to your working directory, and definition ids from astrolabe_code_outline or astrolabe_code_find.`,
+          message: `None of the steps' focus nodes are in this checkout: ${focus.join(", ")}. Use paths relative to your working directory, and definition ids from almagist_code_outline or almagist_code_find.`,
         });
       }
       return { steps: steps.length, unknown: [...unknown] };

@@ -64,7 +64,7 @@ export class TriageUnavailableError extends Schema.TaggedError<TriageUnavailable
   {},
 ) {
   override get message(): string {
-    return "Triage is off until Astrolabe has a public repository to search and file issues on.";
+    return "Triage is off until Almagist has a public repository to search and file issues on.";
   }
 }
 
@@ -178,7 +178,7 @@ const listedTriageCommand = Command.make("triage", {
   model: modelFlag,
 }).pipe(
   Command.withDescription(
-    "Investigate an Astrolabe problem on this machine with Claude Code, Codex, or Antigravity, and help file a good issue.",
+    "Investigate an Almagist problem on this machine with Claude Code, Codex, or Antigravity, and help file a good issue.",
   ),
   Command.withHandler((flags) =>
     Effect.gen(function* () {

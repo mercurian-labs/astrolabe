@@ -758,10 +758,10 @@ describe("editing a board", () => {
       type: "arrow",
       from: { x: 300, y: 300 },
       to: { x: 500, y: 300 },
-      astrolabe: { style: { route: "straight" } },
+      almagist: { style: { route: "straight" } },
     };
     const canvas = new CanvasDocument({
-      document: { nodes: [text("a", 0, 0)], edges: [], astrolabe: { drawings: [line] } },
+      document: { nodes: [text("a", 0, 0)], edges: [], almagist: { drawings: [line] } },
       revision: "r0",
     });
     await using _screen = await render(<Editing canvas={canvas} />, { router: false });
@@ -794,7 +794,7 @@ describe("editing a board", () => {
     using _capture = setup();
     const stroke = { id: "s", type: "stroke", x: 300, y: 0, points: [0, 0, 100, 100] };
     const canvas = new CanvasDocument({
-      document: { nodes: [text("a", 0, 0)], edges: [], astrolabe: { drawings: [stroke] } },
+      document: { nodes: [text("a", 0, 0)], edges: [], almagist: { drawings: [stroke] } },
       revision: "r0",
     });
     await using _screen = await render(<Editing canvas={canvas} />, { router: false });
@@ -832,7 +832,7 @@ describe("editing a board", () => {
       document: {
         nodes: [text("a", 50, 50), text("b", 400, 50)],
         edges: [],
-        astrolabe: { drawings: [line("s1", 300), line("s2", 400)] },
+        almagist: { drawings: [line("s1", 300), line("s2", 400)] },
       },
       revision: "r0",
     });
@@ -894,14 +894,14 @@ describe("editing a board", () => {
     using _capture = setup();
     const stroke = { id: "s", type: "stroke", x: 600, y: 300, points: [0, 0, 80, 40] };
     const canvas = new CanvasDocument({
-      document: { nodes: [text("a", 300, 200)], edges: [], astrolabe: { drawings: [stroke] } },
+      document: { nodes: [text("a", 300, 200)], edges: [], almagist: { drawings: [stroke] } },
       revision: "r0",
     });
     await using screen = await render(<Editing canvas={canvas} />, { router: false });
     await vi.waitFor(() => expect(element("a")).not.toBeNull());
     const styles = () => [
-      nodeIn(canvas, "a")?.astrolabe?.style,
-      canvas.getState().data.drawings?.[0]?.astrolabe?.style,
+      nodeIn(canvas, "a")?.almagist?.style,
+      canvas.getState().data.drawings?.[0]?.almagist?.style,
     ];
     click(element("a"), { x: 350, y: 250 });
     const line = document.querySelector('[data-drawing-id="s"] .cv-ink-hit')!;
@@ -929,7 +929,7 @@ describe("editing a board", () => {
       document: {
         nodes: [text("a", 0, 0), text("b", 100, 50)],
         edges: [],
-        astrolabe: { drawings: [stroke] },
+        almagist: { drawings: [stroke] },
       },
       revision: "r0",
     });
