@@ -755,7 +755,8 @@
   },
   "scripts": {
     "typecheck": "effect-tsgo tsrs --noEmit",
-    "test": "vp test run"
+    "test": "vp test run",
+    "almagist:export": "node src/rpc/almagist/export.ts"
   },
   "dependencies": {
     "@codemirror/collab": "6.1.1",

@@ -540,6 +540,7 @@ import {
   CodeLocalGraph,
   CodeLocalGraphInput,
 } from "./codeIndex.ts";
+import { WorkLogDescribeInput, WorkLogDescribeResult } from "./workLogDisplay.ts";
 import {
   ProjectCloneActionInput,
   ProjectCloneActionResult,
@@ -836,6 +837,8 @@ export const WS_METHODS = {
   codeIndexStorage: "codeIndex.storage",
   codeIndexPrune: "codeIndex.prune",
   codeIndexClear: "codeIndex.clear",
+  // Astrolabe: server-labelled work-log rows for clients without the TypeScript formatters.
+  workLogDescribe: "workLog.describe",
   // Astrolabe: language servers in the environment, and the gateway browsers reach them through.
   languageServersSubscribe: "languageServers.subscribe",
   languageServersCheck: "languageServers.check",
@@ -2985,6 +2988,12 @@ const WsCodeIndexLocalGraphRpc = Rpc.make(WS_METHODS.codeIndexLocalGraph, {
   error: Schema.Union([CodeIndexError, EnvironmentAuthorizationError]),
 });
 
+const WsWorkLogDescribeRpc = Rpc.make(WS_METHODS.workLogDescribe, {
+  payload: WorkLogDescribeInput,
+  success: WorkLogDescribeResult,
+  error: EnvironmentAuthorizationError,
+});
+
 const WsCodeIndexRebuildRpc = Rpc.make(WS_METHODS.codeIndexRebuild, {
   payload: CodeIndexProjectInput,
   success: Schema.Struct({}),
@@ -3486,6 +3495,7 @@ export const WsAstrolabeRpcGroup = RpcGroup.make(
   WsCodeIndexStorageRpc,
   WsCodeIndexPruneRpc,
   WsCodeIndexClearRpc,
+  WsWorkLogDescribeRpc,
   WsLanguageServersSubscribeRpc,
   WsLanguageServersCheckRpc,
   WsLanguageServersProjectSymbolsRpc,

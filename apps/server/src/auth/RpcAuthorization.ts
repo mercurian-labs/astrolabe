@@ -144,6 +144,7 @@ export const RPC_REQUIRED_SCOPES = {
   // Astrolabe: code index reads are file reads; rebuild and clear come from CLIENT_GUARDED_RPC_SCOPES.
   [WS_METHODS.codeIndexSubscribe]: AuthFilesystemReadScope,
   [WS_METHODS.codeIndexLocalGraph]: AuthFilesystemReadScope,
+  [WS_METHODS.workLogDescribe]: AuthOrchestrationReadScope,
   [WS_METHODS.codeIndexStorage]: AuthFilesystemReadScope,
   // Astrolabe: language-server reads are file reads; a send that lands edits, and restarting,
   // stopping or downloading servers, come from clientRpcRequiredScopes.

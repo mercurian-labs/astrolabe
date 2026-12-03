@@ -294,6 +294,7 @@ const RPC_AGGREGATES = {
   [WS_METHODS.subscribeAuthAccess]: "auth",
   [WS_METHODS.codeIndexSubscribe]: "codeIndex",
   [WS_METHODS.codeIndexLocalGraph]: "codeIndex",
+  [WS_METHODS.workLogDescribe]: "orchestration",
   [WS_METHODS.codeIndexRebuild]: "codeIndex",
   [WS_METHODS.codeIndexStorage]: "codeIndex",
   [WS_METHODS.codeIndexPrune]: "codeIndex",
