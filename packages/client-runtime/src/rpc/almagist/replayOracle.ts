@@ -6,13 +6,20 @@ import {
   OrchestrationV2ShellHttpSnapshot,
   OrchestrationV2ShellSnapshot,
   OrchestrationV2ThreadProjection,
+  PreviewSessionSnapshot,
   RunId,
   TurnItemId,
+  VcsStatusResult,
   WS_METHODS,
   type OrchestrationV2ShellStreamItem,
+  type PreviewEvent,
+  type PreviewListResult,
+  type TerminalAttachStreamEvent,
+  type VcsStatusStreamEvent,
   type OrchestrationV2ThreadShell,
   type OrchestrationV2ThreadStreamItem,
 } from "@t3tools/contracts";
+import { applyGitStatusStreamEvent } from "@t3tools/shared/git";
 import * as DateTime from "effect/DateTime";
 import * as Exit from "effect/Exit";
 
@@ -22,13 +29,21 @@ import {
   type ShellStreamEvent,
 } from "../../state/shellReducer.ts";
 import {
+  applyTerminalAttachStreamEvent,
+  EMPTY_TERMINAL_BUFFER_STATE,
+  terminalOutputText,
+  type TerminalBufferState,
+} from "../../state/terminalSession.ts";
+import {
   applyThreadStreamItem,
   initialThreadStreamState,
   type ThreadStreamState,
 } from "../../state/threadStream.ts";
 import * as F from "./fixtures.ts";
 import {
+  chunkFrame,
   decodeChunkValues,
+  decodeExit,
   decodeFrame,
   decodeWith,
   encodeChunkValues,
@@ -54,7 +69,7 @@ export interface OracleStep {
 
 export interface OracleScenario {
   readonly id: string;
-  readonly reducer: "thread" | "shell";
+  readonly reducer: "thread" | "shell" | WorkflowReducerName;
   readonly description: string;
   readonly steps: ReadonlyArray<OracleStep>;
 }
@@ -1103,12 +1118,511 @@ const shellScenarios = (): ReadonlyArray<OracleScenario> => [
   ),
 ];
 
+/**
+ * The preview tab state a client keeps per thread: the parts of
+ * apps/web/src/previewStateStore.ts (`applyPreviewServerEvent`, `reconcilePreviewServerSessions`)
+ * that follow from the server alone, without desktop overlays or locally suppressed tabs.
+ */
+export interface PreviewOracleState {
+  readonly sessions: Readonly<Record<string, PreviewSessionSnapshot>>;
+  readonly activeTabId: string | null;
+  readonly serverEpoch: string | null;
+  readonly serverRevision: number;
+  readonly listLoaded: boolean;
+}
+
+const initialPreviewState: PreviewOracleState = {
+  sessions: {},
+  activeTabId: null,
+  serverEpoch: null,
+  serverRevision: 0,
+  listLoaded: false,
+};
+
+const latestPreviewTab = (sessions: PreviewOracleState["sessions"]) =>
+  Object.values(sessions)
+    .sort((a, b) => a.updatedAt.localeCompare(b.updatedAt))
+    .at(-1)?.tabId ?? null;
+
+/** Ignores events from another server epoch (the client re-lists) or an older revision. */
+function applyPreviewEvent(state: PreviewOracleState, event: PreviewEvent): PreviewOracleState {
+  if (state.serverEpoch !== null && event.serverEpoch !== state.serverEpoch) return state;
+  if (event.revision < state.serverRevision) return state;
+  const stamped = { serverEpoch: event.serverEpoch, serverRevision: event.revision };
+  switch (event.type) {
+    case "opened":
+    case "navigated":
+    case "resized": {
+      const sessions = { ...state.sessions, [event.tabId]: event.snapshot };
+      const activeTabId =
+        event.type === "opened" ? event.tabId : (state.activeTabId ?? event.tabId);
+      return { ...state, ...stamped, sessions, activeTabId };
+    }
+    case "failed": {
+      const existing = state.sessions[event.tabId];
+      if (existing === undefined) return { ...state, ...stamped };
+      const navStatus = {
+        _tag: "LoadFailed" as const,
+        url: event.url,
+        title: event.title,
+        code: event.code,
+        description: event.description,
+        ...(event.download === undefined ? {} : { download: event.download }),
+      };
+      return {
+        ...state,
+        ...stamped,
+        sessions: {
+          ...state.sessions,
+          [event.tabId]: { ...existing, navStatus, updatedAt: event.createdAt },
+        },
+      };
+    }
+    case "closed": {
+      const { [event.tabId]: _closed, ...sessions } = state.sessions;
+      const activeTabId =
+        state.activeTabId === event.tabId ? latestPreviewTab(sessions) : state.activeTabId;
+      return { ...state, ...stamped, sessions, activeTabId };
+    }
+  }
+}
+
+/** A preview.list reply replaces the tabs unless it is older than what this epoch has applied. */
+function reconcilePreviewList(
+  state: PreviewOracleState,
+  result: PreviewListResult,
+): PreviewOracleState {
+  const sameServer = state.serverEpoch === result.serverEpoch;
+  if (sameServer && result.revision < state.serverRevision) return state;
+  const sessions: Record<string, PreviewSessionSnapshot> = {};
+  for (const snapshot of result.sessions) {
+    const existing = sameServer ? state.sessions[snapshot.tabId] : undefined;
+    sessions[snapshot.tabId] =
+      existing !== undefined && existing.updatedAt > snapshot.updatedAt ? existing : snapshot;
+  }
+  const activeTabId =
+    state.activeTabId !== null && sessions[state.activeTabId] !== undefined
+      ? state.activeTabId
+      : latestPreviewTab(sessions);
+  return {
+    sessions,
+    activeTabId,
+    serverEpoch: result.serverEpoch,
+    serverRevision: result.revision,
+    listLoaded: true,
+  };
+}
+
+/**
+ * How a Phase 2-4 scenario's state follows from the wire: items of one stream, and the success
+ * values of the unary replies listed in `replies`. Other streams and replies change nothing.
+ */
+export interface WorkflowReducer<S> {
+  readonly stream: string;
+  readonly initial: () => S;
+  readonly applyItem: (state: S, item: unknown) => S;
+  readonly replies: Readonly<Record<string, (state: S, value: unknown) => S>>;
+  readonly encode: (state: S) => unknown;
+  readonly source: string;
+  readonly stateEncoding: string;
+}
+
+const workflowReducer = <S>(reducer: WorkflowReducer<S>) =>
+  reducer as unknown as WorkflowReducer<unknown>;
+
+export const WORKFLOW_REDUCERS = {
+  terminal: workflowReducer<TerminalBufferState>({
+    stream: WS_METHODS.terminalAttach,
+    initial: () => EMPTY_TERMINAL_BUFFER_STATE,
+    applyItem: (state, item) =>
+      applyTerminalAttachStreamEvent(state, item as TerminalAttachStreamEvent),
+    replies: {},
+    encode: (state) => ({ ...state, text: terminalOutputText(state.output) }),
+    source:
+      "packages/client-runtime/src/state/terminalSession.ts applyTerminalAttachStreamEvent, from EMPTY_TERMINAL_BUFFER_STATE",
+    stateEncoding:
+      "TerminalBufferState (packages/client-runtime/src/state/terminalSession.ts) plus `text`, the output as displayed",
+  }),
+  vcs: workflowReducer<VcsStatusResult | null>({
+    stream: WS_METHODS.subscribeVcsStatus,
+    initial: () => null,
+    applyItem: (state, item) => applyGitStatusStreamEvent(state, item as VcsStatusStreamEvent),
+    replies: {},
+    encode: (state) => (state === null ? null : encodeWith(VcsStatusResult, state)),
+    source: "packages/shared/src/git.ts applyGitStatusStreamEvent, as state/vcs.ts scans it",
+    stateEncoding: "VcsStatusResult JSON | null",
+  }),
+  preview: workflowReducer<PreviewOracleState>({
+    stream: WS_METHODS.subscribePreviewEvents,
+    initial: () => initialPreviewState,
+    applyItem: (state, item) => applyPreviewEvent(state, item as PreviewEvent),
+    replies: {
+      [WS_METHODS.previewList]: (state, value) =>
+        reconcilePreviewList(state, value as PreviewListResult),
+    },
+    encode: (state) => ({
+      ...state,
+      sessions: Object.fromEntries(
+        Object.entries(state.sessions).map(([tabId, snapshot]) => [
+          tabId,
+          encodeWith(PreviewSessionSnapshot, snapshot),
+        ]),
+      ),
+    }),
+    source:
+      "replayOracle.ts applyPreviewEvent + reconcilePreviewList, the server-driven part of apps/web/src/previewStateStore.ts",
+    stateEncoding:
+      "{ sessions: Record<tabId, PreviewSessionSnapshot JSON>, activeTabId, serverEpoch, serverRevision, listLoaded }",
+  }),
+};
+
+export type WorkflowReducerName = keyof typeof WORKFLOW_REDUCERS;
+
+/** A socket with one followed stream (request id 1) and other calls on ids from 100. */
+class WorkflowScenario {
+  readonly steps: Array<OracleStep> = [];
+  private readonly reducer: WorkflowReducer<unknown>;
+  private state: unknown;
+
+  constructor(name: WorkflowReducerName) {
+    this.reducer = WORKFLOW_REDUCERS[name];
+    this.state = this.reducer.initial();
+  }
+
+  subscribe(note: string, payload: Record<string, unknown>) {
+    this.push("client", note, requestFrame(1, this.reducer.stream, payload));
+  }
+
+  server(note: string, values: ReadonlyArray<unknown>) {
+    const frame = chunkFrame(1, this.reducer.stream, values);
+    for (const item of receivedItems(frame, this.reducer.stream)) {
+      this.state = this.reducer.applyItem(this.state, item);
+    }
+    this.push("server", note, frame);
+  }
+
+  end(note: string) {
+    this.push("server", note, exitFrame(1, this.reducer.stream, Exit.void));
+  }
+
+  /** A unary call; its success value changes the state only when the reducer lists its RPC. */
+  call(
+    note: string,
+    tag: string,
+    payload: Record<string, unknown>,
+    exit: Exit.Exit<unknown, unknown>,
+  ) {
+    const id = 100 + this.steps.length;
+    this.push("client", note, requestFrame(id, tag, payload));
+    const frame = exitFrame(id, tag, exit);
+    const [message] = decodeFrame(frame) as ReadonlyArray<{ readonly exit: unknown }>;
+    const decoded = decodeExit(tag, message!.exit);
+    const reply = this.reducer.replies[tag];
+    if (reply !== undefined && Exit.isSuccess(decoded)) {
+      this.state = reply(this.state, decoded.value);
+    }
+    this.push("server", Exit.isSuccess(exit) ? `${tag} succeeded` : `${tag} failed`, frame);
+  }
+
+  /** Another stream on the socket, such as a git action's progress; it leaves the state alone. */
+  otherStream(note: string, tag: string, payload: Record<string, unknown>) {
+    const id = 100 + this.steps.length;
+    this.push("client", note, requestFrame(id, tag, payload));
+    return {
+      chunk: (chunkNote: string, values: ReadonlyArray<unknown>) =>
+        this.push("server", chunkNote, chunkFrame(id, tag, values)),
+      end: (endNote: string) => this.push("server", endNote, exitFrame(id, tag, Exit.void)),
+    };
+  }
+
+  private push(direction: "client" | "server", note: string, frame: string) {
+    this.steps.push({
+      direction,
+      transport: "ws",
+      note,
+      frame,
+      expectedState: this.reducer.encode(this.state),
+    });
+  }
+}
+
+function workflowScenario(
+  id: string,
+  reducer: WorkflowReducerName,
+  description: string,
+  build: (scenario: WorkflowScenario) => void,
+): OracleScenario {
+  const scenario = new WorkflowScenario(reducer);
+  build(scenario);
+  return { id, reducer, description, steps: scenario.steps };
+}
+
+const terminalTarget = { threadId: F.threadId, terminalId: F.terminalId };
+const terminalEvent = (type: string, fields: Record<string, unknown> = {}) => ({
+  ...terminalTarget,
+  type,
+  ...fields,
+});
+
+const gitAction = {
+  actionId: "action-almagist-2",
+  cwd: F.workspaceRoot,
+  action: "commit_push_pr",
+} as const;
+
+const previewEvent = (
+  type: PreviewEvent["type"],
+  revision: number,
+  second: number,
+  fields: Record<string, unknown>,
+  serverEpoch = F.previewServerEpoch,
+) => ({
+  threadId: F.threadId,
+  tabId: F.previewTabId,
+  createdAt: F.iso(second),
+  serverEpoch,
+  revision,
+  type,
+  ...fields,
+});
+
+const workflowScenarios = (): ReadonlyArray<OracleScenario> => [
+  workflowScenario(
+    "terminal-open-output-resize-close",
+    "terminal",
+    "A persistent terminal: open, attach, output, resize, clear, exit, close, then the stream ends. Output is appended to the snapshot's history; `activity` only changes the grid.",
+    (s) => {
+      s.call(
+        "Open the thread's terminal",
+        WS_METHODS.terminalOpen,
+        { ...terminalTarget, cwd: F.workspaceRoot, cols: 120, rows: 32 },
+        Exit.succeed(F.terminalSnapshot()),
+      );
+      s.subscribe("Attach to it", terminalTarget);
+      s.server("The snapshot: history so far and the grid", [
+        { type: "snapshot", snapshot: F.terminalSnapshot({ history: "$ " }) },
+      ]);
+      s.call(
+        "Type a command",
+        WS_METHODS.terminalWrite,
+        { ...terminalTarget, data: "vp test run\r" },
+        Exit.void,
+      );
+      s.server("The echo and the command's output", [
+        terminalEvent("output", { data: "vp test run\r\n" }),
+        terminalEvent("output", { data: "✓ 12 tests passed\r\n" }),
+      ]);
+      s.call(
+        "The pane shrank",
+        WS_METHODS.terminalResize,
+        { ...terminalTarget, cols: 100, rows: 30 },
+        Exit.void,
+      );
+      s.server("Activity carries the new grid and the running process", [
+        terminalEvent("activity", {
+          hasRunningSubprocess: false,
+          label: "zsh",
+          cols: 100,
+          rows: 30,
+        }),
+      ]);
+      s.call("Clear the scrollback", WS_METHODS.terminalClear, terminalTarget, Exit.void);
+      s.server("Cleared, then a fresh prompt", [
+        terminalEvent("cleared"),
+        terminalEvent("output", { data: "$ " }),
+      ]);
+      s.server("The shell exited", [terminalEvent("exited", { exitCode: 0, exitSignal: null })]);
+      s.call("Close the terminal", WS_METHODS.terminalClose, terminalTarget, Exit.void);
+      s.server("Closed", [terminalEvent("closed")]);
+      s.end("The attach stream ends");
+    },
+  ),
+  workflowScenario(
+    "vcs-status-commit-push-pull-request",
+    "vcs",
+    "Branch status while commit, push and open-PR run as one action: the action's progress changes nothing; status changes arrive as local or remote halves, and the pull request rides on the remote half.",
+    (s) => {
+      s.subscribe("Follow the checkout's status", {
+        cwd: F.workspaceRoot,
+        includeRemote: true,
+      });
+      s.server("Dirty tree, one commit ahead, no pull request", [
+        { _tag: "snapshot", local: F.vcsLocal(), remote: F.vcsRemote() },
+      ]);
+      const action = s.otherStream(
+        "Commit, push and open a pull request",
+        WS_METHODS.gitRunStackedAction,
+        {
+          ...gitAction,
+          commitMessage: "Port the shell reducer",
+          featureBranch: false,
+          filePaths: ["src/reducer.ml"],
+        },
+      );
+      action.chunk("The action's phases", [
+        { ...gitAction, kind: "action_started", phases: ["commit", "push", "pr"] },
+      ]);
+      s.server("Committed: the tree is clean", [
+        {
+          _tag: "localUpdated",
+          local: F.vcsLocal({
+            hasWorkingTreeChanges: false,
+            workingTree: { files: [], insertions: 0, deletions: 0 },
+          }),
+        },
+      ]);
+      s.server("Pushed and opened: in sync, with the pull request", [
+        {
+          _tag: "remoteUpdated",
+          remote: F.vcsRemote({ aheadCount: 0, pr: F.pullRequestStatus() }),
+        },
+      ]);
+      action.chunk("Finished", [
+        {
+          ...gitAction,
+          kind: "action_finished",
+          result: {
+            action: "commit_push_pr",
+            branch: { status: "skipped_not_requested" },
+            commit: { status: "created", commitSha: "9f3e2a1", subject: "Port the shell reducer" },
+            push: { status: "pushed", branch: F.featureBranch, setUpstream: false },
+            pr: {
+              status: "created",
+              url: F.pullRequestStatus().url,
+              number: 42,
+              baseBranch: "main",
+              headBranch: F.featureBranch,
+              title: "Port the shell reducer",
+            },
+            toast: {
+              title: "Opened pull request #42",
+              cta: { kind: "open_pr", label: "View", url: F.pullRequestStatus().url },
+            },
+          },
+        },
+      ]);
+      action.end("The action's stream ends");
+      s.server("The pull request was merged on the host", [
+        {
+          _tag: "remoteUpdated",
+          remote: F.vcsRemote({
+            aheadCount: 0,
+            pr: F.pullRequestStatus({ state: "merged", updatedAt: F.iso(30) }),
+          }),
+        },
+      ]);
+      s.call(
+        "Refresh the local half only",
+        WS_METHODS.vcsRefreshStatus,
+        { cwd: F.workspaceRoot, localOnly: true },
+        Exit.succeed({
+          ...F.vcsLocal({
+            hasWorkingTreeChanges: false,
+            workingTree: { files: [], insertions: 0, deletions: 0 },
+          }),
+          ...F.vcsRemote({ aheadCount: 0 }),
+        }),
+      );
+    },
+  ),
+  workflowScenario(
+    "preview-tab-open-navigate-close",
+    "preview",
+    "A server preview tab: list, open, load, navigate, zoom, fail, close. Events older than the applied revision are ignored; after a server restart, events of the new epoch wait for a fresh list.",
+    (s) => {
+      const loading = F.previewSnapshot({ _tag: "Loading", url: F.devServerUrl, title: "" }, 20);
+      const loaded = F.previewSnapshot(
+        { _tag: "Success", url: F.devServerUrl, title: "Almagist" },
+        21,
+      );
+      const docsUrl = `${F.devServerUrl}docs`;
+      const navigated = F.previewSnapshot({ _tag: "Success", url: docsUrl, title: "Docs" }, 22, {
+        canGoBack: true,
+      });
+      s.subscribe("Follow preview events", {});
+      s.call(
+        "List the thread's tabs",
+        WS_METHODS.previewList,
+        { threadId: F.threadId },
+        Exit.succeed({ sessions: [], serverEpoch: F.previewServerEpoch, revision: 0 }),
+      );
+      s.call(
+        "Open the dev server",
+        WS_METHODS.previewOpen,
+        { threadId: F.threadId, url: F.devServerUrl, runtime: "server" },
+        Exit.succeed(loading),
+      );
+      s.server("Opened, loading", [previewEvent("opened", 1, 20, { snapshot: loading })]);
+      s.server("Loaded", [previewEvent("navigated", 2, 21, { snapshot: loaded })]);
+      s.server("The user followed a link (over /api/preview-stream/ws)", [
+        previewEvent("navigated", 3, 22, { snapshot: navigated }),
+      ]);
+      s.server("A late duplicate of revision 2 is ignored", [
+        previewEvent("navigated", 2, 21, { snapshot: loaded }),
+      ]);
+      s.call(
+        "Zoom in",
+        WS_METHODS.previewAdjust,
+        { threadId: F.threadId, tabId: F.previewTabId, zoomFactor: 1.25 },
+        Exit.succeed({ ...navigated, zoomFactor: 1.25, updatedAt: F.iso(23) }),
+      );
+      s.server("Resized with the new zoom", [
+        previewEvent("resized", 4, 23, {
+          snapshot: { ...navigated, zoomFactor: 1.25, updatedAt: F.iso(23) },
+        }),
+      ]);
+      s.server("The next page failed", [
+        previewEvent("failed", 5, 24, {
+          url: `${F.devServerUrl}broken`,
+          title: "",
+          code: -105,
+          description: "ERR_NAME_NOT_RESOLVED",
+        }),
+      ]);
+      s.call(
+        "Close the tab",
+        WS_METHODS.previewClose,
+        { threadId: F.threadId, tabId: F.previewTabId },
+        Exit.void,
+      );
+      s.server("Closed", [previewEvent("closed", 6, 25, {})]);
+      s.server(
+        "The server restarted: an event of a new epoch is ignored until the client re-lists",
+        [previewEvent("opened", 1, 40, { snapshot: loading }, "epoch-almagist-2")],
+      );
+      s.call(
+        "Re-list after the epoch changed",
+        WS_METHODS.previewList,
+        { threadId: F.threadId },
+        Exit.succeed({ sessions: [loading], serverEpoch: "epoch-almagist-2", revision: 1 }),
+      );
+    },
+  ),
+];
+
+type ReducerName = "thread" | "shell" | WorkflowReducerName;
+
 export interface ReplayOracle {
   readonly formatVersion: 1;
-  readonly reducers: Readonly<Record<"thread" | "shell", string>>;
-  readonly stateEncoding: Readonly<Record<"thread" | "shell", string>>;
+  readonly reducers: Readonly<Record<ReducerName, string>>;
+  readonly stateEncoding: Readonly<Record<ReducerName, string>>;
+  /** The stream each workflow reducer follows; its other frames only change state as listed. */
+  readonly workflowStreams: Readonly<
+    Record<WorkflowReducerName, { readonly rpc: string; readonly replies: ReadonlyArray<string> }>
+  >;
   readonly scenarios: ReadonlyArray<OracleScenario>;
 }
+
+const eachWorkflowReducer = <T>(
+  f: (reducer: WorkflowReducer<unknown>) => T,
+): Record<WorkflowReducerName, T> => ({
+  terminal: f(WORKFLOW_REDUCERS.terminal),
+  vcs: f(WORKFLOW_REDUCERS.vcs),
+  preview: f(WORKFLOW_REDUCERS.preview),
+});
+
+const workflowField = (field: "source" | "stateEncoding") =>
+  eachWorkflowReducer((reducer) => reducer[field]);
 
 export function buildReplayOracle(): ReplayOracle {
   return {
@@ -1118,13 +1632,19 @@ export function buildReplayOracle(): ReplayOracle {
         "packages/client-runtime/src/state/threadStream.ts applyThreadStreamItem (projection events via state/orchestrationV2Projection.ts)",
       shell:
         "packages/client-runtime/src/state/shellReducer.ts applyShellStreamEvents + mergeShellSnapshotProjects, batched as state/shell.ts does",
+      ...workflowField("source"),
     },
     stateEncoding: {
       thread:
         "{ projection: OrchestrationV2ThreadProjection JSON | null, sequence, partial, historyCursor }",
       shell:
         "{ snapshot: OrchestrationV2ShellSnapshot JSON | null, synchronized, snapshotRequired }",
+      ...workflowField("stateEncoding"),
     },
-    scenarios: [...threadScenarios(), ...shellScenarios()],
+    workflowStreams: eachWorkflowReducer((reducer) => ({
+      rpc: reducer.stream,
+      replies: Object.keys(reducer.replies),
+    })),
+    scenarios: [...threadScenarios(), ...shellScenarios(), ...workflowScenarios()],
   };
 }

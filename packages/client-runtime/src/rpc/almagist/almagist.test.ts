@@ -8,8 +8,11 @@ import {
 import { describe, expect, it } from "vite-plus/test";
 
 import { applyThreadStreamItem, initialThreadStreamState } from "../../state/threadStream.ts";
+import BASELINE from "./almagistBaseline.json" with { type: "json" };
+import { almagistFingerprint } from "./baseline.ts";
 import {
   ALMAGIST_DISPATCH_COMMANDS,
+  ALMAGIST_DOMAINS,
   ALMAGIST_RPCS,
   buildContractManifest,
 } from "./contractManifest.ts";
@@ -21,6 +24,7 @@ import {
   encodeThreadState,
   type OracleScenario,
   type ShellOracleState,
+  WORKFLOW_REDUCERS,
 } from "./replayOracle.ts";
 import { decodeChunkValues, decodeExit, decodeFrame, decodePayload, decodeWith } from "./wire.ts";
 
@@ -39,10 +43,40 @@ function refs(value: unknown, prefix: string, found = new Set<string>()): Set<st
 }
 
 /**
+ * A workflow scenario's states from its frames alone: requests name the RPC of each id, chunks of
+ * the followed stream and listed replies are reduced, everything else is ignored.
+ */
+function replayWorkflow(scenario: OracleScenario) {
+  const reducer = WORKFLOW_REDUCERS[scenario.reducer as keyof typeof WORKFLOW_REDUCERS];
+  const tags = new Map<string, string>();
+  let state = reducer.initial();
+  return scenario.steps.map((step) => {
+    for (const message of decodeFrame(step.frame) as ReadonlyArray<Message>) {
+      if (message._tag === "Request") tags.set(String(message.id), message.tag as string);
+      const tag = tags.get(String(message.requestId));
+      if (message._tag === "Chunk" && tag === reducer.stream) {
+        for (const item of decodeChunkValues(tag, message.values as ReadonlyArray<unknown>)) {
+          state = reducer.applyItem(state, item);
+        }
+      }
+      const reply = tag === undefined ? undefined : reducer.replies[tag];
+      if (message._tag === "Exit" && reply !== undefined) {
+        const exit = decodeExit(tag!, message.exit);
+        if (exit._tag === "Success") state = reply(state, exit.value);
+      }
+    }
+    return reducer.encode(state);
+  });
+}
+
+/**
  * Rebuilds each expected state from the frames alone, as a native client replaying the oracle
  * does: decode with the contract codecs, then reduce.
  */
 function replay(scenario: OracleScenario) {
+  if (scenario.reducer !== "thread" && scenario.reducer !== "shell") {
+    return replayWorkflow(scenario);
+  }
   const tag =
     scenario.reducer === "thread"
       ? ORCHESTRATION_V2_WS_METHODS.subscribeThread
@@ -127,6 +161,26 @@ describe("almagist golden frames", () => {
     expect(added.filter((tag) => !requested.has(tag))).toEqual([]);
   });
 
+  it("has a request and a reply for every Phase 2-4 domain", () => {
+    const messages = frames.flatMap((frame) =>
+      (decodeFrame(frame.frame) as ReadonlyArray<Message>).map((message) => ({ message, frame })),
+    );
+    const requested = new Set(
+      messages
+        .filter(({ message }) => message._tag === "Request")
+        .map(({ message }) => message.tag),
+    );
+    const replied = new Set(
+      messages.filter(({ message }) => message._tag === "Exit").map(({ frame }) => frame.rpc),
+    );
+    const { phase2, phase3, phase4 } = ALMAGIST_DOMAINS;
+    const uncovered = Object.entries({ ...phase2, ...phase3, ...phase4 }).filter(
+      ([, tags]) =>
+        !tags.some((tag) => requested.has(tag)) || !tags.some((tag: string) => replied.has(tag)),
+    );
+    expect(uncovered.map(([domain]) => domain)).toEqual([]);
+  });
+
   it("decodes an unknown thread event to a cursor-only item", () => {
     const frame = frames.find(
       (candidate) => candidate.name === "chunk.subscribeThread.unknownEvent",
@@ -146,6 +200,53 @@ describe("almagist replay oracle", () => {
 
   it("is deterministic", () => {
     expect(JSON.stringify(buildReplayOracle())).toBe(JSON.stringify(oracle));
+  });
+
+  it("covers the terminal, source control and preview workflows", () => {
+    expect(oracle.scenarios.map((candidate) => candidate.reducer)).toEqual(
+      expect.arrayContaining(["terminal", "vcs", "preview"]),
+    );
+  });
+
+  it("follows a terminal from open through output, resize and clear to close", () => {
+    type Terminal = { status: string; text: string; grid: { cols: number } | null };
+    const steps = states("terminal-open-output-resize-close") as unknown as ReadonlyArray<Terminal>;
+    const after = (index: number) => steps[index]!;
+    expect(steps.map((state) => state.status)).toContain("running");
+    expect(steps.some((state) => state.text.includes("12 tests passed"))).toBe(true);
+    expect(steps.map((state) => state.grid?.cols).filter(Boolean)).toContain(100);
+    expect(after(steps.length - 1)).toMatchObject({ status: "closed", text: "$ " });
+  });
+
+  it("applies status halves and ignores the git action's own stream", () => {
+    type Status = { hasWorkingTreeChanges: boolean; aheadCount: number; pr: { state: string } };
+    const steps = states(
+      "vcs-status-commit-push-pull-request",
+    ) as unknown as ReadonlyArray<Status | null>;
+    const progress = scenario("vcs-status-commit-push-pull-request").steps.findIndex(
+      (step) => step.note === "The action's phases",
+    );
+    expect(steps[progress]).toEqual(steps[progress - 1]);
+    expect(steps.map((state) => state?.pr?.state ?? null)).toEqual(
+      expect.arrayContaining([null, "open", "merged"]),
+    );
+    expect(steps.at(-1)).toMatchObject({ hasWorkingTreeChanges: false, aheadCount: 0 });
+  });
+
+  it("ignores stale and foreign-epoch preview events until a re-list", () => {
+    type Preview = {
+      sessions: Record<string, unknown>;
+      serverEpoch: string;
+      serverRevision: number;
+    };
+    const steps = states("preview-tab-open-navigate-close") as unknown as ReadonlyArray<Preview>;
+    const notes = scenario("preview-tab-open-navigate-close").steps.map((step) => step.note);
+    const at = (prefix: string) => notes.findIndex((note) => note.startsWith(prefix));
+    expect(steps[at("A late duplicate")]).toEqual(steps[at("A late duplicate") - 1]);
+    expect(steps[at("The server restarted")]).toEqual(steps[at("The server restarted") - 1]);
+    expect(Object.keys(steps[at("Closed")]!.sessions)).toEqual([]);
+    expect(steps.at(-1)).toMatchObject({ serverEpoch: "epoch-almagist-2", serverRevision: 1 });
+    expect(Object.keys(steps.at(-1)!.sessions)).toHaveLength(1);
   });
 
   it("states follow from the frames alone in every scenario", () => {
@@ -294,7 +395,7 @@ describe("almagist contract manifest", () => {
     expect(listed.filter((type) => !known.has(type))).toEqual([]);
   });
 
-  it("numbers schemas new to the Phase 1 RPCs after every schema the first RPCs use", () => {
+  it("numbers each phase's new schemas after every schema of the phases before it", () => {
     const defs = manifest.rpc.$defs as Record<string, unknown>;
     const reachable = (from: unknown) => {
       const found = new Set<string>();
@@ -307,27 +408,64 @@ describe("almagist contract manifest", () => {
       }
       return found;
     };
-    const added = new Set<string>([
-      ...ALMAGIST_RPCS.projects,
-      ...ALMAGIST_RPCS.agentLoop,
-      ...ALMAGIST_RPCS.attachments,
-    ]);
-    const first = Object.values(ALMAGIST_RPCS)
-      .flat()
-      .filter((tag) => !added.has(tag))
-      .map((tag) => manifest.rpc.methods[tag]);
     const shared = (names: Iterable<string>) =>
       [...names]
         .filter((name) => /^Shared\d+$/.test(name))
         .map((name) => Number(name.slice("Shared".length)))
         .toSorted((a, b) => a - b);
-    const frozen = shared(reachable([first, manifest.rpc.roots]));
-    expect(frozen).toEqual(frozen.map((_, index) => index + 1));
-    expect(
-      shared(Object.keys(defs))
-        .filter((n) => !frozen.includes(n))
-        .every((n) => n > frozen.length),
-    ).toBe(true);
+    const methods = (phases: ReadonlyArray<Record<string, ReadonlyArray<string>>>) =>
+      phases
+        .flatMap((groups) => Object.values(groups).flat())
+        .map((tag) => manifest.rpc.methods[tag]);
+    const phases = Object.values(ALMAGIST_DOMAINS) as ReadonlyArray<
+      Record<string, ReadonlyArray<string>>
+    >;
+    for (let count = 1; count < phases.length; count += 1) {
+      const frozen = shared(reachable([methods(phases.slice(0, count)), manifest.rpc.roots]));
+      expect(frozen, `phases before ${count}`).toEqual(frozen.map((_, index) => index + 1));
+      const later = shared(reachable(methods(phases.slice(count)))).filter(
+        (n) => !frozen.includes(n),
+      );
+      expect(
+        later.every((n) => n > frozen.length),
+        `phases from ${count}`,
+      ).toBe(true);
+    }
+  });
+
+  it("lists every RPC in exactly one phase domain", () => {
+    const inDomains = Object.values(ALMAGIST_DOMAINS).flatMap((groups) =>
+      Object.values(groups).flat(),
+    );
+    expect(inDomains).toEqual(Object.values(ALMAGIST_RPCS).flat());
+    expect(new Set(inDomains).size).toBe(inDomains.length);
+    expect(manifest.domains).toBe(ALMAGIST_DOMAINS);
+  });
+
+  it("keeps every published schema, route, frame and scenario byte-identical", () => {
+    const current = almagistFingerprint(manifest, buildGoldenFrames(), buildReplayOracle());
+    for (const [section, published] of Object.entries(BASELINE)) {
+      const now = current[section as keyof typeof current];
+      if (typeof published === "string") {
+        expect(now, section).toBe(published);
+        continue;
+      }
+      const entries = now as Record<string, string>;
+      const changed = Object.entries(published).filter(([key, value]) => entries[key] !== value);
+      expect(
+        changed.map(([key]) => key),
+        section,
+      ).toEqual([]);
+      // `$defs` and components are sorted by name; everything else only appends.
+      if (section !== "defs" && section !== "httpComponents") {
+        const order = Object.keys(published);
+        expect(Object.keys(entries).slice(0, order.length), section).toEqual(order);
+      }
+    }
+  });
+
+  it("exports the same manifest twice", () => {
+    expect(JSON.stringify(buildContractManifest())).toBe(JSON.stringify(manifest));
   });
 
   it("documents the signed-URL routes and the media ticket contract", () => {
@@ -337,6 +475,10 @@ describe("almagist contract manifest", () => {
     ]);
     expect(Object.keys(manifest.http.paths)).toContain("/api/projects/mutate");
     expect(manifest.protocol.http.mediaTickets.mint).toContain("/api/auth/websocket-ticket/media");
+    expect(Object.keys(manifest.http.mediaTicketPaths).toSorted()).toEqual([
+      "/api/device-hub/{hubPath}",
+      "/api/preview-stream/ws",
+    ]);
   });
 
   it("states the protocol constants and the unknown-event vocabulary", () => {

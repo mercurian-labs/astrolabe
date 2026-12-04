@@ -1,9 +1,28 @@
 import {
+  ChangeGroupError,
+  CodeIndexError,
   CommandId,
+  DeviceHostId,
+  DeviceId,
+  DeviceNotFoundError,
   EnvironmentAuthorizationError,
+  GitCommandError,
+  IssueOperationError,
+  LanguageServerError,
   ORCHESTRATION_V2_WS_METHODS,
   OrchestrationV2DispatchCommandError,
+  PeerLinkError,
+  PreviewSessionLookupError,
   ProjectMutationError,
+  ProjectWorktreeError,
+  ProjectWriteFileError,
+  PullRequestOperationError,
+  ScheduledTaskError,
+  ServerSettingsError,
+  SourceControlProviderKind,
+  SourceControlRepositoryError,
+  TerminalNotRunningError,
+  WikiError,
   WS_METHODS,
 } from "@t3tools/contracts";
 import * as Cause from "effect/Cause";
@@ -525,6 +544,700 @@ function phaseOneServerFrames(): ReadonlyArray<GoldenFrame> {
   ];
 }
 
+/**
+ * One request and its replies for an RPC of a Phase 2-4 domain: the success value, then a typed
+ * failure from the RPC's own error schema, each on the request's id.
+ */
+const exchange = (
+  name: string,
+  tag: string,
+  id: number,
+  payload: object,
+  replies: {
+    readonly request: string;
+    readonly success?: readonly [description: string, value: unknown];
+    readonly failure?: readonly [description: string, error: unknown];
+  },
+): ReadonlyArray<GoldenFrame> => [
+  client(`request.${name}`, tag, replies.request, requestFrame(id, tag, payload)),
+  ...(replies.success === undefined
+    ? []
+    : [
+        server(
+          `exit.${name}.success`,
+          tag,
+          replies.success[0],
+          exitFrame(id, tag, Exit.succeed(replies.success[1])),
+        ),
+      ]),
+  ...(replies.failure === undefined
+    ? []
+    : [
+        server(
+          `exit.${name}.failure`,
+          tag,
+          replies.failure[0],
+          exitFrame(id, tag, Exit.fail(replies.failure[1])),
+        ),
+      ]),
+];
+
+const worktreePath = "/workspace/.worktrees/almagist/1";
+
+/** Phase 2: working tree and branch status, commit/push/PR, and worktrees. */
+function vcsFrames(): ReadonlyArray<GoldenFrame> {
+  const status = WS_METHODS.subscribeVcsStatus;
+  return [
+    client(
+      "request.subscribeVcsStatus",
+      status,
+      "Follow a checkout's status; includeRemote adds upstream counts and the open pull request.",
+      requestFrame(52, status, { cwd: F.workspaceRoot, includeRemote: true }),
+    ),
+    server(
+      "chunk.subscribeVcsStatus.snapshot",
+      status,
+      "The first item is a snapshot; later items replace only the local or the remote half.",
+      chunkFrame(52, status, [{ _tag: "snapshot", local: F.vcsLocal(), remote: F.vcsRemote() }]),
+    ),
+    server(
+      "chunk.subscribeVcsStatus.remoteUpdated",
+      status,
+      "A pull request opened for the branch; the local half is unchanged.",
+      chunkFrame(52, status, [
+        { _tag: "remoteUpdated", remote: F.vcsRemote({ pr: F.pullRequestStatus() }) },
+      ]),
+    ),
+    client(
+      "request.git.runStackedAction",
+      WS_METHODS.gitRunStackedAction,
+      "Commit the listed files, push and open a pull request, as one streamed action.",
+      requestFrame(53, WS_METHODS.gitRunStackedAction, {
+        actionId: "action-almagist-1",
+        cwd: F.workspaceRoot,
+        action: "commit_push_pr",
+        commitMessage: "Port the shell reducer",
+        featureBranch: false,
+        filePaths: ["src/reducer.ml"],
+        threadId: F.threadId,
+        projectId: F.projectId,
+      }),
+    ),
+    server(
+      "chunk.git.runStackedAction.progress",
+      WS_METHODS.gitRunStackedAction,
+      "Progress: the phases the action will run, then each phase as it starts.",
+      chunkFrame(53, WS_METHODS.gitRunStackedAction, [
+        {
+          actionId: "action-almagist-1",
+          cwd: F.workspaceRoot,
+          action: "commit_push_pr",
+          kind: "action_started",
+          phases: ["commit", "push", "pr"],
+        },
+        {
+          actionId: "action-almagist-1",
+          cwd: F.workspaceRoot,
+          action: "commit_push_pr",
+          kind: "phase_started",
+          phase: "commit",
+          label: "Committing",
+        },
+      ]),
+    ),
+    server(
+      "exit.git.runStackedAction.failure",
+      WS_METHODS.gitRunStackedAction,
+      "A rejected push ends the stream with a typed git failure.",
+      exitFrame(
+        53,
+        WS_METHODS.gitRunStackedAction,
+        Exit.fail(
+          new GitCommandError({
+            operation: "push",
+            command: "git push",
+            cwd: F.workspaceRoot,
+            exitCode: 1,
+            detail: "Updates were rejected because the remote contains work you do not have.",
+          }),
+        ),
+      ),
+    ),
+    ...exchange(
+      "worktrees.list",
+      WS_METHODS.worktreesList,
+      54,
+      { projectId: F.projectId },
+      {
+        request: "List a project's worktrees and the branches set aside from removed ones.",
+        success: [
+          "The main checkout and one agent worktree.",
+          {
+            worktrees: [
+              {
+                path: F.workspaceRoot,
+                isMain: true,
+                branch: "main",
+                head: "4a0a5e7",
+                alias: "main",
+                number: null,
+                madeBy: null,
+                lastActiveAt: null,
+                kept: false,
+                holds: [{ kind: "main", label: "Main checkout" }],
+                changedFiles: 0,
+              },
+              {
+                path: worktreePath,
+                isMain: false,
+                branch: F.featureBranch,
+                head: "e1c5e90",
+                alias: "almagist-1",
+                number: 1,
+                madeBy: "astrolabe",
+                lastActiveAt: F.iso(5),
+                kept: false,
+                holds: [{ kind: "thread", label: "Port the reducer" }],
+                changedFiles: 1,
+              },
+            ],
+            setAside: [],
+          },
+        ],
+        failure: [
+          "Worktree failures carry a message only.",
+          new ProjectWorktreeError({ message: "The project has no repository." }),
+        ],
+      },
+    ),
+  ];
+}
+
+/** Phase 2: pull request checks, reviews and the refresh signal. */
+function pullRequestFrames(): ReadonlyArray<GoldenFrame> {
+  const ref = { projectId: F.projectId, repository: F.repository, number: 42 };
+  return [
+    ...exchange("pullRequests.checks", WS_METHODS.pullRequestsChecks, 55, ref, {
+      request: "Read a pull request's CI checks.",
+      success: [
+        "One failing and one passing check; null when the host has none.",
+        {
+          state: "open",
+          checks: [
+            {
+              name: "ci / test",
+              status: "failure",
+              description: "2 tests failed",
+              url: "https://github.com/example/almagist/actions/runs/1",
+            },
+            { name: "ci / lint", status: "success", description: null, url: null },
+          ],
+        },
+      ],
+      failure: [
+        "The host refused the read.",
+        new PullRequestOperationError({
+          operation: "checks",
+          detail: "GitHub answered 502.",
+        }),
+      ],
+    }),
+    ...exchange(
+      "pullRequests.submitReview",
+      WS_METHODS.pullRequestsSubmitReview,
+      56,
+      {
+        ...ref,
+        verdict: "approve",
+        body: "The reducer matches the TypeScript one.",
+        comments: [
+          {
+            path: "src/reducer.ml",
+            position: { kind: "added", newLine: 14 },
+            body: "Nice use of the sequence guard.",
+          },
+        ],
+      },
+      {
+        request: "Approve with one line comment.",
+        success: ["Submitting succeeds with no value.", undefined],
+      },
+    ),
+    client(
+      "request.pullRequests.subscribeRefreshes",
+      WS_METHODS.pullRequestsSubscribeRefreshes,
+      "Hear when cached pull request reads went stale.",
+      requestFrame(57, WS_METHODS.pullRequestsSubscribeRefreshes, {}),
+    ),
+    server(
+      "chunk.pullRequests.subscribeRefreshes",
+      WS_METHODS.pullRequestsSubscribeRefreshes,
+      "A refresh generation: re-read the pull requests on screen.",
+      chunkFrame(57, WS_METHODS.pullRequestsSubscribeRefreshes, [3]),
+    ),
+  ];
+}
+
+/** Phase 2: looking up a repository on a source control host. */
+function sourceControlFrames(): ReadonlyArray<GoldenFrame> {
+  return exchange(
+    "sourceControl.lookupRepository",
+    WS_METHODS.sourceControlLookupRepository,
+    58,
+    { provider: "github", repository: F.repository },
+    {
+      request: "Resolve owner/name on a host before cloning it.",
+      success: [
+        "The repository's clone URLs.",
+        {
+          provider: "github",
+          nameWithOwner: F.repository,
+          url: `https://github.com/${F.repository}`,
+          sshUrl: `git@github.com:${F.repository}.git`,
+        },
+      ],
+      failure: [
+        "The host has no such repository.",
+        new SourceControlRepositoryError({
+          provider: SourceControlProviderKind.make("github"),
+          operation: "lookup",
+          detail: "Not Found",
+        }),
+      ],
+    },
+  );
+}
+
+/** Phase 2: a persistent server terminal from open to close. */
+function terminalFrames(): ReadonlyArray<GoldenFrame> {
+  const target = { threadId: F.threadId, terminalId: F.terminalId };
+  return [
+    ...exchange(
+      "terminal.open",
+      WS_METHODS.terminalOpen,
+      59,
+      { ...target, cwd: F.workspaceRoot, cols: 120, rows: 32 },
+      {
+        request: "Open (or reuse) a thread's terminal; it outlives the socket.",
+        success: ["The session: status, pid, grid and the history so far.", F.terminalSnapshot()],
+      },
+    ),
+    client(
+      "request.terminal.attach",
+      WS_METHODS.terminalAttach,
+      "Stream a terminal: a snapshot, then output and lifecycle events.",
+      requestFrame(60, WS_METHODS.terminalAttach, target),
+    ),
+    server(
+      "chunk.terminal.attach.output",
+      WS_METHODS.terminalAttach,
+      "The snapshot to draw, then output appended after it.",
+      chunkFrame(60, WS_METHODS.terminalAttach, [
+        { type: "snapshot", snapshot: F.terminalSnapshot({ history: "$ " }) },
+        { ...target, type: "output", data: "vp test run\r\n" },
+      ]),
+    ),
+    ...exchange(
+      "terminal.write",
+      WS_METHODS.terminalWrite,
+      61,
+      { ...target, data: "vp test run\r" },
+      {
+        request: "Send keystrokes to the PTY.",
+        success: ["Writing succeeds with no value.", undefined],
+        failure: [
+          "The terminal exited; attach again with restartIfNotRunning to start it.",
+          new TerminalNotRunningError(target),
+        ],
+      },
+    ),
+    ...exchange(
+      "terminal.resize",
+      WS_METHODS.terminalResize,
+      62,
+      { ...target, cols: 100, rows: 30 },
+      {
+        request: "Resize the shared PTY grid; attached viewers get an `activity` event.",
+        success: ["Resizing succeeds with no value.", undefined],
+      },
+    ),
+    ...exchange("terminal.clear", WS_METHODS.terminalClear, 63, target, {
+      request: "Clear the scrollback; attached viewers get a `cleared` event.",
+    }),
+    ...exchange("terminal.close", WS_METHODS.terminalClose, 64, target, {
+      request: "Close the terminal; attached streams get `closed` and stay open.",
+      success: ["Closing succeeds with no value.", undefined],
+    }),
+    client(
+      "request.subscribeTerminalMetadata",
+      WS_METHODS.subscribeTerminalMetadata,
+      "Follow every terminal's summary, for the terminal list and the running-process badge.",
+      requestFrame(65, WS_METHODS.subscribeTerminalMetadata, {}),
+    ),
+    server(
+      "chunk.subscribeTerminalMetadata.snapshot",
+      WS_METHODS.subscribeTerminalMetadata,
+      "All terminals; later items upsert or remove one.",
+      chunkFrame(65, WS_METHODS.subscribeTerminalMetadata, [
+        {
+          type: "snapshot",
+          terminals: [
+            {
+              ...target,
+              cwd: F.workspaceRoot,
+              worktreePath: null,
+              status: "running",
+              pid: 4242,
+              exitCode: null,
+              exitSignal: null,
+              hasRunningSubprocess: true,
+              label: "vp test run",
+              updatedAt: F.iso(1),
+            },
+          ],
+        },
+      ]),
+    ),
+  ];
+}
+
+/** Phase 3: searching and writing files. */
+function fileEditingFrames(): ReadonlyArray<GoldenFrame> {
+  return [
+    ...exchange(
+      "projects.searchContents",
+      WS_METHODS.projectsSearchContents,
+      66,
+      {
+        cwd: F.workspaceRoot,
+        query: "applyShellItems",
+        limit: 50,
+        caseSensitive: true,
+        wholeWord: false,
+        useRegex: false,
+      },
+      {
+        request: "Search file contents (ripgrep on the server).",
+        success: [
+          "Matches with UTF-16 ranges into each line.",
+          {
+            matches: [
+              {
+                path: "src/replay.ml",
+                lineNumber: 7,
+                lineContent: "let state = applyShellItems state items",
+                matchRanges: [{ start: 12, end: 27 }],
+              },
+            ],
+            truncated: false,
+          },
+        ],
+      },
+    ),
+    ...exchange(
+      "projects.writeFile",
+      WS_METHODS.projectsWriteFile,
+      67,
+      { cwd: F.workspaceRoot, relativePath: "src/reducer.ml", contents: "let apply s _ = s\n" },
+      {
+        request: "Write a file inside the workspace.",
+        success: ["The path written, relative to cwd.", { relativePath: "src/reducer.ml" }],
+        failure: [
+          "Paths outside the workspace are refused.",
+          new ProjectWriteFileError({
+            cwd: F.workspaceRoot,
+            relativePath: "../outside.ml",
+            failure: "workspace_path_outside_root",
+          }),
+        ],
+      },
+    ),
+  ];
+}
+
+/** Phase 3: language server traffic, the code index, and editing project docs. */
+function codeIntelligenceFrames(): ReadonlyArray<GoldenFrame> {
+  return [
+    ...exchange(
+      "languageServers.send",
+      WS_METHODS.languageServersSend,
+      68,
+      {
+        sessionId: "lsp-session-1",
+        message: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "textDocument/hover",
+          params: {
+            textDocument: { uri: "file:///workspace/almagist/src/reducer.ml" },
+            position: { line: 6, character: 12 },
+          },
+        }),
+      },
+      {
+        request:
+          "One JSON-RPC message to a languageServers.session; replies arrive on that session's stream.",
+        success: ["Sending succeeds with no value.", undefined],
+        failure: [
+          "The session's server stopped.",
+          new LanguageServerError({ reason: "not-running", message: "ocamllsp is not running." }),
+        ],
+      },
+    ),
+    ...exchange(
+      "codeIndex.storage",
+      WS_METHODS.codeIndexStorage,
+      69,
+      {},
+      {
+        request: "How much disk the code index uses.",
+        success: [
+          "Bytes and file versions.",
+          { bytes: 1048576, fileVersions: 812, unusedFileVersions: 40 },
+        ],
+        failure: [
+          "The index is turned off.",
+          new CodeIndexError({ reason: "off", message: "The code index is off." }),
+        ],
+      },
+    ),
+    ...exchange(
+      "wiki.transform",
+      WS_METHODS.wikiTransform,
+      70,
+      {
+        wikiId: "wiki-almagist",
+        message: "Rename the reducer note",
+        transform: { kind: "rename", from: "Reducer.md", to: "Shell reducer.md" },
+      },
+      {
+        request: "A structural edit of project docs; links across the docs are rewritten.",
+        success: [
+          "Without a change request: the files written and removed in the checkout.",
+          { written: ["Shell reducer.md", "Index.md"], removed: ["Reducer.md"], errors: [] },
+        ],
+        failure: [
+          "Another edit moved the note first.",
+          new WikiError({ reason: "conflict", message: "Reducer.md changed since it was read." }),
+        ],
+      },
+    ),
+  ];
+}
+
+/** Phase 4: a server-hosted browser preview tab. */
+function previewFrames(): ReadonlyArray<GoldenFrame> {
+  const loading = F.previewSnapshot({ _tag: "Loading", url: F.devServerUrl, title: "" }, 20);
+  return [
+    ...exchange(
+      "preview.open",
+      WS_METHODS.previewOpen,
+      71,
+      { threadId: F.threadId, url: F.devServerUrl, runtime: "server" },
+      {
+        request: "Open a tab at a URL; watch it over /api/preview-stream/ws.",
+        success: ["The new tab, still loading.", loading],
+      },
+    ),
+    client(
+      "request.subscribePreviewEvents",
+      WS_METHODS.subscribePreviewEvents,
+      "Every preview event of the environment; filter by threadId.",
+      requestFrame(72, WS_METHODS.subscribePreviewEvents, {}),
+    ),
+    server(
+      "chunk.subscribePreviewEvents.opened",
+      WS_METHODS.subscribePreviewEvents,
+      "Each event carries the server epoch and a revision shared with preview.list.",
+      chunkFrame(72, WS_METHODS.subscribePreviewEvents, [
+        {
+          type: "opened",
+          threadId: F.threadId,
+          tabId: F.previewTabId,
+          createdAt: F.iso(20),
+          serverEpoch: F.previewServerEpoch,
+          revision: 1,
+          snapshot: loading,
+        },
+      ]),
+    ),
+    ...exchange(
+      "preview.list",
+      WS_METHODS.previewList,
+      73,
+      { threadId: F.threadId },
+      {
+        request: "A thread's tabs, to reconcile after (re)subscribing.",
+        success: [
+          "Tabs with the epoch and revision they reflect.",
+          { sessions: [loading], serverEpoch: F.previewServerEpoch, revision: 1 },
+        ],
+      },
+    ),
+    ...exchange(
+      "preview.close",
+      WS_METHODS.previewClose,
+      74,
+      { threadId: F.threadId, tabId: F.previewTabId },
+      {
+        request: "Close one tab; omit tabId to close every tab of the thread.",
+        success: ["Closing succeeds with no value.", undefined],
+        failure: [
+          "The tab was already closed.",
+          new PreviewSessionLookupError({ threadId: F.threadId, tabId: F.previewTabId }),
+        ],
+      },
+    ),
+  ];
+}
+
+/** Phase 4: devices, issues, change groups, scheduled tasks, linked environments and settings. */
+function phaseFourFrames(): ReadonlyArray<GoldenFrame> {
+  const device = { hostId: "local", deviceId: "sim-iphone-16" };
+  return [
+    ...exchange(
+      "device.open",
+      WS_METHODS.deviceOpen,
+      75,
+      { threadId: F.threadId, deviceId: device.deviceId, platform: "ios", boot: true },
+      {
+        request: "Boot a simulator and give it to the thread; drive it through /api/device-hub.",
+        success: [
+          "The device session.",
+          { threadId: F.threadId, ...device, platform: "ios", openedAt: F.iso(30) },
+        ],
+        failure: [
+          "The host has no such device.",
+          new DeviceNotFoundError({
+            hostId: DeviceHostId.make(device.hostId),
+            deviceId: DeviceId.make(device.deviceId),
+          }),
+        ],
+      },
+    ),
+    ...exchange(
+      "issues.setState",
+      WS_METHODS.issuesSetState,
+      76,
+      {
+        projectId: F.projectId,
+        tracker: "github",
+        scope: F.repository,
+        key: "17",
+        state: "closed",
+      },
+      {
+        request: "Close an issue on its tracker.",
+        success: ["Changing state succeeds with no value.", undefined],
+        failure: [
+          "The tracker is read-only for this account.",
+          new IssueOperationError({
+            operation: "setState",
+            detail: "The token cannot write issues.",
+            reason: "read-only",
+          }),
+        ],
+      },
+    ),
+    ...exchange(
+      "changeGroups.list",
+      WS_METHODS.changeGroupsList,
+      77,
+      {},
+      {
+        request: "The user's change group decisions, and the branches each thread touched.",
+        success: [
+          "No decisions yet; one thread's branch.",
+          { decisions: [], threadBranches: { [F.threadId]: [F.featureBranch] } },
+        ],
+        failure: [
+          "Change group failures carry a message only.",
+          new ChangeGroupError({ message: "The decisions file is unreadable." }),
+        ],
+      },
+    ),
+    ...exchange(
+      "scheduledTasks.runNow",
+      WS_METHODS.scheduledTasksRunNow,
+      78,
+      { id: "task-nightly-parity" },
+      {
+        request: "Run a scheduled task now, outside its schedule.",
+        failure: [
+          "The task was deleted.",
+          new ScheduledTaskError({ message: "Scheduled task not found." }),
+        ],
+      },
+    ),
+    ...exchange(
+      "peerLinks.list",
+      WS_METHODS.peerLinksList,
+      79,
+      {},
+      {
+        request: "Environments this one is linked to.",
+        success: [
+          "One reachable linked environment.",
+          {
+            links: [
+              {
+                environmentId: "environment-build-box",
+                label: "Build box",
+                urls: ["https://build-box.example.ts.net"],
+                access: "auto-accept-edits",
+                linkedAt: F.utc(40),
+                expiresAt: F.utc(50),
+                lastReachedAt: F.utc(41),
+                lastError: null,
+                status: "reachable",
+              },
+            ],
+          },
+        ],
+        failure: [
+          "Linking is turned off on this environment.",
+          new PeerLinkError({ reason: "disabled", message: "Linked environments are off." }),
+        ],
+      },
+    ),
+    ...exchange(
+      "server.updateSettings",
+      WS_METHODS.serverUpdateSettings,
+      80,
+      { patch: { codeIndex: { enabled: true, skippedPaths: [] } } },
+      {
+        request: "Patch the server settings; the reply is the whole new settings.",
+        failure: [
+          "The settings file could not be written.",
+          new ServerSettingsError({
+            settingsPath: "/home/almagist/.t3/settings.json",
+            operation: "write-file",
+          }),
+        ],
+      },
+    ),
+    client(
+      "request.subscribeAuthAccess",
+      WS_METHODS.subscribeAuthAccess,
+      "Follow pairing links and client sessions, for the access settings.",
+      requestFrame(81, WS_METHODS.subscribeAuthAccess, {}),
+    ),
+    server(
+      "chunk.subscribeAuthAccess.snapshot",
+      WS_METHODS.subscribeAuthAccess,
+      "A snapshot first; later items upsert or remove one link or session.",
+      chunkFrame(81, WS_METHODS.subscribeAuthAccess, [
+        {
+          version: 1,
+          revision: 1,
+          type: "snapshot",
+          payload: { pairingLinks: [], clientSessions: [] },
+        },
+      ]),
+    ),
+  ];
+}
+
 export function buildGoldenFrames(): ReadonlyArray<GoldenFrame> {
   F.resetEventIds();
   const dispatchError = new OrchestrationV2DispatchCommandError({
@@ -809,5 +1522,15 @@ export function buildGoldenFrames(): ReadonlyArray<GoldenFrame> {
     ...agentTurnFrames(),
     ...attachmentFrames(),
     ...phaseOneServerFrames(),
+
+    // Phase 2-4 workflow frames; request ids continue from 52.
+    ...vcsFrames(),
+    ...pullRequestFrames(),
+    ...sourceControlFrames(),
+    ...terminalFrames(),
+    ...fileEditingFrames(),
+    ...codeIntelligenceFrames(),
+    ...previewFrames(),
+    ...phaseFourFrames(),
   ];
 }

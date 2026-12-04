@@ -78,8 +78,260 @@ const PHASE_ONE_RPCS = {
   ],
 } as const;
 
+/** Phase 2: source control, worktrees, pull requests and persistent terminals. */
+const PHASE_TWO_RPCS = {
+  vcs: [
+    WS_METHODS.subscribeVcsStatus,
+    WS_METHODS.vcsRefreshStatus,
+    WS_METHODS.subscribeVcsBranch,
+    WS_METHODS.vcsRefreshBranch,
+    WS_METHODS.vcsListRefs,
+    WS_METHODS.vcsCreateRef,
+    WS_METHODS.vcsSwitchRef,
+    WS_METHODS.vcsPull,
+    WS_METHODS.vcsInit,
+    WS_METHODS.subscribeVcsBaseText,
+    WS_METHODS.reviewGetBranchCommits,
+    WS_METHODS.gitRunStackedAction,
+    WS_METHODS.gitResolvePullRequest,
+    WS_METHODS.gitPreparePullRequestThread,
+  ],
+  worktrees: [
+    WS_METHODS.vcsCreateWorktree,
+    WS_METHODS.vcsRemoveWorktree,
+    WS_METHODS.subscribeWorktreeSetup,
+    WS_METHODS.worktreeSetupCancel,
+    WS_METHODS.worktreesList,
+    WS_METHODS.worktreesOpen,
+    WS_METHODS.worktreesCreate,
+    WS_METHODS.worktreesRemove,
+    WS_METHODS.worktreesSetKept,
+    WS_METHODS.worktreesDiscardSetAside,
+    WS_METHODS.worktreesSubscribeChanges,
+    WS_METHODS.worktreesStatus,
+    WS_METHODS.worktreesMarkOpened,
+  ],
+  pullRequests: [
+    WS_METHODS.pullRequestsList,
+    WS_METHODS.pullRequestsListStats,
+    WS_METHODS.pullRequestsFilterOptions,
+    WS_METHODS.pullRequestsSummary,
+    WS_METHODS.pullRequestsRouting,
+    WS_METHODS.pullRequestsRoutingIdentity,
+    WS_METHODS.pullRequestsStack,
+    WS_METHODS.pullRequestsLinkedThreads,
+    WS_METHODS.pullRequestsDetail,
+    WS_METHODS.pullRequestsPreview,
+    WS_METHODS.pullRequestsChecks,
+    WS_METHODS.pullRequestsActivity,
+    WS_METHODS.pullRequestsReviewGuide,
+    WS_METHODS.pullRequestsGenerateReviewGuide,
+    WS_METHODS.pullRequestsThreadComments,
+    WS_METHODS.pullRequestsDiffFileContents,
+    WS_METHODS.pullRequestsFilesViewed,
+    WS_METHODS.pullRequestsChangeBreakdown,
+    WS_METHODS.pullRequestsSetFilesViewed,
+    WS_METHODS.pullRequestsRunAction,
+    WS_METHODS.pullRequestsUpdate,
+    WS_METHODS.pullRequestsComment,
+    WS_METHODS.pullRequestsUpdateComment,
+    WS_METHODS.pullRequestsSubmitReview,
+    WS_METHODS.pullRequestsReplyToThread,
+    WS_METHODS.pullRequestsSetThreadResolution,
+    WS_METHODS.pullRequestsSetReaction,
+    WS_METHODS.pullRequestsInvalidate,
+    WS_METHODS.pullRequestsReportState,
+    WS_METHODS.pullRequestsSubscribeRefreshes,
+    WS_METHODS.pullRequestsSubscribeLinkedThreadRefreshes,
+    WS_METHODS.pullRequestsReviewerCandidates,
+    WS_METHODS.pullRequestsRequestReviewers,
+    WS_METHODS.pullRequestsLabelCandidates,
+    WS_METHODS.pullRequestsSetLabels,
+  ],
+  sourceControl: [
+    WS_METHODS.sourceControlLookupRepository,
+    WS_METHODS.sourceControlCloneRepository,
+    WS_METHODS.sourceControlPublishRepository,
+    WS_METHODS.sourceControlSignInStart,
+    WS_METHODS.sourceControlSignInWait,
+    WS_METHODS.sourceControlSignInCancel,
+    WS_METHODS.sourceControlAppAccess,
+    WS_METHODS.projectCloneStart,
+    WS_METHODS.projectCloneCancel,
+    WS_METHODS.projectCloneRetry,
+    WS_METHODS.subscribeProjectClones,
+  ],
+  terminal: [
+    WS_METHODS.terminalOpen,
+    WS_METHODS.terminalAttach,
+    WS_METHODS.terminalObserve,
+    WS_METHODS.terminalWrite,
+    WS_METHODS.terminalResize,
+    WS_METHODS.terminalClear,
+    WS_METHODS.terminalClose,
+    WS_METHODS.subscribeTerminalMetadata,
+  ],
+} as const;
+
+/** Phase 3: editing files and documents, search, language servers, the code index and docs. */
+const PHASE_THREE_RPCS = {
+  fileEditing: [
+    WS_METHODS.projectsSearchEntries,
+    WS_METHODS.projectsSearchContents,
+    WS_METHODS.projectsListIgnoredFiles,
+    WS_METHODS.projectsWriteFile,
+    WS_METHODS.filesystemBrowse,
+    WS_METHODS.filesystemGetMetadata,
+    WS_METHODS.documentsPush,
+    WS_METHODS.documentsSave,
+    WS_METHODS.documentsRecover,
+    WS_METHODS.documentsDiscard,
+    WS_METHODS.documentsReplaceAll,
+    WS_METHODS.documentsUndoReplaceAll,
+  ],
+  languageServers: [
+    WS_METHODS.languageServersSubscribe,
+    WS_METHODS.languageServersCheck,
+    WS_METHODS.languageServersSession,
+    WS_METHODS.languageServersSend,
+    WS_METHODS.languageServersProblems,
+    WS_METHODS.languageServersRoutes,
+    WS_METHODS.languageServersProjectSymbols,
+    WS_METHODS.languageServersUndoEdit,
+    WS_METHODS.languageServersRestart,
+    WS_METHODS.languageServersStop,
+    WS_METHODS.languageServersTrustProject,
+    WS_METHODS.languageServersRevokeProjectTrust,
+    WS_METHODS.languageServersLogs,
+    WS_METHODS.languageServersSetTrace,
+    WS_METHODS.languageServersToolchains,
+    WS_METHODS.languageServersRunContext,
+    WS_METHODS.languageServersSettings,
+    WS_METHODS.languageServersUpdateSettings,
+  ],
+  codeIndex: [
+    WS_METHODS.codeIndexRebuild,
+    WS_METHODS.codeIndexStorage,
+    WS_METHODS.codeIndexPrune,
+    WS_METHODS.codeIndexClear,
+  ],
+  projectDocsEditing: [
+    WS_METHODS.wikiCodeStatus,
+    WS_METHODS.wikiTransform,
+    WS_METHODS.wikiAutosave,
+    WS_METHODS.wikiDraftPromote,
+    WS_METHODS.wikiDraftMove,
+    WS_METHODS.wikiMove,
+    WS_METHODS.wikiKeepCanvas,
+    WS_METHODS.wikiRevertAmendment,
+    WS_METHODS.wikiChangeRequestsList,
+    WS_METHODS.wikiChangeRequestsGet,
+    WS_METHODS.wikiSetChangeRequestStatus,
+    WS_METHODS.wikiPublishChangeRequest,
+    WS_METHODS.wikiResolveConflicts,
+  ],
+} as const;
+
+/** Phase 4: previews, devices, issues, change groups, scheduled tasks and linked environments. */
+const PHASE_FOUR_RPCS = {
+  preview: [
+    WS_METHODS.previewOpen,
+    WS_METHODS.previewResize,
+    WS_METHODS.previewAdjust,
+    WS_METHODS.previewClose,
+    WS_METHODS.previewList,
+    WS_METHODS.previewClearProfile,
+    WS_METHODS.previewReportProfiles,
+    WS_METHODS.previewReportStatus,
+    WS_METHODS.subscribePreviewEvents,
+    WS_METHODS.previewStopLocalServer,
+    WS_METHODS.subscribeDiscoveredLocalServers,
+  ],
+  devices: [
+    WS_METHODS.deviceConfigure,
+    WS_METHODS.deviceList,
+    WS_METHODS.deviceTestHost,
+    WS_METHODS.deviceEasAccount,
+    WS_METHODS.deviceSimlockIdentity,
+    WS_METHODS.deviceOpen,
+    WS_METHODS.deviceClose,
+    WS_METHODS.deviceShutdown,
+    WS_METHODS.deviceDetail,
+    WS_METHODS.deviceAction,
+    WS_METHODS.subscribeDeviceState,
+  ],
+  issues: [
+    WS_METHODS.issuesList,
+    WS_METHODS.issuesDetail,
+    WS_METHODS.issuesComments,
+    WS_METHODS.issuesTemplates,
+    WS_METHODS.issuesCandidates,
+    WS_METHODS.issuesLinkedThreads,
+    WS_METHODS.issuesCreate,
+    WS_METHODS.issuesComment,
+    WS_METHODS.issuesUpdate,
+    WS_METHODS.issuesSetState,
+    WS_METHODS.issuesReact,
+    WS_METHODS.issueTrackersList,
+    WS_METHODS.issueTrackersConnect,
+    WS_METHODS.issueTrackersBindProject,
+  ],
+  changeGroups: [WS_METHODS.changeGroupsList, WS_METHODS.changeGroupsUpdate],
+  scheduledTasks: [
+    WS_METHODS.scheduledTasksSubscribe,
+    WS_METHODS.scheduledTasksUpsert,
+    WS_METHODS.scheduledTasksSetEnabled,
+    WS_METHODS.scheduledTasksDelete,
+    WS_METHODS.scheduledTasksRunNow,
+    WS_METHODS.scheduledTasksRotateWebhookToken,
+    WS_METHODS.scheduledTasksListWebhookDeliveries,
+    WS_METHODS.scheduledTasksGetWebhookDelivery,
+  ],
+  linkedEnvironments: [
+    WS_METHODS.peerLinksList,
+    WS_METHODS.peerLinksNames,
+    WS_METHODS.peerLinksLink,
+    WS_METHODS.peerLinksUnlink,
+    WS_METHODS.peerLinksAnswerRequest,
+    WS_METHODS.peerLinksSubscribeThread,
+    WS_METHODS.peerLinksThreadHistoryPage,
+    WS_METHODS.peerLinksThreadItem,
+    WS_METHODS.peerLinksPairClient,
+    WS_METHODS.peerLinksPairLink,
+  ],
+  settingsAndAuth: [
+    WS_METHODS.serverGetSettings,
+    WS_METHODS.serverUpdateSettings,
+    WS_METHODS.subscribeAuthAccess,
+    WS_METHODS.guestShareCreate,
+  ],
+} as const;
+
+/**
+ * Each phase's RPCs, in manifest order. A phase's schemas are named before the next phase's are
+ * added, so appending a phase never renames an earlier `$def`.
+ */
+const PHASES = [
+  ["mvp", MVP_RPCS],
+  ["phase1", PHASE_ONE_RPCS],
+  ["phase2", PHASE_TWO_RPCS],
+  ["phase3", PHASE_THREE_RPCS],
+  ["phase4", PHASE_FOUR_RPCS],
+] as const;
+
 /** The RPCs a native client needs, in manifest order. */
-export const ALMAGIST_RPCS = { ...MVP_RPCS, ...PHASE_ONE_RPCS };
+export const ALMAGIST_RPCS = {
+  ...MVP_RPCS,
+  ...PHASE_ONE_RPCS,
+  ...PHASE_TWO_RPCS,
+  ...PHASE_THREE_RPCS,
+  ...PHASE_FOUR_RPCS,
+};
+
+/** `ALMAGIST_RPCS` grouped by the phase that added each domain. */
+export const ALMAGIST_DOMAINS = Object.fromEntries(
+  PHASES.map(([phase, groups]) => [phase, groups]),
+) as { readonly [P in (typeof PHASES)[number] as P[0]]: P[1] };
 
 /**
  * The `orchestration.dispatchCommand` command types behind each Phase 1 workflow. They share that
@@ -135,6 +387,12 @@ const ALMAGIST_HTTP_PATHS = [
   "/api/orchestration/threads/{threadId}/history",
   "/api/projects",
   "/api/projects/mutate",
+  // Phase 2-4: pull request diffs, pairing other clients and revoking them.
+  "/api/pull-requests/diff",
+  "/api/auth/pairing-token",
+  "/api/auth/pairing-links/revoke",
+  "/api/auth/clients/revoke",
+  "/api/auth/clients/revoke-others",
 ] as const;
 
 const signedTokenParameter = (name: string, description: string) => ({
@@ -209,6 +467,76 @@ const SIGNED_URL_PATHS = {
   },
 } as const;
 
+const mediaTicketParameter = {
+  name: "wsTicket",
+  in: "query",
+  required: true,
+  description: "A `media` ticket from POST /api/auth/websocket-ticket/media.",
+  schema: { type: "string" },
+};
+
+/**
+ * Routes outside `EnvironmentHttpApi` that authenticate with a media ticket, because a WebSocket
+ * or an <img> cannot carry headers. Mirrors apps/server/src/preview/ServerBrowserStream.ts and
+ * apps/server/src/device/DeviceHubProxy.ts.
+ */
+const MEDIA_TICKET_PATHS = {
+  "/api/preview-stream/ws": {
+    get: {
+      summary: "Watch and drive a server-hosted preview tab",
+      description:
+        'A WebSocket upgrade. The server sends the tab as JPEG frames and expects a `{"type":"ack"}` text message after each; input events flow back on the same socket. Without the preview operate scope, or with `interactive=false`, the viewer is read-only. Close code 4404 means the tab is gone; stop reconnecting.',
+      security: [],
+      parameters: [
+        mediaTicketParameter,
+        { name: "threadId", in: "query", required: true, schema: { type: "string" } },
+        {
+          name: "tabId",
+          in: "query",
+          required: true,
+          description: "From preview.open or preview.list.",
+          schema: { type: "string" },
+        },
+        { name: "interactive", in: "query", required: false, schema: { type: "boolean" } },
+        { name: "maxWidth", in: "query", required: false, schema: { type: "integer" } },
+        { name: "maxHeight", in: "query", required: false, schema: { type: "integer" } },
+        { name: "quality", in: "query", required: false, schema: { type: "integer" } },
+      ],
+      responses: {
+        "101": { description: "Switching to the frame stream." },
+        "404": textResponse("No threadId or tabId."),
+      },
+      source: "apps/server/src/preview/ServerBrowserStream.ts",
+    },
+  },
+  "/api/device-hub/{hubPath}": {
+    get: {
+      summary: "Reach a simulator or emulator through the device hub",
+      description:
+        "Proxies the device hub under `hubBasePath` from device.open; every method is forwarded, GET is shown. WebSocket upgrades other than /api/devices/ws, and writes to stream mode, stream settings or fold, need the operate scope; the rest need read. `hostId` picks a remote device host. The ticket and hostId are never forwarded.",
+      security: [],
+      parameters: [
+        mediaTicketParameter,
+        {
+          name: "hubPath",
+          in: "path",
+          required: true,
+          description: "The hub's own path, such as api/devices/ws.",
+          schema: { type: "string" },
+        },
+        { name: "hostId", in: "query", required: false, schema: { type: "string" } },
+      ],
+      responses: {
+        "200": { description: "The hub's response." },
+        "404": textResponse("A hub path the proxy does not allow."),
+        "405": textResponse("A write to a read-only hub path."),
+        "503": textResponse("The device hub is not running."),
+      },
+      source: "apps/server/src/device/DeviceHubProxy.ts",
+    },
+  },
+} as const;
+
 const NAMED_ROOTS = {
   OrchestrationV2TurnItem,
   OrchestrationV2DomainEvent,
@@ -222,7 +550,10 @@ const NAMED_ROOTS = {
 
 function contractNames(): Map<SchemaAST.AST, string> {
   const names = new Map<SchemaAST.AST, string>();
-  for (const [name, value] of Object.entries(Contracts)) {
+  // Several exports can share one schema and the first name wins, so iterate in the order Node
+  // gives a module namespace (sorted by code unit); bundlers keep declaration order instead.
+  const exports = Object.entries(Contracts).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  for (const [name, value] of exports) {
     if (!Schema.isSchema(value)) continue;
     const codec = Schema.toCodecJson(value);
     for (const ast of [value.ast, codec.ast, SchemaAST.toEncoded(codec.ast)]) {
@@ -246,34 +577,44 @@ function makeReferencePolicy(): SchemaRepresentation.ReferencePolicy {
 }
 
 /**
- * Keeps the first manifest's `$defs` byte for byte as roots are added: schemas reachable from
- * the first `frozenCount` roots keep the name (or inlining) they had alone, and only schemas new
- * to the later roots get synthetic names, numbered after the last frozen one.
+ * Keeps earlier manifests' `$defs` byte for byte as roots are added. `frozenCounts` are root counts,
+ * one per earlier manifest: schemas reachable from the first `frozenCounts[i]` roots keep the name
+ * (or inlining) they had in manifest `i`, and schemas new to later roots get synthetic names
+ * numbered after every earlier one.
  */
 function makeAppendOnlyReferencePolicy(
   roots: ReadonlyArray<SchemaAST.AST>,
-  frozenCount: number,
+  frozenCounts: ReadonlyArray<number>,
 ): SchemaRepresentation.ReferencePolicy {
-  const frozen = new Map<SchemaAST.AST, string | undefined>();
-  const first = makeReferencePolicy();
-  SchemaRepresentation.toRepresentations(
-    roots.slice(0, frozenCount) as [SchemaAST.AST, ...Array<SchemaAST.AST>],
-    {
-      referencePolicy: (input) => {
-        const name = first(input);
-        frozen.set(input.ast, name);
-        return name;
-      },
-    },
-  );
-  let anonymous = [...frozen.values()].filter((name) => name?.startsWith("Shared")).length;
   const names = contractNames();
-  return ({ ast, occurrences, identifier }) =>
-    frozen.has(ast)
-      ? frozen.get(ast)
-      : (identifier ??
-        names.get(ast) ??
-        (occurrences > 1 ? `Shared${(anonymous += 1)}` : undefined));
+  const after = (
+    frozen: ReadonlyMap<SchemaAST.AST, string | undefined>,
+  ): SchemaRepresentation.ReferencePolicy => {
+    let anonymous = [...frozen.values()].filter((name) => name?.startsWith("Shared")).length;
+    return ({ ast, occurrences, identifier }) =>
+      frozen.has(ast)
+        ? frozen.get(ast)
+        : (identifier ??
+          names.get(ast) ??
+          (occurrences > 1 ? `Shared${(anonymous += 1)}` : undefined));
+  };
+  let frozen = new Map<SchemaAST.AST, string | undefined>();
+  for (const count of frozenCounts) {
+    const policy = after(frozen);
+    const next = new Map<SchemaAST.AST, string | undefined>();
+    SchemaRepresentation.toRepresentations(
+      roots.slice(0, count) as [SchemaAST.AST, ...Array<SchemaAST.AST>],
+      {
+        referencePolicy: (input) => {
+          const name = policy(input);
+          next.set(input.ast, name);
+          return name;
+        },
+      },
+    );
+    frozen = next;
+  }
+  return after(frozen);
 }
 
 function literalTypes(members: ReadonlyArray<{ readonly fields: { readonly type: unknown } }>) {
@@ -330,6 +671,7 @@ function httpContract() {
       "OpenAPI 3.1 operations generated by effect/http-api/OpenApi.fromApi(EnvironmentHttpApi)",
     paths,
     signedUrlPaths: SIGNED_URL_PATHS,
+    mediaTicketPaths: MEDIA_TICKET_PATHS,
     components: {
       ...spec.components,
       schemas: Object.fromEntries(
@@ -359,17 +701,22 @@ function rpcContract() {
         error: register(exit.error as Schema.Top),
       };
     });
-  // Registration order is the first manifest's, so its `$defs` keep their names.
-  const mvp = describe(Object.values(MVP_RPCS).flat());
+  // Registration order is the first manifest's (its RPCs, then the named roots), then each later
+  // phase's, so every earlier `$def` keeps its name.
+  const [[, first], ...later] = PHASES;
+  const rpcs = describe(Object.values(first).flat());
   const named = Object.entries(NAMED_ROOTS).map(([name, schema]) => ({
     name,
     index: register(schema),
   }));
-  const frozenCount = roots.length;
-  const rpcs = [...mvp, ...describe(Object.values(PHASE_ONE_RPCS).flat())];
+  const frozenCounts: Array<number> = [];
+  for (const [, groups] of later) {
+    frozenCounts.push(roots.length);
+    rpcs.push(...describe(Object.values(groups).flat()));
+  }
   const document = SchemaRepresentation.toJsonSchemaMultiDocument(
     SchemaRepresentation.toRepresentations(roots as [SchemaAST.AST, ...Array<SchemaAST.AST>], {
-      referencePolicy: makeAppendOnlyReferencePolicy(roots, frozenCount),
+      referencePolicy: makeAppendOnlyReferencePolicy(roots, frozenCounts),
     }),
   );
   const at = (index: number | null) => (index === null ? null : document.schemas[index]);
@@ -403,6 +750,7 @@ export function buildContractManifest() {
     manifestVersion: 1,
     name: "almagist-contract-v1",
     groups: ALMAGIST_RPCS,
+    domains: ALMAGIST_DOMAINS,
     protocol: {
       orchestrationProtocolVersion: ORCHESTRATION_PROTOCOL_VERSION,
       webSocket: {

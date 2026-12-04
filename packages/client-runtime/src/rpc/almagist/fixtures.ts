@@ -19,6 +19,11 @@ import {
   type OrchestrationV2ThreadProjection,
   type OrchestrationV2ThreadShell,
   type OrchestrationV2TurnItem,
+  type PreviewNavStatus,
+  type PreviewSessionSnapshot,
+  type TerminalSessionSnapshot,
+  type VcsStatusLocalResult,
+  type VcsStatusRemoteResult,
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 
@@ -443,3 +448,94 @@ export function domainEvent<T extends OrchestrationV2DomainEvent["type"]>(
 }
 
 export const commandId = (name: string) => CommandId.make(`command-${name}`);
+
+// Phase 2-4 workflows: source control, terminals, previews.
+export const workspaceRoot = project.workspaceRoot;
+export const featureBranch = "feat/almagist-native";
+export const repository = "example/almagist";
+export const terminalId = "terminal-1";
+export const previewTabId = "preview-tab-1";
+export const previewServerEpoch = "epoch-almagist-1";
+export const devServerUrl = "http://localhost:5173/";
+
+/** ISO timestamps after the Phase 1 clock, one minute past it. */
+export const utc = (second: number) => DateTime.makeUnsafe(Date.UTC(2026, 11, 1, 12, 1, second));
+export const iso = (second: number) => DateTime.formatIso(utc(second));
+
+export function terminalSnapshot(
+  overrides: Partial<TerminalSessionSnapshot> = {},
+): TerminalSessionSnapshot {
+  return {
+    threadId,
+    terminalId,
+    cwd: workspaceRoot,
+    worktreePath: null,
+    status: "running",
+    pid: 4242,
+    history: "",
+    exitCode: null,
+    exitSignal: null,
+    label: "zsh",
+    updatedAt: iso(0),
+    cols: 120,
+    rows: 32,
+    ...overrides,
+  };
+}
+
+export function vcsLocal(overrides: Partial<VcsStatusLocalResult> = {}): VcsStatusLocalResult {
+  return {
+    isRepo: true,
+    hasPrimaryRemote: true,
+    isDefaultRef: false,
+    refName: featureBranch,
+    hasWorkingTreeChanges: true,
+    workingTree: {
+      files: [{ path: "src/reducer.ml", insertions: 12, deletions: 3 }],
+      insertions: 12,
+      deletions: 3,
+    },
+    ...overrides,
+  } as VcsStatusLocalResult;
+}
+
+type VcsStatusChangeRequest = NonNullable<VcsStatusRemoteResult["pr"]>;
+
+export function pullRequestStatus(
+  overrides: Partial<VcsStatusChangeRequest> = {},
+): VcsStatusChangeRequest {
+  return {
+    number: 42,
+    title: "Port the shell reducer",
+    url: `https://github.com/${repository}/pull/42`,
+    baseRef: "main",
+    headRef: featureBranch,
+    state: "open",
+    isDraft: false,
+    updatedAt: iso(10),
+    ...overrides,
+  } as VcsStatusChangeRequest;
+}
+
+export function vcsRemote(overrides: Partial<VcsStatusRemoteResult> = {}): VcsStatusRemoteResult {
+  return { hasUpstream: true, aheadCount: 1, behindCount: 0, pr: null, ...overrides };
+}
+
+export function previewSnapshot(
+  navStatus: PreviewNavStatus,
+  second: number,
+  overrides: Partial<PreviewSessionSnapshot> = {},
+): PreviewSessionSnapshot {
+  return {
+    threadId,
+    tabId: previewTabId,
+    navStatus,
+    canGoBack: false,
+    canGoForward: false,
+    viewport: { _tag: "fill" },
+    runtime: "server",
+    headless: true,
+    updatedAt: iso(second),
+    ...overrides,
+  };
+}
