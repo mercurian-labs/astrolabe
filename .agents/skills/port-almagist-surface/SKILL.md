@@ -53,6 +53,13 @@ Before marking a unit done:
 2. Add headless `loupe_driver` tests replaying real keystrokes and clicks (one event per frame) covering focus transitions, keyboard shortcuts, and emitted RPC effects.
 3. Run `vp run check:changed` in `astrolabe` (if server/contracts changed) and the native Rust + OCaml gates in `native/loupe`.
 
-## Layer 5 — Independent Live macOS QA & Parity Scorecard
+## Layer 5 — OCaml Formal Verification & Independent Live macOS QA
 
-A surface only moves from `Wired` to **`Parity`** in [parity-scorecard.md](parity-scorecard.md) after an independent live macOS QA pass (GPT 6.2 Sol driving real native Core Graphics events against a live `apps/server` via `vp run dev:loupe`) signs off **0 P0, 0 P1** against the `verify-astrolabe` walkthrough.
+Every stateful OCaml module added under `native/loupe/ocaml/` also runs through the WSL formal verification pipeline (`verify/run_all.sh` + `verify/melange_check.sh --mutants`):
+
+1. **Gospel `.mli` contracts:** Annotate new pure state-machine interfaces with scalar Gospel clauses (never compare `int * int` tuples against `integer`) and register them in `verify/gospel_check.sh`.
+2. **Ortac / `QCheck-STM` stateful models:** Add STM harnesses under `verify/ortac/` for high-risk UI/sync state machines (reverse states, focus/dismiss bounds, reconnect/backoff, selection/queue invariants) with mutation tests proving each harness catches deliberate breaks.
+3. **Cameleer / Why3 SMT proofs:** Prove overflow- and panic-freedom on bounded-integer arithmetic kernels (clamping, backoff, windowing) with refinement checks against production code.
+4. **Melange 7.0.1 & dual-compiler purity gate:** All pure OCaml libraries must compile cleanly under Melange (zero `Unix`/`Threads`/C stubs, zero `effect` identifiers reserved by OCaml 5.3+) and pass both OCaml 5.3 and 4.14.2.
+
+Finally, a surface only moves from `Wired (Live RPC)` to **`Parity`** in [parity-scorecard.md](parity-scorecard.md) after an independent live macOS QA pass (GPT 6.2 Sol driving real native Core Graphics events against a live `apps/server` via `vp run dev:loupe`) signs off **0 P0, 0 P1** against the `verify-astrolabe` walkthrough.

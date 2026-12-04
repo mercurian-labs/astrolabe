@@ -346,6 +346,8 @@ const LANGUAGE_NAMES: Readonly<Record<string, string>> = {
   python: "Python",
   go: "Go",
   rust: "Rust",
+  ocaml: "OCaml",
+  ocaml_interface: "OCaml",
 };
 
 /** The types a link between two code files can carry, in the order a base lists them. */
