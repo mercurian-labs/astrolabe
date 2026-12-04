@@ -2743,8 +2743,8 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
         height: 432,
       },
       contents: [
-        { x: 166, y: 214, type: "file" },
-        { x: 474, y: 214, type: "link", path: "/Applications" },
+        { x: 166, y: 228, type: "file" },
+        { x: 474, y: 228, type: "link", path: "/Applications" },
       ],
       iconSize: 120,
       iconTextSize: 12,
