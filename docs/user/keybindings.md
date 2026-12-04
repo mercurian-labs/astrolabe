@@ -362,11 +362,11 @@ This Turn** in the Command Palette, switches too.
 ## Problems in a code file
 
 Code files show the problems their language servers find: a wavy underline, a mark beside the
-line number, and the message on hover, naming the server that found it. Astrolabe has language
+line number, and the message on hover, naming the server that found it. Almagist has language
 servers for TypeScript and JavaScript (TypeScript), Python (basedpyright), Rust (rust-analyzer),
 Go (gopls), C and C++ (clangd), Java (jdtls), JSON, CSS, SCSS and Less, HTML, YAML, Bash,
 Dockerfiles, TOML (Taplo), Lua (LuaLS) and Markdown (Marksman). A project's notes don't get
-Marksman, since Astrolabe resolves their links across the project's folders itself. Zig (zls), Swift (SourceKit-LSP), Ruby
+Marksman, since Almagist resolves their links across the project's folders itself. Zig (zls), Swift (SourceKit-LSP), Ruby
 (Ruby LSP), PHP (Phpactor), C# (csharp-ls or OmniSharp), Kotlin, Elixir (ElixirLS) and Dart work
 once installed, and you can [add your own](#add-your-own-language-server). Bash files find
 problems through ShellCheck, so install it for those. Others join them where they apply: Ruff on
@@ -400,7 +400,7 @@ rebind them under **Editors**:
 | Select Python interpreter | `e` `L` `p`   |
 
 **View logs** opens a tab with what the server wrote (**Server log**), the process behind it
-(**Server info**) and every message between it and Astrolabe (**RPC trace**). Turn on **Record** to
+(**Server info**) and every message between it and Almagist (**RPC trace**). Turn on **Record** to
 collect a trace. Messages can hold file contents, so a trace stays in memory on the machine and
 stops a few minutes after you close its tab.
 
@@ -440,7 +440,8 @@ running restricted in projects that aren't trusted.
 Environment values, arguments and settings can hold tokens, so only someone who can manage the
 environment sees them. Others see which variables are set, by name.
 
-A project can keep servers' settings in its repository, in `.astrolabe/language-servers.json`:
+A project can keep servers' settings in its repository, in `.almagist/language-servers.json`
+(a checkout without one still reads `.astrolabe/language-servers.json`):
 
 ```json
 {
@@ -637,7 +638,7 @@ place of `Cmd`. The on-screen keyboard's Return always inserts a new line.
 ## Edit the configuration file
 
 Keybindings live on the environment's machine, in
-`~/.astrolabe/userdata/keybindings.json` by default. You can edit this file directly.
+`~/.almagist/userdata/keybindings.json` by default. You can edit this file directly.
 It is a JSON array of rules:
 
 ```json

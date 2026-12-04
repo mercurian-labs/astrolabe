@@ -1,5 +1,5 @@
 /**
- * How each thing on a board is painted, from its `color` and `astrolabe.style`: the one answer
+ * How each thing on a board is painted, from its `color` and `almagist.style`: the one answer
  * the web board, the image export and the phone's preview all draw from, so a line's width and
  * dashes mean the same in each. Pure, with no DOM, so the phone can import it.
  */
@@ -129,8 +129,8 @@ export interface CanvasPaint {
 /** How soft a preset's fill is; a hex fill is what it says. */
 const SOFT_FILL = { box: 0.22, section: 0.14 } as const;
 
-const styleOf = (item: { readonly astrolabe?: { readonly style?: CanvasStyle } }) =>
-  item.astrolabe?.style ?? {};
+const styleOf = (item: { readonly almagist?: { readonly style?: CanvasStyle } }) =>
+  item.almagist?.style ?? {};
 
 /** Ink drawn with a pen's pressure is hand-drawn already: sloppiness leaves it as it is. */
 export const canvasIsPressed = (item: CanvasNode | CanvasEdge | CanvasInk): boolean =>
@@ -141,7 +141,7 @@ export function canvasPaintKind(item: CanvasNode | CanvasEdge | CanvasInk): Canv
   if (item.type === "stroke") return "stroke";
   if (item.type === "arrow") return "arrow";
   if (item.type === "group") return "section";
-  return item.type === "text" && item.astrolabe?.shape !== undefined ? "shape" : "card";
+  return item.type === "text" && item.almagist?.shape !== undefined ? "shape" : "card";
 }
 
 function fillOf(kind: CanvasPaintKind, color: string | undefined, fill: string | undefined) {
@@ -185,7 +185,7 @@ export function canvasPaint(item: CanvasNode | CanvasEdge | CanvasInk): CanvasPa
 /** A card's or section's outline: its box, or a shaped card's ellipse or diamond as a path. */
 export function canvasOutline(node: CanvasNode, paint: CanvasPaint): CanvasOutline {
   const { x, y, width, height } = node;
-  const shape = node.type === "text" ? node.astrolabe?.shape : undefined;
+  const shape = node.type === "text" ? node.almagist?.shape : undefined;
   if (shape === "ellipse") {
     const rx = width / 2;
     const ry = height / 2;
@@ -273,7 +273,7 @@ function roundedBox(width: number, height: number, radius: number) {
 export function canvasSketchBox(node: CanvasNode, paint: CanvasPaint): CanvasSketch | undefined {
   if (paint.sloppiness === 0) return undefined;
   const { width, height } = node;
-  const shape = node.type === "text" ? node.astrolabe?.shape : undefined;
+  const shape = node.type === "text" ? node.almagist?.shape : undefined;
   const key = `box|${node.id}|${width}x${height}|${shape ?? ""}|${keyOf(paint)}`;
   return remembered(key, () => {
     const options = {

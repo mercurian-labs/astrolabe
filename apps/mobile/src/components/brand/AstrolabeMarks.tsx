@@ -15,13 +15,14 @@ import type { MarkLayer } from "./markLayer";
 
 const ThemedPath = withUniwind(Path);
 
-/** Brand rust: the pivot and full stop keep it in every theme, as the marks guideline requires. */
+/** Brand rust: the pivot keeps it in every theme, as the marks guideline requires. */
 export const BRAND_RUST = "#a0492a";
 
-const WORDMARK_ASPECT_RATIO = 373.52 / 68.78;
+const WORDMARK_ASPECT_RATIO = 327.66 / 79.61;
 const MARK_SMALL_ASPECT_RATIO = 280.27 / 362;
-// The brand draws any mark this tall or less with the monogram's small drawing.
-const SMALL_DRAWING_MAX_HEIGHT = 48;
+// The brand draws an A 48px tall or less with the monogram's small drawing; the wordmark's canvas
+// also holds the g's descender, so its A is 48px tall when the whole wordmark is 55.56px.
+const WORDMARK_SMALL_DRAWING_MAX_HEIGHT = 55.56;
 
 interface MarkProps {
   readonly height: number;
@@ -100,12 +101,12 @@ function DuotoneMark(
 }
 
 /**
- * The full "Astrolabe." wordmark, the product's horizontal lockup. Width follows the canvas.
- * At 48px tall or less its A takes the monogram's small drawing, as the brand requires, so its
+ * The full "Almagist" wordmark, the product's horizontal lockup. Width follows the canvas.
+ * At 55.56px tall or less its A takes the monogram's small drawing, as the brand requires, so its
  * pivot matches the small monogram's.
  */
 export const AstrolabeWordmark = memo(function AstrolabeWordmark(props: MarkProps) {
-  const small = props.height <= SMALL_DRAWING_MAX_HEIGHT;
+  const small = props.height <= WORDMARK_SMALL_DRAWING_MAX_HEIGHT;
   return (
     <DuotoneMark
       {...props}

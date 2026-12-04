@@ -2,13 +2,13 @@ name: Publish AUR package
 
 # See packaging/aur/README.md.
 #
-# Astrolabe: off. packaging/aur still builds upstream's `t3code-bin` and
+# Almagist: off. packaging/aur still builds upstream's `t3code-bin` and
 # `t3code-nightly-bin` from pingdotgg/t3code's `T3-Code-*.AppImage`, and
-# release.yml no longer calls this workflow. Turning it on needs an Astrolabe
-# package (name, PKGBUILD sources and desktop entry pointing at
-# mercurian-labs/astrolabe's `Astrolabe-*-x86_64.AppImage`), an AUR account
-# that owns it, its SSH key as the AUR_SSH_PRIVATE_KEY secret, then this gate
-# and the publish_aur job in release.yml.
+# release.yml no longer calls this workflow. Almagist's own package is
+# packaging/aur/almagist-bin (the Linux CLI archives); publishing it needs a
+# release script for it, an AUR account that owns it, its SSH key as the
+# AUR_SSH_PRIVATE_KEY secret, then this gate and the publish_aur job in
+# release.yml.
 
 on:
   workflow_call:

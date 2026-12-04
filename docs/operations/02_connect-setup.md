@@ -1,9 +1,9 @@
 # T3 Connect setup
 
-> Astrolabe's relay trusts Astrolabe sign-in (Better Auth at `ACCOUNT_JWT_ISSUER`), not Clerk, and
+> Almagist's relay trusts Almagist sign-in (Better Auth at `ACCOUNT_JWT_ISSUER`), not Clerk, and
 > sets no Clerk webhook, so the Clerk sections below describe upstream only. Remote access is off in
-> Astrolabe builds until `T3CODE_RELAY_URL` and `T3CODE_AUTH_URL` are set (see
-> [Upstream services](./astrolabe-identity.md#upstream-services)).
+> Almagist builds until `T3CODE_RELAY_URL` and `T3CODE_AUTH_URL` are set (see
+> [Upstream services](./almagist-identity.md#upstream-services)).
 
 Deployment and client configuration for T3 Connect. See [T3 Connect](../internals/06_t3-connect.md) for trust boundaries and [infra/relay/README.md](../../infra/relay/README.md#deployment) for relay provisioning.
 

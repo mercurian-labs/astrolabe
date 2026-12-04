@@ -35,52 +35,52 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const bin = yield* fs.makeTempDirectoryScoped();
-    yield* fs.writeFileString(path.join(bin, "astrolabe"), "#!/bin/sh\n", { mode: 0o755 });
+    yield* fs.writeFileString(path.join(bin, "almagist"), "#!/bin/sh\n", { mode: 0o755 });
     return bin;
   });
 
   it.effect("keeps a user-installed Node reachable when the command runs under sudo", () =>
     Effect.gen(function* () {
-      const npx = "/home/theo/.npm/_npx/abc/node_modules/@mercurian/astrolabe/dist/bin.mjs";
+      const npx = "/home/theo/.npm/_npx/abc/node_modules/almagist/dist/bin.mjs";
       expect(yield* rootCommand({ node: "/usr/bin/node", entry: npx })).toBe(
-        "sudo npx @mercurian/astrolabe browser setup",
+        "sudo npx almagist browser setup",
       );
       expect(
         yield* rootCommand({ node: "/home/theo/.nvm/versions/node/v24/bin/node", entry: npx }),
-      ).toBe('sudo env "PATH=$PATH" npx @mercurian/astrolabe browser setup');
+      ).toBe('sudo env "PATH=$PATH" npx almagist browser setup');
       expect(
         yield* rootCommand({
           node: "/home/theo/.local/node/bin/node",
-          entry: "/home/theo/.local/lib/node_modules/@mercurian/astrolabe/dist/bin.mjs",
+          entry: "/home/theo/.local/lib/node_modules/almagist/dist/bin.mjs",
           path: yield* pathWithT3,
         }),
-      ).toBe('sudo env "PATH=$PATH" astrolabe browser setup');
+      ).toBe('sudo env "PATH=$PATH" almagist browser setup');
     }),
   );
 
-  it.effect("keeps the arguments, so root runs setup on the same Astrolabe home", () =>
+  it.effect("keeps the arguments, so root runs setup on the same Almagist home", () =>
     Effect.gen(function* () {
-      const args = ["--base-dir", "/srv/astrolabe home"];
+      const args = ["--base-dir", "/srv/almagist home"];
       expect(
         yield* rootCommand({
           node: "/home/theo/.local/node/bin/node",
-          entry: "/home/theo/.local/lib/node_modules/@mercurian/astrolabe/dist/bin.mjs",
+          entry: "/home/theo/.local/lib/node_modules/almagist/dist/bin.mjs",
           path: yield* pathWithT3,
           args,
         }),
-      ).toBe(`sudo env "PATH=$PATH" astrolabe browser setup --base-dir '/srv/astrolabe home'`);
+      ).toBe(`sudo env "PATH=$PATH" almagist browser setup --base-dir '/srv/almagist home'`);
       expect(
         yield* rootCommand({ node: "/opt/t3/t3", entry: "/opt/t3/t3", executable: true, args }),
-      ).toBe("sudo /opt/t3/t3 browser setup --base-dir '/srv/astrolabe home'");
+      ).toBe("sudo /opt/t3/t3 browser setup --base-dir '/srv/almagist home'");
     }),
   );
 
-  it.effect("names this install's launcher when astrolabe is not on PATH", () =>
+  it.effect("names this install's launcher when almagist is not on PATH", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const home = yield* fs.makeTempDirectoryScoped();
-      const shim = path.join(home, ".local bin", "astrolabe");
+      const shim = path.join(home, ".local bin", "almagist");
       yield* fs.makeDirectory(path.dirname(shim), { recursive: true });
       yield* fs.writeFileString(shim, "#!/bin/sh\n", { mode: 0o755 });
       const desktop = {
@@ -91,16 +91,16 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
 
       expect(yield* rootCommand(desktop)).toBe(`sudo '${shim}' browser setup`);
 
-      // An unrelated `astrolabe` on PATH, such as an older npm global, is another install's CLI.
+      // An unrelated `almagist` on PATH, such as an older npm global, is another install's CLI.
       expect(yield* rootCommand({ ...desktop, path: yield* pathWithT3 })).toBe(
         `sudo '${shim}' browser setup`,
       );
 
-      // The link the app installs onto PATH leads to its own launcher, so plain `astrolabe` is right.
+      // The link the app installs onto PATH leads to its own launcher, so plain `almagist` is right.
       const linked = yield* fs.makeTempDirectoryScoped();
-      yield* fs.symlink(shim, path.join(linked, "astrolabe"));
+      yield* fs.symlink(shim, path.join(linked, "almagist"));
       expect(yield* rootCommand({ ...desktop, path: linked })).toBe(
-        'sudo env "PATH=$PATH" astrolabe browser setup',
+        'sudo env "PATH=$PATH" almagist browser setup',
       );
 
       expect(
@@ -121,33 +121,30 @@ it.layer(NodeServices.layer)("root CLI commands", (it) => {
         }),
       ).toBe("sudo /opt/t3/t3 browser setup");
 
-      // A global npm launcher runs the downloaded executable; PATH's `astrolabe` is that launcher.
+      // A global npm launcher runs the downloaded executable; PATH's `almagist` is that launcher.
       const prefix = path.join(home, "npm");
-      const npmLauncher = path.join(
-        prefix,
-        "lib/node_modules/@mercurian/astrolabe/bin/astrolabe.mjs",
-      );
+      const npmLauncher = path.join(prefix, "lib/node_modules/almagist/bin/almagist.mjs");
       yield* fs.makeDirectory(path.dirname(npmLauncher), { recursive: true });
       yield* fs.makeDirectory(path.join(prefix, "bin"));
       yield* fs.writeFileString(npmLauncher, "", { mode: 0o755 });
       yield* fs.writeFileString(
-        path.join(prefix, "lib/node_modules/@mercurian/astrolabe/package.json"),
-        `{"name":"@mercurian/astrolabe","version":"${packageJson.version}"}`,
+        path.join(prefix, "lib/node_modules/almagist/package.json"),
+        `{"name":"almagist","version":"${packageJson.version}"}`,
       );
-      yield* fs.symlink(npmLauncher, path.join(prefix, "bin/astrolabe"));
+      yield* fs.symlink(npmLauncher, path.join(prefix, "bin/almagist"));
       expect(
         yield* rootCommand({
-          node: "/home/theo/.t3/runtime/versions/1.0.0/astrolabe",
-          entry: "/home/theo/.t3/runtime/versions/1.0.0/astrolabe",
+          node: "/home/theo/.t3/runtime/versions/1.0.0/almagist",
+          entry: "/home/theo/.t3/runtime/versions/1.0.0/almagist",
           executable: true,
           path: path.join(prefix, "bin"),
           env: { T3CODE_NPM_LAUNCHER_PATH: npmLauncher },
         }),
-      ).toBe('sudo env "PATH=$PATH" astrolabe browser setup');
+      ).toBe('sudo env "PATH=$PATH" almagist browser setup');
 
       expect(
         yield* rootCommand({ ...desktop, env: { T3CODE_CLI_PATH: path.join(home, "gone") } }),
-      ).toBe('sudo env "PATH=$PATH" astrolabe browser setup');
+      ).toBe('sudo env "PATH=$PATH" almagist browser setup');
     }),
   );
 });
@@ -158,7 +155,7 @@ it.layer(NodeServices.layer)("host CLI commands", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const home = yield* fs.makeTempDirectoryScoped();
-      const shim = path.join(home, "astrolabe.cmd");
+      const shim = path.join(home, "almagist.cmd");
       yield* fs.writeFileString(shim, "@echo off\r\n");
       const hostCommand = (platform: NodeJS.Platform, env: Record<string, string>) =>
         resolveHostCliCommand("doctor", ["--base-dir", "C:\\Users\\Jane Doe\\.t3"]).pipe(
@@ -175,7 +172,7 @@ it.layer(NodeServices.layer)("host CLI commands", (it) => {
         `& "${shim}" doctor "--base-dir" "C:\\Users\\Jane Doe\\.t3"`,
       );
       expect((yield* hostCommand("win32", {})).command).toBe(
-        'astrolabe doctor "--base-dir" "C:\\Users\\Jane Doe\\.t3"',
+        'almagist doctor "--base-dir" "C:\\Users\\Jane Doe\\.t3"',
       );
       expect(
         (yield* resolveHostCliCommand("doctor", ["--base-dir", "C:\\T3\\\u201CArchive\u201D"]).pipe(
@@ -185,7 +182,7 @@ it.layer(NodeServices.layer)("host CLI commands", (it) => {
           Effect.provideService(HostProcess.Arguments, ["C:\\t3.exe", "C:\\bin.mjs"]),
           Effect.provideService(HostProcess.IsExecutable, false),
         )).command,
-      ).toBe('astrolabe doctor "--base-dir" "C:\\T3\\\u201C\u201CArchive\u201D\u201D"');
+      ).toBe('almagist doctor "--base-dir" "C:\\T3\\\u201C\u201CArchive\u201D\u201D"');
       expect((yield* hostCommand("linux", { T3CODE_CLI_PATH: shim })).command).toMatch(
         / doctor --base-dir 'C:\\Users\\Jane Doe\\\.t3'$/,
       );
@@ -199,13 +196,13 @@ it.layer(NodeServices.layer)("host CLI commands", (it) => {
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
         const bin = yield* fs.makeTempDirectoryScoped();
-        yield* fs.writeFileString(path.join(bin, "astrolabe"), "#!/bin/sh\n", { mode: 0o755 });
+        yield* fs.writeFileString(path.join(bin, "almagist"), "#!/bin/sh\n", { mode: 0o755 });
         const hostCommand = (searchPath: string) =>
           resolveHostCliCommand("doctor").pipe(
             Effect.provideService(HostProcess.ExecutablePath, "/usr/bin/node"),
             Effect.provideService(HostProcess.Arguments, [
               "/usr/bin/node",
-              "/opt/astrolabe/lib/node_modules/@mercurian/astrolabe/dist/bin.mjs",
+              "/opt/almagist/lib/node_modules/almagist/dist/bin.mjs",
             ]),
             Effect.provideService(HostProcess.IsExecutable, false),
             Effect.provideService(HostProcess.Platform, "linux"),
@@ -214,15 +211,15 @@ it.layer(NodeServices.layer)("host CLI commands", (it) => {
 
         // A relative entry was searched from this process's directory, unlike the user's shell.
         expect(yield* hostCommand(path.relative(process.cwd(), bin))).toEqual({
-          command: `${hostShellWord("linux", path.join(bin, "astrolabe"))} doctor`,
+          command: `${hostShellWord("linux", path.join(bin, "almagist"))} doctor`,
           launcher: false,
         });
         // An empty entry makes the shell search its own directory first, wherever that is.
         expect(yield* hostCommand(`:${bin}`)).toEqual({
-          command: `${hostShellWord("linux", path.join(bin, "astrolabe"))} doctor`,
+          command: `${hostShellWord("linux", path.join(bin, "almagist"))} doctor`,
           launcher: false,
         });
-        expect(yield* hostCommand(bin)).toEqual({ command: "astrolabe doctor", launcher: false });
+        expect(yield* hostCommand(bin)).toEqual({ command: "almagist doctor", launcher: false });
       }),
   );
 });
@@ -233,23 +230,23 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped();
-      const executable = path.join(root, ".astrolabe/runtime/versions/1.0.0/astrolabe");
+      const executable = path.join(root, ".almagist/runtime/versions/1.0.0/almagist");
       yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
       yield* fs.writeFileString(executable, "");
       for (const [relative, kind] of [
-        ["npm/_npx/hash/node_modules/@mercurian/astrolabe/dist/bin.mjs", "npx"],
-        ["npm/_npx/hash/node_modules/@mercurian/astrolabe/bin/astrolabe.mjs", "npx"],
-        ["pnpm/dlx/hash/node_modules/@mercurian/astrolabe/dist/bin.mjs", "pnpm-dlx"],
-        [".bun/install/cache/@mercurian/astrolabe/dist/bin.mjs", "bunx"],
+        ["npm/_npx/hash/node_modules/almagist/dist/bin.mjs", "npx"],
+        ["npm/_npx/hash/node_modules/almagist/bin/almagist.mjs", "npx"],
+        ["pnpm/dlx/hash/node_modules/almagist/dist/bin.mjs", "pnpm-dlx"],
+        [".bun/install/cache/almagist/dist/bin.mjs", "bunx"],
       ] as const) {
         const entry = path.join(root, relative);
         yield* fs.makeDirectory(path.dirname(entry), { recursive: true });
         yield* fs.writeFileString(entry, "");
         yield* fs.writeFileString(
           path.join(path.dirname(entry), "../package.json"),
-          `{"name":"@mercurian/astrolabe","version":"${packageJson.version}","bin":{"astrolabe":"./bin/astrolabe.mjs"}}`,
+          `{"name":"almagist","version":"${packageJson.version}","bin":{"almagist":"./bin/almagist.mjs"}}`,
         );
-        const launchedBy = entry.endsWith("astrolabe.mjs");
+        const launchedBy = entry.endsWith("almagist.mjs");
         const installation = yield* resolveServerInstallation.pipe(
           Effect.provideService(HostProcess.Arguments, [launchedBy ? executable : "node", entry]),
           Effect.provideService(HostProcess.ExecutablePath, executable),
@@ -270,15 +267,15 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped();
       const prefix = path.join(root, "bunx-tools");
-      const packageRoot = path.join(prefix, "lib/node_modules/@mercurian/astrolabe");
+      const packageRoot = path.join(prefix, "lib/node_modules/almagist");
       const entry = path.join(packageRoot, "dist/bin.mjs");
-      const globalBin = path.join(prefix, "bin/astrolabe");
+      const globalBin = path.join(prefix, "bin/almagist");
       yield* fs.makeDirectory(path.dirname(entry), { recursive: true });
       yield* fs.makeDirectory(path.dirname(globalBin), { recursive: true });
       yield* fs.writeFileString(entry, "");
       yield* fs.writeFileString(
         path.join(packageRoot, "package.json"),
-        '{"name":"@mercurian/astrolabe","version":"0.0.45","bin":{"astrolabe":"./dist/bin.mjs"}}',
+        '{"name":"almagist","version":"0.0.45","bin":{"almagist":"./dist/bin.mjs"}}',
       );
       const resolve = resolveServerInstallation.pipe(
         Effect.provideService(HostProcess.Arguments, ["node", entry]),
@@ -289,7 +286,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       yield* fs.symlink(entry, globalBin);
       expect(yield* resolve).toEqual({ kind: "npm-global", prefix });
       yield* fs.remove(globalBin);
-      yield* fs.writeFileString(globalBin, "an unrelated astrolabe command");
+      yield* fs.writeFileString(globalBin, "an unrelated almagist command");
       expect(yield* resolve).toBeNull();
       expect(yield* resolve.pipe(Effect.provideService(HostProcess.Platform, "win32"))).toBeNull();
     }),
@@ -301,15 +298,15 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped();
       const prefix = path.join(root, "bunx-tools");
-      const packageRoot = path.join(prefix, "lib/node_modules/@mercurian/astrolabe");
-      const launcher = path.join(packageRoot, "bin/astrolabe.mjs");
-      const executable = path.join(root, ".astrolabe/runtime/versions/1.0.0/astrolabe");
+      const packageRoot = path.join(prefix, "lib/node_modules/almagist");
+      const launcher = path.join(packageRoot, "bin/almagist.mjs");
+      const executable = path.join(root, ".almagist/runtime/versions/1.0.0/almagist");
       yield* fs.makeDirectory(path.dirname(launcher), { recursive: true });
       yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
       yield* fs.makeDirectory(path.join(prefix, "bin"));
       yield* fs.writeFileString(launcher, "");
       yield* fs.writeFileString(executable, "");
-      yield* fs.symlink(launcher, path.join(prefix, "bin/astrolabe"));
+      yield* fs.symlink(launcher, path.join(prefix, "bin/almagist"));
       const resolve = resolveServerInstallation.pipe(
         Effect.provideService(HostProcess.ExecutablePath, executable),
         Effect.provideService(HostProcess.Arguments, [executable, executable]),
@@ -323,7 +320,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       ] as const) {
         yield* fs.writeFileString(
           path.join(packageRoot, "package.json"),
-          `{"name":"@mercurian/astrolabe","version":"${version}","bin":{"astrolabe":"./bin/astrolabe.mjs"}}`,
+          `{"name":"almagist","version":"${version}","bin":{"almagist":"./bin/almagist.mjs"}}`,
         );
         expect(yield* resolve).toEqual(expected);
       }
@@ -336,19 +333,19 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       const path = yield* Path.Path;
       const root = yield* fs.realPath(yield* fs.makeTempDirectoryScoped());
       // The install script's launcher names ~/.t3, which here links to a home elsewhere.
-      const executable = path.join(root, "data/t3/runtime/versions/1.0.0/astrolabe");
-      const launcher = path.join(root, "bin/astrolabe");
+      const executable = path.join(root, "data/t3/runtime/versions/1.0.0/almagist");
+      const launcher = path.join(root, "bin/almagist");
       const copy = path.join(root, "bin/t3-copy");
       yield* fs.makeDirectory(path.dirname(executable), { recursive: true });
       yield* fs.makeDirectory(path.dirname(launcher), { recursive: true });
       yield* fs.writeFileString(executable, "", { mode: 0o755 });
       yield* fs.writeFileString(copy, "", { mode: 0o755 });
       yield* fs.symlink(path.join(root, "data/t3"), path.join(root, ".t3"));
-      yield* fs.symlink(path.join(root, ".t3/runtime/versions/1.0.0/astrolabe"), launcher);
-      // Earlier PATH entries hold a directory and a non-executable file named astrolabe.
-      yield* fs.makeDirectory(path.join(root, "shadow-dir/astrolabe"), { recursive: true });
+      yield* fs.symlink(path.join(root, ".t3/runtime/versions/1.0.0/almagist"), launcher);
+      // Earlier PATH entries hold a directory and a non-executable file named almagist.
+      yield* fs.makeDirectory(path.join(root, "shadow-dir/almagist"), { recursive: true });
       yield* fs.makeDirectory(path.join(root, "shadow-file"));
-      yield* fs.writeFileString(path.join(root, "shadow-file/astrolabe"), "");
+      yield* fs.writeFileString(path.join(root, "shadow-file/almagist"), "");
       const resolve = (invokedAs: string, PATH = "shadow-dir:shadow-file:bin") =>
         resolveServerInstallation.pipe(
           Effect.provideService(HostProcess.ExecutablePath, executable),
@@ -361,7 +358,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
         );
       const baseDir = path.join(root, ".t3");
 
-      expect(yield* resolve("astrolabe")).toEqual({ kind: "t3-launcher", launcher, baseDir });
+      expect(yield* resolve("almagist")).toEqual({ kind: "t3-launcher", launcher, baseDir });
       expect(yield* resolve(launcher)).toEqual({ kind: "t3-launcher", launcher, baseDir });
       expect(yield* resolve(executable)).toBeNull();
       expect(yield* resolve(copy)).toBeNull();
@@ -370,7 +367,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       yield* fs.remove(launcher);
       yield* fs.writeFileString(
         launcher,
-        posixLauncherScript(path.join(root, ".t3/runtime/versions/1.0.0/astrolabe")),
+        posixLauncherScript(path.join(root, ".t3/runtime/versions/1.0.0/almagist")),
         { mode: 0o755 },
       );
       expect(yield* resolve(executable, path.join(root, "bin"))).toEqual({
@@ -387,7 +384,7 @@ it.layer(NodeServices.layer)("manual server installation ownership", (it) => {
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped();
       for (const relative of [
-        "project/node_modules/@mercurian/astrolabe/dist/bin.mjs",
+        "project/node_modules/almagist/dist/bin.mjs",
         "project/apps/server/dist/bin.mjs",
         ".t3/runtime/0.0.45/t3",
         "missing/dist/bin.mjs",

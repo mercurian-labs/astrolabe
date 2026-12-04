@@ -8,7 +8,7 @@
   font-display: swap;
 }
 
-/* Theme roles come from Astrolabe's Mercurian palette, set at runtime by theme.ts. */
+/* Theme roles come from Almagist's Mercurian palette, set at runtime by theme.ts. */
 @theme inline {
   --color-canvas: var(--m-canvas);
   --color-surface: var(--m-surface);

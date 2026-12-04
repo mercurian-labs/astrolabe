@@ -68,8 +68,8 @@ describe("diffCanvas", () => {
     ["a key it can't read", { note: true }, "text", []],
     ["text moved and recoloured", { text: "Uno", x: 1, color: "2" }, "text", ["restyled", "moved"]],
     ["a recoloured move", { x: 1, color: "2" }, "restyled", ["moved"]],
-    ["a new style", { astrolabe: { style: { width: 4 } } }, "restyled", []],
-    ["a new shape", { astrolabe: { shape: "ellipse" } }, "text", []],
+    ["a new style", { almagist: { style: { width: 4 } } }, "restyled", []],
+    ["a new shape", { almagist: { shape: "ellipse" } }, "text", []],
   ])("reads %s", (_, change, mark, also) => {
     expect(marks({ nodes: [card] }, { nodes: [{ ...card, ...change }] })).toEqual([
       ["a", "card", mark, also],
@@ -78,8 +78,8 @@ describe("diffCanvas", () => {
 
   it.each([
     ["new pressure as what it says", { pressure: [0.9, 0.2] }, "text"],
-    ["a hand-drawn look as its style", { astrolabe: { style: { sloppiness: 2 } } }, "restyled"],
-    ["route as its style", { astrolabe: { style: { route: "elbow" } } }, "restyled"],
+    ["a hand-drawn look as its style", { almagist: { style: { sloppiness: 2 } } }, "restyled"],
+    ["route as its style", { almagist: { style: { route: "elbow" } } }, "restyled"],
     [
       "bends as moved",
       { type: "arrow", from: { x: 0, y: 0 }, to: { x: 9, y: 9 }, bends: [4, 1] },
@@ -99,7 +99,7 @@ describe("diffCanvas", () => {
       points: [0, 0, 9, 9],
       pressure: [0.5, 0.5],
     };
-    const drawn = (ink: object) => ({ nodes: [], astrolabe: { drawings: [ink] } });
+    const drawn = (ink: object) => ({ nodes: [], almagist: { drawings: [ink] } });
     const before =
       "from" in change ? { id: "s", type: "arrow", from: change.from, to: change.to } : stroke;
     expect(marks(drawn(before), drawn({ ...before, ...change }))).toEqual([
@@ -111,13 +111,13 @@ describe("diffCanvas", () => {
     const before = {
       nodes: [card, other],
       edges: [{ ...arrow }],
-      astrolabe: { drawings: [{ id: "s", type: "stroke", x: 0, y: 0, points: [0, 0] }] },
+      almagist: { drawings: [{ id: "s", type: "stroke", x: 0, y: 0, points: [0, 0] }] },
     };
-    const keyed = (thing: object, z: string) => ({ ...thing, astrolabe: { z } });
+    const keyed = (thing: object, z: string) => ({ ...thing, almagist: { z } });
     const after = {
       nodes: [keyed(other, "a1"), keyed(card, "a3")],
       edges: [keyed(arrow, "a0")],
-      astrolabe: {
+      almagist: {
         drawings: [keyed({ id: "s", type: "stroke", x: 0, y: 0, points: [0, 0] }, "a2")],
       },
     };
@@ -128,7 +128,7 @@ describe("diffCanvas", () => {
     const same = {
       ...after,
       nodes: [keyed(card, "a1"), keyed(other, "a3")],
-      astrolabe: {
+      almagist: {
         drawings: [keyed({ id: "s", type: "stroke", x: 0, y: 0, points: [0, 0] }, "a4")],
       },
     };
@@ -154,7 +154,7 @@ describe("diffCanvas", () => {
     ["a new colour", { color: "3" }, "restyled"],
     ["new ends", { toEnd: "none" }, "restyled"],
     ["new sides", { fromSide: "top" }, "moved"],
-    ["a new style", { astrolabe: { style: { dash: "dotted" } } }, "restyled"],
+    ["a new style", { almagist: { style: { dash: "dotted" } } }, "restyled"],
   ])("reads an arrow with %s", (_, change, mark) => {
     expect(marks({ edges: [arrow] }, { edges: [{ ...arrow, ...change }] })).toEqual([
       ["e", "arrow", mark, []],
@@ -213,7 +213,7 @@ describe("reviewCanvas", () => {
       { id: "ag", fromNode: "a", toNode: "gone" },
       { id: "ak", fromNode: "a", toNode: "kept" },
     ],
-    astrolabe: {
+    almagist: {
       stories: [story],
       drawings: [
         stroke("still"),
@@ -225,7 +225,7 @@ describe("reviewCanvas", () => {
   const after = {
     nodes: [{ ...card, text: "Uno" }, kept, { ...card, id: "new" }],
     edges: [{ id: "ak", fromNode: "a", toNode: "kept", color: "1" }],
-    astrolabe: { stories: [story], drawings: [stroke("still", 40), stroke("scribble")] },
+    almagist: { stories: [story], drawings: [stroke("still", 40), stroke("scribble")] },
   };
 
   it("draws the new version with what it removed beneath, marked", () => {
@@ -293,7 +293,7 @@ describe("parseCanvas", () => {
     const parsed = parseCanvas(
       JSON.stringify({
         nodes: [{ id: "here", type: "text", text: "Here" }],
-        astrolabe: {
+        almagist: {
           drawings: [
             { id: "lost", type: "arrow", from: { node: "gone", side: "top" }, to: { x: 0, y: 0 } },
             { id: "kept", type: "arrow", from: { node: "here", side: "top" }, to: { x: 0, y: 0 } },
@@ -327,7 +327,7 @@ describe("parseCanvas", () => {
     const find = (list: ReadonlyArray<Record<string, unknown>>, id: string) =>
       list.find((each) => each.id === id);
     expect(find(now.nodes, "link")).toMatchObject({
-      astrolabe: find(was.nodes, "link")!.astrolabe,
+      almagist: find(was.nodes, "link")!.almagist,
     });
     expect(find(now.edges, "e1")).toMatchObject({ meta: { a: 1 }, style: "dashed" });
     expect(Object.keys(now)).toEqual(["extra", "nodes", "edges", "zzz"]);
@@ -359,25 +359,25 @@ describe("parseCanvas", () => {
       id: "a",
       type: "text",
       text: "t",
-      astrolabe: { shape: "diamond", style: { ...style, glow: 2, width: -1 } },
+      almagist: { shape: "diamond", style: { ...style, glow: 2, width: -1 } },
     };
-    const stroke = { id: "s", type: "stroke", x: 0, y: 0, points: [0, 0], astrolabe: { style } };
+    const stroke = { id: "s", type: "stroke", x: 0, y: 0, points: [0, 0], almagist: { style } };
     const group = {
       id: "g",
       type: "group",
-      astrolabe: { style: { dash: "wavy", sloppiness: 3, route: "wiggly" } },
+      almagist: { style: { dash: "wavy", sloppiness: 3, route: "wiggly" } },
     };
     const document = {
       nodes: [card, group],
-      edges: [{ id: "e", fromNode: "a", toNode: "g", astrolabe: { style: { opacity: 2 } } }],
-      astrolabe: { drawings: [stroke] },
+      edges: [{ id: "e", fromNode: "a", toNode: "g", almagist: { style: { opacity: 2 } } }],
+      almagist: { drawings: [stroke] },
     };
     const data = canvasData(document);
     const { width: _bad, ...kept } = style;
-    expect(data.nodes[0]).toMatchObject({ astrolabe: { shape: "diamond", style: kept } });
-    expect(data.nodes[1]).not.toHaveProperty("astrolabe");
-    expect(data.edges[0]).not.toHaveProperty("astrolabe");
-    expect(data.drawings?.[0]).toMatchObject({ astrolabe: { style } });
+    expect(data.nodes[0]).toMatchObject({ almagist: { shape: "diamond", style: kept } });
+    expect(data.nodes[1]).not.toHaveProperty("almagist");
+    expect(data.edges[0]).not.toHaveProperty("almagist");
+    expect(data.drawings?.[0]).toMatchObject({ almagist: { style } });
     expect(JSON.parse(serializeCanvas(document))).toEqual(document);
   });
 
@@ -392,7 +392,7 @@ describe("parseCanvas", () => {
     });
     const document = {
       nodes: [],
-      astrolabe: {
+      almagist: {
         drawings: [
           stroke("pen", [0.2, 0.5, 1]),
           stroke("short", [0.2, 0.5]),
@@ -421,7 +421,7 @@ describe("parseCanvas", () => {
     });
     const document = {
       nodes: [{ id: "a", type: "text", text: "A", x: 0, y: 0, width: 200, height: 100 }],
-      astrolabe: {
+      almagist: {
         drawings: [
           arrow("line", { fromEnd: "arrow", toEnd: "none", bends: [100, 200, 150, 220] }),
           arrow("anywhere", { from: { node: "a", side: "bottom", at: [0.25, 1] } }),
@@ -487,12 +487,12 @@ describe("parseCanvas", () => {
           id: "c",
           type: "link",
           url: "https://x.test",
-          astrolabe: { code: { path: "a.ts", lines: [1, 2], commit: "abc" } },
+          almagist: { code: { path: "a.ts", lines: [1, 2], commit: "abc" } },
         },
       ],
     });
     expect(nodes[0]).toMatchObject({
-      astrolabe: { code: { path: "a.ts", lines: [1, 2], commit: "abc" } },
+      almagist: { code: { path: "a.ts", lines: [1, 2], commit: "abc" } },
     });
   });
 
@@ -507,11 +507,11 @@ describe("parseCanvas", () => {
           y: 0,
           width: 100,
           height: 60,
-          astrolabe: { code: { root: "api", path: "src/index.ts", lines: [3, 3] } },
+          almagist: { code: { root: "api", path: "src/index.ts", lines: [3, 3] } },
         },
       ],
     });
-    const code = data.nodes[0]?.type === "link" ? data.nodes[0].astrolabe?.code : undefined;
+    const code = data.nodes[0]?.type === "link" ? data.nodes[0].almagist?.code : undefined;
     expect(code).toEqual({ root: "api", path: "src/index.ts", lines: [3, 3] });
     const kept = JSON.parse(keptCanvasSource(data, () => ({ commit: "f".repeat(40) }), "seed"));
     expect(kept.nodes[0]).toMatchObject({
@@ -609,7 +609,7 @@ describe("canvasOutline", () => {
         y: 0,
         width: 50,
         height: 50,
-        astrolabe: { shape: "ellipse" },
+        almagist: { shape: "ellipse" },
       },
     ],
     edges: [
@@ -619,10 +619,10 @@ describe("canvasOutline", () => {
         toNode: "b",
         label: "uses",
         fromEnd: "arrow",
-        astrolabe: { style: { route: "elbow" } },
+        almagist: { style: { route: "elbow" } },
       },
     ],
-    astrolabe: {
+    almagist: {
       drawings: [
         { id: "s", type: "stroke", x: 0, y: 0, points: [0, 0, 10, 10] },
         { id: "f", type: "arrow", from: { x: 0, y: 0 }, to: { node: "a", side: "top" } },
@@ -668,14 +668,14 @@ describe("canvasOutline", () => {
       y: 0,
       width: 100,
       height: 100,
-      ...(z === undefined ? {} : { astrolabe: { z } }),
+      ...(z === undefined ? {} : { almagist: { z } }),
     });
     const outline = canvasOutline(
       "Board.canvas",
       canvasData({
         nodes: [box("under", 0, "a2"), box("over", 50, "a3"), box("alone", 500, "a1")],
         edges: [],
-        astrolabe: {
+        almagist: {
           drawings: [
             {
               id: "s",
@@ -683,7 +683,7 @@ describe("canvasOutline", () => {
               x: 60,
               y: 10,
               points: [0, 0, 10, 10],
-              astrolabe: { z: "a4" },
+              almagist: { z: "a4" },
             },
             {
               id: "t",
@@ -691,7 +691,7 @@ describe("canvasOutline", () => {
               x: 510,
               y: 10,
               points: [0, 0, 10, 10],
-              astrolabe: { z: "a0" },
+              almagist: { z: "a0" },
             },
           ],
         },
@@ -867,11 +867,11 @@ describe("placeCanvas", () => {
       fromEnd: "arrow",
       label: "calls",
       color: "5",
-      astrolabe: { style: { route: "elbow" } },
+      almagist: { style: { route: "elbow" } },
     });
     expect(edges[1]).toMatchObject({ toEnd: "none" });
     // Curved is what an arrow is with nothing said.
-    expect(edges[1]).not.toHaveProperty("astrolabe");
+    expect(edges[1]).not.toHaveProperty("almagist");
   });
 
   it("keeps a code card's path and lines, and leaves its link for saving", () => {
@@ -884,9 +884,9 @@ describe("placeCanvas", () => {
     expect(nodes[0]).toMatchObject({
       type: "link",
       url: "",
-      astrolabe: { caption: "The merge", code: { path: "src/a.ts", lines: [10, 20] } },
+      almagist: { caption: "The merge", code: { path: "src/a.ts", lines: [10, 20] } },
     });
-    expect(nodes[1]).toMatchObject({ astrolabe: { code: { lines: [7, 7] } } });
+    expect(nodes[1]).toMatchObject({ almagist: { code: { lines: [7, 7] } } });
   });
 
   it("leaves out arrows to cards the drawing doesn't hold", () => {
@@ -1039,7 +1039,7 @@ describe("placeCanvas", () => {
           { id: "a", type: "text", text: "A", x: 20, y: 40, width: 100, height: 60 },
         ],
         edges: [],
-        astrolabe: {
+        almagist: {
           stories: [{ title: "Tour", steps: [{ note: "Here", cards: ["a"], heading: {} }] }],
         },
       });
@@ -1048,7 +1048,7 @@ describe("placeCanvas", () => {
       expect(parsed.data).toEqual({ nodes: parsed.data.nodes, edges: [] });
       expect(canvasBounds(parsed.data)).toEqual({ x: 0, y: 0, width: 300, height: 140 });
       expect(canvasFrame(parsed.data, "start")?.id).toBe("g");
-      expect(JSON.parse(serializeCanvas(parsed.document)).astrolabe.stories[0].title).toBe("Tour");
+      expect(JSON.parse(serializeCanvas(parsed.document)).almagist.stories[0].title).toBe("Tour");
     });
 
     it("writes a board as a document that reads back the same", () => {
@@ -1062,7 +1062,7 @@ describe("placeCanvas", () => {
         arrows: [{ from: "a", to: "b", label: "calls", ends: "both" }],
       });
       expect(canvasData(canvasDocument(board))).toEqual(board);
-      expect(canvasDocument(board)).not.toHaveProperty("astrolabe");
+      expect(canvasDocument(board)).not.toHaveProperty("almagist");
     });
   });
 
@@ -1136,5 +1136,137 @@ describe("canvasDrawingProblems", () => {
 
   it("doesn't mistake a double dot in a name for leaving the repository", () => {
     expect(canvasDrawingProblems({ cards: [{ id: "a", path: "src/a..b.ts" }] })).toEqual([]);
+  });
+});
+
+describe("the almagist key", () => {
+  const legacy = {
+    nodes: [
+      {
+        id: "shape",
+        type: "text",
+        text: "Oval",
+        x: 0,
+        y: 0,
+        width: 200,
+        height: 100,
+        astrolabe: { shape: "ellipse", style: { fill: "none", dash: "dashed" }, z: "a1" },
+      },
+      {
+        id: "code",
+        type: "link",
+        url: "https://example.com/a.ts",
+        x: 300,
+        y: 0,
+        width: 300,
+        height: 200,
+        astrolabe: { caption: "Entry", code: { path: "src/a.ts", lines: [1, 9] } },
+      },
+    ],
+    edges: [
+      { id: "e", fromNode: "shape", toNode: "code", astrolabe: { style: { route: "elbow" } } },
+    ],
+    astrolabe: {
+      drawings: [
+        {
+          id: "s",
+          type: "stroke",
+          x: 0,
+          y: 0,
+          points: [0, 0, 10, 10],
+          astrolabe: { style: { width: 4 }, z: "a0" },
+        },
+      ],
+      stories: [{ title: "Tour", steps: [] }],
+    },
+  };
+
+  it("reads a board written under astrolabe as it reads one under almagist", () => {
+    const parsed = parseCanvas(serializeCanvas(legacy));
+    if (!parsed.ok) throw new Error(parsed.error);
+    const [shape, code] = parsed.data.nodes;
+    expect(shape?.type === "text" ? shape.almagist : undefined).toEqual({
+      shape: "ellipse",
+      style: { fill: "none", dash: "dashed" },
+      z: "a1",
+    });
+    expect(code?.type === "link" ? code.almagist : undefined).toEqual({
+      caption: "Entry",
+      code: { path: "src/a.ts", lines: [1, 9] },
+    });
+    expect(parsed.data.edges[0]?.almagist).toEqual({ style: { route: "elbow" } });
+    expect(parsed.data.drawings?.[0]?.almagist).toEqual({ style: { width: 4 }, z: "a0" });
+    expect(parsed.data).toEqual(canvasData(JSON.parse(JSON.stringify(legacy))));
+  });
+
+  it("writes back under almagist alone, every key where it was", () => {
+    const parsed = parseCanvas(serializeCanvas(legacy));
+    if (!parsed.ok) throw new Error(parsed.error);
+    const written = serializeCanvas(parsed.document);
+    expect(written).not.toContain('"astrolabe"');
+    const document = JSON.parse(written);
+    expect(Object.keys(document)).toEqual(["nodes", "edges", "almagist"]);
+    expect(Object.keys(document.nodes[0])).toEqual([
+      "id",
+      "type",
+      "text",
+      "x",
+      "y",
+      "width",
+      "height",
+      "almagist",
+    ]);
+    expect(document.almagist.stories).toEqual([{ title: "Tour", steps: [] }]);
+    expect(document.almagist.drawings[0].almagist).toEqual({ style: { width: 4 }, z: "a0" });
+  });
+
+  it("prefers almagist where a file holds both, keeping what only astrolabe has", () => {
+    const parsed = parseCanvas(
+      serializeCanvas({
+        nodes: [
+          {
+            id: "a",
+            type: "text",
+            text: "A",
+            x: 0,
+            y: 0,
+            width: 10,
+            height: 10,
+            almagist: { style: { fill: "2" } },
+            astrolabe: { style: { fill: "1" }, shape: "diamond" },
+          },
+        ],
+        edges: [],
+      }),
+    );
+    if (!parsed.ok) throw new Error(parsed.error);
+    expect(parsed.document).toEqual({
+      nodes: [
+        {
+          id: "a",
+          type: "text",
+          text: "A",
+          x: 0,
+          y: 0,
+          width: 10,
+          height: 10,
+          almagist: { style: { fill: "2" }, shape: "diamond" },
+        },
+      ],
+      edges: [],
+    });
+  });
+
+  it("leaves a board already under almagist as it was read", () => {
+    const current = JSON.parse(JSON.stringify(legacy).replaceAll('"astrolabe"', '"almagist"'));
+    const parsed = parseCanvas(serializeCanvas(current));
+    if (!parsed.ok) throw new Error(parsed.error);
+    expect(parsed.document).toEqual(current);
+  });
+
+  it("finds no change between a board and its upgrade", () => {
+    const parsed = parseCanvas(serializeCanvas(legacy));
+    if (!parsed.ok) throw new Error(parsed.error);
+    expect(diffCanvas(legacy, parsed.document)).toEqual({ changes: [], order: false, rest: false });
   });
 });

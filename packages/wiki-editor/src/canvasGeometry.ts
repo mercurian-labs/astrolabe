@@ -164,7 +164,7 @@ export function canvasEdgeShape(
   const toSide = edge.toSide ?? facingTo;
   const start = sideMiddle(from, fromSide);
   const end = sideMiddle(to, toSide);
-  const route = edge.astrolabe?.style?.route;
+  const route = edge.almagist?.style?.route;
   if (route === "straight" || route === "elbow") {
     const line = canvasArrowLine(
       `edge:${edge.id}`,

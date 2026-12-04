@@ -1,0 +1,196 @@
+---
+import Frontispiece from "./Frontispiece.astro";
+import WikiLink from "./WikiLink.astro";
+import plate from "../data/sphinx-plate.json";
+import baseSource from "../content/notes/product-map.base?raw";
+import { getAllNotes, PILLARS } from "../lib/notes";
+
+interface Props {
+  standalone?: boolean;
+}
+
+const { standalone = false } = Astro.props;
+const notes = getAllNotes();
+const pillarCounts = new Map<string, number>();
+for (const pillar of PILLARS) {
+  pillarCounts.set(pillar, notes.filter((note) => note.pillar === pillar).length);
+}
+const walkedCount = notes.filter((note) => note.walked).length;
+const walkUrl = (feature: string) =>
+  `https://github.com/mercurian-labs/almagist/blob/main/.agents/skills/verify-astrolabe/features/${feature}.md`;
+// The views product-map.base defines, as the table can filter them (base-filter.js applies each).
+const VIEWS = [
+  { id: "all", name: "Product map", count: notes.length },
+  { id: "walked", name: "Walked live", count: walkedCount },
+  { id: "astrolabe", name: "Almagist's layer", count: notes.filter((n) => n.from === "Almagist").length },
+  { id: "mobile", name: "On the phone", count: notes.filter((n) => n.surfaces.includes("mobile")).length },
+];
+const shortDate = (date: string) =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+---
+
+<section
+  class:list={["pbase", { "pbase--standalone": standalone }]}
+  id="map"
+  aria-labelledby="map-title"
+  data-base
+>
+  <div class:list={["head", { "head--plate head--plate-left": !standalone }]}>
+    <div class="head__main">
+      {
+        standalone ? (
+          <nav class="pbase__crumb" aria-label="Breadcrumb">
+            <a href="/">Home</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Notes</span>
+          </nav>
+        ) : (
+          <p class="tag">[07] Product map</p>
+        )
+      }
+      {
+        standalone ? (
+          <h1 id="map-title" class="h2">Explore the whole system as a Base.</h1>
+        ) : (
+          <h2 id="map-title" class="h2" data-reveal>Explore the whole system as a Base.</h2>
+        )
+      }
+    </div>
+    <p class="body head__aside" data-reveal={!standalone ? "" : undefined}>
+      These {notes.length} notes are a folder you could open in Almagist: Markdown with properties
+      and typed links, and this table is their base. {walkedCount} were walked live in the app by our
+      own verification skill; each note links the walk that proves it.
+    </p>
+    {!standalone && <Frontispiece plate={plate} />}
+  </div>
+
+  <div class="pbase__views" role="group" aria-label="Base views">
+    {
+      VIEWS.map((view, index) => (
+        <button
+          type="button"
+          class="pbase__view"
+          data-base-view={view.id}
+          aria-pressed={index === 0 ? "true" : "false"}
+        >
+          {view.name} <span class="pbase__view-count">{view.count}</span>
+        </button>
+      ))
+    }
+    <button type="button" class="pbase__view pbase__view--raw" data-base-raw aria-pressed="false">
+      Raw .base
+    </button>
+  </div>
+
+  <div class="pbase__controls">
+    <div class="pbase__filters" role="group" aria-label="Filter notes by pillar">
+      <button type="button" class="pbase__pill" data-base-pillar="all" aria-pressed="true">
+        All ({notes.length})
+      </button>
+      {
+        PILLARS.map((pillar) => (
+          <button type="button" class="pbase__pill" data-base-pillar={pillar} aria-pressed="false">
+            {pillar} ({pillarCounts.get(pillar) ?? 0})
+          </button>
+        ))
+      }
+    </div>
+    <div class="pbase__tools">
+      <input
+        type="search"
+        class="pbase__search"
+        data-base-search
+        placeholder="Filter notes..."
+        aria-label="Filter notes"
+      />
+      <p class="tag pbase__count" data-base-count aria-live="polite">
+        {notes.length} notes
+      </p>
+    </div>
+  </div>
+
+  <div class="pbase__wrap" data-base-table>
+    <table class="pbase__table">
+      <thead>
+        <tr>
+          <th scope="col">Note</th>
+          <th scope="col">Pillar</th>
+          <th scope="col">From</th>
+          <th scope="col">Surfaces</th>
+          <th scope="col">Where</th>
+          <th scope="col">Walked</th>
+          <th scope="col">Links</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          notes.map((note) => {
+            const totalLinks = note.outgoing.length + note.backlinks.length;
+            const searchKey =
+              `${note.title} ${note.pillar} ${note.summary} ${note.slug} ${note.reach} ${note.from} ${note.surfaces.join(" ")}`.toLowerCase();
+            return (
+              <tr
+                data-base-row
+                data-pillar={note.pillar}
+                data-from={note.from}
+                data-surfaces={note.surfaces.join(" ")}
+                data-walked={note.walked ? "true" : "false"}
+                data-search={searchKey}
+              >
+                <td class="pbase__note">
+                  <WikiLink to={note.slug}>{note.title}</WikiLink>
+                  <span class="pbase__summary">{note.summary}</span>
+                </td>
+                <td class="pbase__pillar">
+                  <span class="tag">{note.pillar}</span>
+                </td>
+                <td class="pbase__prop">{note.from}</td>
+                <td class="pbase__prop">
+                  <span class="pbase__chips">
+                    {note.surfaces.map((surface) => (
+                      <span class="pbase__chip">{surface}</span>
+                    ))}
+                  </span>
+                </td>
+                <td class="pbase__reach">{note.reach}</td>
+                <td class="pbase__prop">
+                  {note.walked ? (
+                    <a
+                      class="pbase__walked"
+                      href={walkUrl(note.walk?.[0] ?? "README")}
+                      title={`Walked live by verify-astrolabe on ${note.walked}`}
+                    >
+                      {shortDate(note.walked)}
+                    </a>
+                  ) : (
+                    <span class="pbase__none" aria-label="Not walked yet">·</span>
+                  )}
+                </td>
+                <td
+                  class="pbase__links"
+                  title={`${note.outgoing.length} outgoing, ${note.backlinks.length} incoming`}
+                >
+                  {totalLinks}
+                </td>
+              </tr>
+            );
+          })
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <figure class="pbase__source" data-base-source hidden>
+    <figcaption class="tag">src/content/notes/product-map.base</figcaption>
+    <pre><code>{baseSource}</code></pre>
+  </figure>
+
+  <div class="pbase__empty" data-base-empty hidden>
+    <p>No notes match that filter.</p>
+    <button type="button" class="pbase__reset" data-base-reset>Reset filter</button>
+  </div>
+</section>
+
+<script>
+  import "../scripts/base-filter.js";
+</script>

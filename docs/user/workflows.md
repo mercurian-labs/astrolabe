@@ -6,16 +6,16 @@ Use a **scheduled task** for a single prompt on a timer or webhook; use a **work
 
 ## Enable workflows
 
-Turn on **Settings → Labs → Workflows** on the server that will run them (or set `"workflowsEnabled": true` in `~/.astrolabe/userdata/settings.json` on headless servers). Existing runs pause while disabled and resume when re-enabled.
+Turn on **Settings → Labs → Workflows** on the server that will run them (or set `"workflowsEnabled": true` in `~/.almagist/userdata/settings.json` on headless servers). Existing runs pause while disabled and resume when re-enabled.
 
 ## Create a workflow
 
-Place `.ts` files in `~/.astrolabe/workflows/` (or the path in `ASTROLABE_WORKFLOWS`). The server watches the folder and hot-reloads valid edits.
+Place `.ts` files in `~/.almagist/workflows/` (or the path in `ALMAGIST_WORKFLOWS`). The server watches the folder and hot-reloads valid edits.
 
-- **With an agent (recommended)**: Copy the [`t3-workflows` skill](https://github.com/mercurian-labs/astrolabe/blob/main/skills/t3-workflows/SKILL.md) into your agent's skills folder (e.g. `~/.claude/skills/` or `~/.agents/skills/`) and describe what you want.
-- **Directly**: Edit files in `~/.astrolabe/workflows/` or use **Definitions** on the Workflows page (**Open workflows** in the command palette; saving/deleting in the app requires terminal access).
+- **With an agent (recommended)**: Copy the [`t3-workflows` skill](https://github.com/mercurian-labs/almagist/blob/main/skills/t3-workflows/SKILL.md) into your agent's skills folder (e.g. `~/.claude/skills/` or `~/.agents/skills/`) and describe what you want.
+- **Directly**: Edit files in `~/.almagist/workflows/` or use **Definitions** on the Workflows page (**Open workflows** in the command palette; saving/deleting in the app requires terminal access).
 
-Example (`~/.astrolabe/workflows/release.ts`):
+Example (`~/.almagist/workflows/release.ts`):
 
 ```ts
 const { workflow, step, ask, stop, title } = T3;
@@ -43,18 +43,18 @@ export default workflow(
 ## CLI commands
 
 ```sh
-astrolabe workflow start <name> --input '<json>' --key <key>
-astrolabe workflow list [--status paused] [--tag <tag>] [--subject <url or id>]
-astrolabe workflow show <run>
-astrolabe workflow resume <run>
-astrolabe workflow cancel <run> [--reason '<why>']
-astrolabe workflow questions [--kind <kind>]
-astrolabe workflow signal '{"choice":"yes"}' --run <run> --wait <name>
-astrolabe workflow signal '<json>' --workflow <name> --channel <channel>
-astrolabe workflow withdraw --run <run> --wait <name> [--reason '<why>']
-astrolabe workflow hooks
-astrolabe workflow store list
-astrolabe workflow store set <key> '<json>'
+almagist workflow start <name> --input '<json>' --key <key>
+almagist workflow list [--status paused] [--tag <tag>] [--subject <url or id>]
+almagist workflow show <run>
+almagist workflow resume <run>
+almagist workflow cancel <run> [--reason '<why>']
+almagist workflow questions [--kind <kind>]
+almagist workflow signal '{"choice":"yes"}' --run <run> --wait <name>
+almagist workflow signal '<json>' --workflow <name> --channel <channel>
+almagist workflow withdraw --run <run> --wait <name> [--reason '<why>']
+almagist workflow hooks
+almagist workflow store list
+almagist workflow store set <key> '<json>'
 ```
 
 - `--key` deduplicates starts across retries and version bumps.
@@ -64,9 +64,9 @@ astrolabe workflow store set <key> '<json>'
 
 ## Questions, tags, and subjects
 
-- **Question kinds & tags**: Declare `asks: { kindKey: "Label" }` in workflow options and pass `kind` to `ask(...)` to filter open questions under **Needs you** (and `astrolabe workflow questions --kind <kind>`). Use `tags([...])` to label runs for filtering.
+- **Question kinds & tags**: Declare `asks: { kindKey: "Label" }` in workflow options and pass `kind` to `ask(...)` to filter open questions under **Needs you** (and `almagist workflow questions --kind <kind>`). Use `tags([...])` to label runs for filtering.
 - **Rich choices & links**: Pass `links: [{ label, url }]` and choice objects `{ value, description, requireReason }` to require an explanation before answering. Answers record `answeredAt` and `answeredBy`.
-- **Subjects**: Call `subject(issueOrPrOrThreadOrUrl)` (or pass `{ subject }` to `start(...)`) to display and link the target item in run lists, issue/PR views, and `astrolabe workflow list --subject <url>`.
+- **Subjects**: Call `subject(issueOrPrOrThreadOrUrl)` (or pass `{ subject }` to `start(...)`) to display and link the target item in run lists, issue/PR views, and `almagist workflow list --subject <url>`.
 
 ## Concurrency limits
 
@@ -77,7 +77,7 @@ astrolabe workflow store set <key> '<json>'
 ## Triggers
 
 - **Schedules**: `every` runs on an interval; `daily` runs at a local time of day (skipped if missed by >10 minutes while offline).
-- **Webhooks**: Run `astrolabe workflow hooks` to get each hook's secret path (prepend your server URL). Deduplicates retries by delivery header (e.g. `X-GitHub-Delivery`), rejects bodies >1 MiB, and rate-limits to 60 runs/min (`429`). Blocked if managed policy disables webhooks.
+- **Webhooks**: Run `almagist workflow hooks` to get each hook's secret path (prepend your server URL). Deduplicates retries by delivery header (e.g. `X-GitHub-Delivery`), rejects bodies >1 MiB, and rate-limits to 60 runs/min (`429`). Blocked if managed policy disables webhooks.
 - **Issues & PRs**: Triggers automatically on new issues or PRs via **Settings → Source control & issues** (polled ~every minute; only items opened after the workflow first loads).
 
 ## Follow runs, agent threads, and failures

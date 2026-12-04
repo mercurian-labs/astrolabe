@@ -8,37 +8,37 @@ import { description, headline } from "../../site.js";
 const pages = {
   "privacy-policy": [
     "Privacy Policy",
-    "What Astrolabe and Mercurian's hosted services collect, where it goes, how long it stays, and what you control.",
+    "What Almagist and Mercurian's hosted services collect, where it goes, how long it stays, and what you control.",
   ],
   "terms-of-service": [
     "Terms of Service",
-    "The terms for Mercurian's hosted services and the official Astrolabe builds, including AI providers, agents acting on your machine, and remote access.",
+    "The terms for Mercurian's hosted services and the official Almagist builds, including AI providers, agents acting on your machine, and remote access.",
   ],
   licenses: [
     "Licenses",
-    "Which license covers which part of Astrolabe, the third-party software inside it, and the sources of this website's art and fonts.",
+    "Which license covers which part of Almagist, the third-party software inside it, and the sources of this website's art and fonts.",
   ],
   download: [
     "Download",
-    "Download Astrolabe for macOS and Linux, run it from the command line, or open it in your browser.",
+    "Download Almagist for macOS and Linux, run it from the command line, or open it in your browser.",
   ],
 };
 const cards = [
-  { id: "night", label: "A · Night plate", src: "/og/card-night.jpg", title: `Astrolabe · ${headline}`, description },
-  { id: "day", label: "B · Day plate", src: "/og/card-day.jpg", title: `Astrolabe · ${headline}`, description },
-  { id: "instrument", label: "C · Instrument", src: "/og/card-instrument.jpg", title: `Astrolabe · ${headline}`, description },
-  { id: "sphinx", label: "D · Sphinx", src: "/og/card-sphinx.jpg", title: `Astrolabe · ${headline}`, description },
-  { id: "sphinx-day", label: "D · Sphinx by day", src: "/og/card-sphinx-day.jpg", title: `Astrolabe · ${headline}`, description },
+  { id: "night", label: "A · Night plate", src: "/og/card-night.jpg", title: `Almagist · ${headline}`, description },
+  { id: "day", label: "B · Day plate", src: "/og/card-day.jpg", title: `Almagist · ${headline}`, description },
+  { id: "instrument", label: "C · Instrument", src: "/og/card-instrument.jpg", title: `Almagist · ${headline}`, description },
+  { id: "sphinx", label: "D · Sphinx", src: "/og/card-sphinx.jpg", title: `Almagist · ${headline}`, description },
+  { id: "sphinx-day", label: "D · Sphinx by day", src: "/og/card-sphinx-day.jpg", title: `Almagist · ${headline}`, description },
   ...Object.entries(pages).map(([slug, [title, text]]) => ({
     id: slug,
     label: `Page · ${title}`,
     src: `/og/page-${slug}.jpg`,
-    title: `${title} · Astrolabe`,
+    title: `${title} · Almagist`,
     description: text,
   })),
 ];
 const first = cards[0];
-const domain = "astrolabe.sh";
+const domain = "almagist.app";
 const icon = "/icons/apple-touch-icon.png";
 const themes = ["light", "dark"];
 ---
@@ -49,7 +49,7 @@ const themes = ["light", "dark"];
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Astrolabe · lab · link cards</title>
+    <title>Almagist · lab · link cards</title>
     <style is:global>
       @font-face {
         font-family: "Plex Mono";
@@ -744,7 +744,7 @@ const themes = ["light", "dark"];
                 <div class="sl__unfurl">
                   <div class="sl__site">
                     <img src={icon} alt="" />
-                    Astrolabe
+                    Almagist
                   </div>
                   <a class="sl__title" href="#" data-title>{first.title}</a>
                   <div class="sl__desc" data-desc>{first.description}</div>
@@ -768,7 +768,7 @@ const themes = ["light", "dark"];
             themes.map((t) => (
               <div class="screen dc" data-theme={t}>
                 <div class="dc__embed">
-                  <div class="dc__site">Astrolabe</div>
+                  <div class="dc__site">Almagist</div>
                   <a class="dc__title" href="#" data-title>{first.title}</a>
                   <div class="dc__desc" data-desc>{first.description}</div>
                   <span class="shot">

@@ -2,7 +2,7 @@
 import * as Schema from "effect/Schema";
 
 /**
- * Astrolabe accounts: people sign in on app.astrolabe.sh pages and clients never handle a password.
+ * Astrolabe accounts: people sign in on web.almagist.app pages and clients never handle a password.
  * The hosted web app shares those pages' session cookie; every other client (local, LAN and Tailscale
  * web, desktop, mobile) can't, so it signs in with an approved device code and keeps the session
  * token itself. Relay access always goes through a short-lived token from `/api/auth/token`.
@@ -52,12 +52,12 @@ export interface CloudConnection {
 }
 
 export interface CloudAccountClientOptions {
-  /** app.astrolabe.sh's origin. */
+  /** web.almagist.app's origin. */
   readonly authUrl: string;
   /** True only on the hosted web app, which shares the session cookie. */
   readonly sessionCookie: boolean;
   readonly storage: CloudSessionTokenStorage;
-  /** Names this client on the device approval page, e.g. `astrolabe-desktop`. */
+  /** Names this client on the device approval page, e.g. `almagist-desktop`. */
   readonly deviceClientId: string;
 }
 
@@ -245,7 +245,7 @@ export function createCloudAccountClient(options: CloudAccountClientOptions) {
   };
 
   /**
-   * Shows a code to approve on app.astrolabe.sh and waits for approval.
+   * Shows a code to approve on web.almagist.app and waits for approval.
    * `onCode` runs once the code exists, e.g. to open the approval page.
    */
   const startDeviceSignIn = (onCode: (signIn: CloudDeviceSignIn) => void = () => {}) => {

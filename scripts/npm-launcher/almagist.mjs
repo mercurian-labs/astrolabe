@@ -6,21 +6,23 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-// Astrolabe: people set ASTROLABE_*, and this file reads T3CODE_*. The same
+// Almagist: people set ALMAGIST_*, and this file reads T3CODE_*. The same
 // mapping as packages/shared/src/astrolabeEnv.ts, inline because the launcher
 // has no dependencies. The executable it starts inherits the result.
-if (process.env.ASTROLABE_ENV_APPLIED !== "1") {
-  for (const name of ["T3CODE_HOME", "T3CODE_PORT", "T3CODE_HOST"]) delete process.env[name];
-  for (const [key, value] of Object.entries(process.env)) {
-    if (key.startsWith("ASTROLABE_"))
-      process.env[`T3CODE_${key.slice("ASTROLABE_".length)}`] = value;
+if (process.env.ALMAGIST_ENV_APPLIED !== "1") {
+  for (const name of ["HOME", "PORT", "HOST"]) {
+    delete process.env[`T3CODE_${name}`];
+    delete process.env[`ASTROLABE_${name}`];
   }
-  process.env.ASTROLABE_ENV_APPLIED = "1";
+  for (const [key, value] of Object.entries(process.env)) {
+    if (key.startsWith("ALMAGIST_")) process.env[`T3CODE_${key.slice("ALMAGIST_".length)}`] = value;
+  }
+  process.env.ALMAGIST_ENV_APPLIED = "1";
 }
 
-// Astrolabe: the build stamps CLI_RELEASE_REPOSITORY (packages/shared/src/cliRelease.ts)
+// Almagist: the build stamps CLI_RELEASE_REPOSITORY (packages/shared/src/cliRelease.ts)
 // into package.json. Without it, and without a mirror, there is nothing to download.
-const { version, astrolabe: { releaseRepository = "" } = {} } = JSON.parse(
+const { version, almagist: { releaseRepository = "" } = {} } = JSON.parse(
   fs.readFileSync(path.join(import.meta.dirname, "../package.json"), "utf8"),
 );
 const releaseBaseUrl =
@@ -33,7 +35,7 @@ const TERMINATE_GRACE_MS = 5_000;
 
 function t3Home() {
   const raw = (process.env.T3CODE_HOME || "").trim();
-  if (raw === "") return path.join(os.homedir(), ".astrolabe");
+  if (raw === "") return path.join(os.homedir(), ".almagist");
   if (raw === "~") return os.homedir();
   if (raw.startsWith("~/") || raw.startsWith("~\\")) return path.join(os.homedir(), raw.slice(2));
   return path.resolve(raw);
@@ -81,7 +83,7 @@ async function download(url, file) {
         shown = step;
         const percent = total ? ` ${step}%` : "";
         process.stderr.write(
-          `\r\x1b[2Kastrolabe: downloading Astrolabe ${version}${percent} (${(received / 1048576).toFixed(1)} MB)`,
+          `\r\x1b[2Kalmagist: downloading Almagist ${version}${percent} (${(received / 1048576).toFixed(1)} MB)`,
         );
       }
     }
@@ -120,7 +122,7 @@ async function install(dir, key) {
     if (extract.status !== 0) throw new Error(`could not extract ${archive}`);
     fs.rmSync(file);
     const validate = spawnSync(
-      path.join(staging, process.platform === "win32" ? "astrolabe.exe" : "astrolabe"),
+      path.join(staging, process.platform === "win32" ? "almagist.exe" : "almagist"),
       ["--version"],
       {
         stdio: ["ignore", "ignore", "pipe"],
@@ -194,12 +196,12 @@ async function main() {
   // Releases ship macOS and Linux only for now. Drop this when the Windows jobs return to release.yml.
   if (process.platform === "win32") {
     throw new Error(
-      "Astrolabe for Windows is coming soon. macOS and Linux builds are at https://astrolabe.sh/download",
+      "Almagist for Windows is coming soon. macOS and Linux builds are at https://almagist.app/download",
     );
   }
   if (!SUPPORTED.includes(key)) {
     throw new Error(
-      `no Astrolabe CLI build is available for ${key} (supported: ${SUPPORTED.join(", ")}).` +
+      `no Almagist CLI build is available for ${key} (supported: ${SUPPORTED.join(", ")}).` +
         (releaseRepository
           ? `\nThe desktop app is at https://github.com/${releaseRepository}/releases`
           : ""),
@@ -209,8 +211,8 @@ async function main() {
   if (!isComplete(dir)) {
     if (!releaseBaseUrl) {
       throw new Error(
-        `Astrolabe publishes no release of ${version} to download yet. ` +
-          "Set ASTROLABE_RELEASE_BASE_URL to a mirror of the release archives.",
+        `Almagist publishes no release of ${version} to download yet. ` +
+          "Set ALMAGIST_RELEASE_BASE_URL to a mirror of the release archives.",
       );
     }
     await install(dir, key);
@@ -219,7 +221,7 @@ async function main() {
   // Service IPC and signals must reach the child; terminal Ctrl-C already does, so do not forward SIGINT twice.
   const ipc = process.send !== undefined;
   const child = spawn(
-    path.join(dir, process.platform === "win32" ? "astrolabe.exe" : "astrolabe"),
+    path.join(dir, process.platform === "win32" ? "almagist.exe" : "almagist"),
     process.argv.slice(2),
     {
       stdio: ipc ? ["inherit", "inherit", "inherit", "ipc"] : "inherit",
@@ -271,7 +273,7 @@ function killTree(child) {
 
 function executableError(key, detail) {
   return new Error(
-    `could not run Astrolabe ${version} for ${key}: ${detail}` +
+    `could not run Almagist ${version} for ${key}: ${detail}` +
       (process.platform === "linux"
         ? "\nThe Linux release requires glibc; musl-based systems such as Alpine are not supported. Use a glibc-based Linux environment."
         : ""),
@@ -279,7 +281,7 @@ function executableError(key, detail) {
 }
 
 function fail(error) {
-  process.stderr.write(`astrolabe: ${error.message}\n`);
+  process.stderr.write(`almagist: ${error.message}\n`);
   process.exit(1);
 }
 

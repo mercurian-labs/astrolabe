@@ -72,7 +72,7 @@ export function ManagedRelayAuthProvider({ children }: { readonly children: Reac
     const refresh = () => {
       window.clearTimeout(retry);
       void refreshCloudAccount().catch((error: unknown) => {
-        console.warn("Could not read the Astrolabe session", error);
+        console.warn("Could not read the Almagist session", error);
         retry = window.setTimeout(refresh, 15_000);
       });
     };

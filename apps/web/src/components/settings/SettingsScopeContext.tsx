@@ -1,5 +1,10 @@
-import { type EnvironmentId, T3_PROJECT_FILE_NAME, type T3ProjectFile } from "@t3tools/contracts";
-import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
+import {
+  type EnvironmentId,
+  T3_PROJECT_FILE_FALLBACK_NAME,
+  T3_PROJECT_FILE_NAME,
+  type T3ProjectFile,
+} from "@t3tools/contracts";
+import { parseT3ProjectFile, preferredProjectFileRead } from "@t3tools/shared/t3ProjectFile";
 import { useAtomValue } from "@effect/atom-react";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { useMessages } from "gt-react";
@@ -28,11 +33,23 @@ const memberProjectFilesAtom = Atom.family((membersKey: string) => {
   return Atom.make((get) => {
     const files = new Map<string, T3ProjectFile | null>();
     for (const [environmentId, workspaceRoot, physicalProjectKey] of members) {
-      const result = get(
+      const primary = get(
         getProjectFileQueryAtom(environmentId, workspaceRoot, T3_PROJECT_FILE_NAME),
       );
-      if (result.waiting) continue;
-      const data = AsyncResult.getOrElse(result, () => null);
+      if (primary.waiting) continue;
+      // t3.json is read only for a project without an almagist.json.
+      const data =
+        preferredProjectFileRead(
+          AsyncResult.getOrElse(primary, () => null),
+          null,
+        ) ??
+        (() => {
+          const fallback = get(
+            getProjectFileQueryAtom(environmentId, workspaceRoot, T3_PROJECT_FILE_FALLBACK_NAME),
+          );
+          return fallback.waiting ? undefined : AsyncResult.getOrElse(fallback, () => null);
+        })();
+      if (data === undefined) continue;
       files.set(
         physicalProjectKey,
         data === null || data.exists === false || data.truncated

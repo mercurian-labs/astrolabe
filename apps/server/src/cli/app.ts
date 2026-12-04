@@ -37,7 +37,7 @@ export class DesktopAppSshUnsupportedError extends Schema.TaggedError<DesktopApp
   {},
 ) {
   override get message(): string {
-    return "`astrolabe app` only controls a desktop app on the same machine. It cannot run over SSH.";
+    return "`almagist app` only controls a desktop app on the same machine. It cannot run over SSH.";
   }
 }
 
@@ -46,7 +46,7 @@ export class DesktopAppPlatformUnsupportedError extends Schema.TaggedError<Deskt
   { platform: Schema.String },
 ) {
   override get message(): string {
-    return `\`astrolabe app\` is not supported on ${this.platform}.`;
+    return `\`almagist app\` is not supported on ${this.platform}.`;
   }
 }
 
@@ -60,7 +60,7 @@ export class DesktopAppUnreachableError extends Schema.TaggedError<DesktopAppUnr
   },
 ) {
   override get message(): string {
-    return "Could not reach the Astrolabe desktop app. Start or update the desktop app on this machine, then run `astrolabe app` again. A running Astrolabe server is not enough.";
+    return "Could not reach the Almagist desktop app. Start or update the desktop app on this machine, then run `almagist app` again. A running Almagist server is not enough.";
   }
 }
 
@@ -74,7 +74,7 @@ export class DesktopAppRequestFailedError extends Schema.TaggedError<DesktopAppR
   },
 ) {
   override get message(): string {
-    return `Astrolabe could not open ${this.workspaceRoot} (${this.code}).`;
+    return `Almagist could not open ${this.workspaceRoot} (${this.code}).`;
   }
 }
 
@@ -266,7 +266,7 @@ const runAppCommand = Effect.fn("cli.app")(function* (flags: {
     });
   }
 
-  yield* Console.log(`Opened ${workspaceRoot} in Astrolabe.`);
+  yield* Console.log(`Opened ${workspaceRoot} in Almagist.`);
 });
 
 export const appCommand = Command.make("app", {
@@ -276,6 +276,6 @@ export const appCommand = Command.make("app", {
     Argument.optional,
   ),
 }).pipe(
-  Command.withDescription("Open a project in the running Astrolabe desktop app."),
+  Command.withDescription("Open a project in the running Almagist desktop app."),
   Command.withHandler(runAppCommand),
 );

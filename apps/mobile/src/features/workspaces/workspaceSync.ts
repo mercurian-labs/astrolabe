@@ -216,7 +216,7 @@ export function useWorkspaceAction() {
         title,
         error instanceof WorkspaceWriteRefused
           ? error.message
-          : "Astrolabe couldn't reach the cloud. Try again.",
+          : "Almagist couldn't reach the cloud. Try again.",
       );
       return false;
     }

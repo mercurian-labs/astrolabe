@@ -9,9 +9,9 @@ import wordmarkSmallInkUrl from "~/assets/brand/wordmark-small-ink.svg?url";
 import { cn } from "~/lib/utils";
 
 /*
- * Astrolabe's marks, from the branding repository's approved masters (identity/astrolabe), drawn
+ * Almagist's marks, from the branding repository's approved masters (identity/almagist), drawn
  * duotone: each mark is two masks over one canvas, the lettering in the text color and the pivot
- * and full stop in brand rust, which no theme recolors.
+ * in brand rust, which no theme recolors.
  */
 
 interface MarkProps {
@@ -62,10 +62,10 @@ function DuotoneMark({
 }
 
 /**
- * The full "Astrolabe." wordmark, which is also the product's horizontal lockup. Set its height
- * with the className; the width follows the canvas. `small` draws its A with the monogram's small
- * drawing, which the brand uses for any wordmark 48px tall or less, so its pivot matches the small
- * monogram's.
+ * The full "Almagist" wordmark, which is also the product's horizontal lockup. Set its height
+ * with the className; the width follows the canvas, which reaches below the baseline for the g's
+ * descender. `small` draws its A with the monogram's small drawing, which the brand uses for any
+ * wordmark 55.56px tall or less (an A 48px tall), so its pivot matches the small monogram's.
  */
 export function AstrolabeWordmark({
   className,
@@ -76,7 +76,7 @@ export function AstrolabeWordmark({
     <DuotoneMark
       inkUrl={small ? wordmarkSmallInkUrl : wordmarkInkUrl}
       dotsUrl={small ? wordmarkSmallDotsUrl : wordmarkDotsUrl}
-      className={cn("aspect-[373.52/68.78]", className)}
+      className={cn("aspect-[327.66/79.61]", className)}
       {...props}
     />
   );

@@ -193,10 +193,10 @@ const mediaRequestMessage = (devices: ReadonlyArray<MediaDevice>, origin: string
 
 const mediaBlockedMessage = (devices: ReadonlyArray<MediaDevice>): string =>
   devices.length === 2
-    ? m(msg("macOS blocked Astrolabe from using your camera and microphone"))
+    ? m(msg("macOS blocked Almagist from using your camera and microphone"))
     : devices[0] === "microphone"
-      ? m(msg("macOS blocked Astrolabe from using your microphone"))
-      : m(msg("macOS blocked Astrolabe from using your camera"));
+      ? m(msg("macOS blocked Almagist from using your microphone"))
+      : m(msg("macOS blocked Almagist from using your camera"));
 
 /**
  * macOS gates capture devices per app and lists an app under Privacy & Security
@@ -599,7 +599,7 @@ export const make = Effect.gen(function* BrowserSessionMake() {
                           m(msg("Could not trust the certificate for {host}"), { host }),
                           m(
                             msg(
-                              "Astrolabe could not save this approval, so the page stays blocked. Check that the disk is not full and its data folder is writable, then try again.",
+                              "Almagist could not save this approval, so the page stays blocked. Check that the disk is not full and its data folder is writable, then try again.",
                             ),
                           ),
                         ),
@@ -803,7 +803,7 @@ export const make = Effect.gen(function* BrowserSessionMake() {
                             message: mediaBlockedMessage(blocked),
                             detail: m(
                               msg(
-                                "Allow Astrolabe in System Settings › Privacy & Security, then restart Astrolabe.",
+                                "Allow Almagist in System Settings › Privacy & Security, then restart Almagist.",
                               ),
                             ),
                           },

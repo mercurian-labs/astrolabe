@@ -33,7 +33,7 @@ function accountClient(): CloudAccountClient | null {
   client ??= createCloudAccountClient({
     authUrl,
     sessionCookie: usesSessionCookie(),
-    deviceClientId: isElectron ? "astrolabe-desktop" : `astrolabe-web:${window.location.host}`,
+    deviceClientId: isElectron ? "almagist-desktop" : `almagist-web:${window.location.host}`,
     storage: {
       read: async () => window.localStorage.getItem(SESSION_TOKEN_STORAGE_KEY),
       write: async (token) => {
@@ -75,7 +75,7 @@ export function openCloudSignInPage(url: string): void {
 }
 
 /**
- * Starts signing in. The hosted app goes to the app.astrolabe.sh sign-in
+ * Starts signing in. The hosted app goes to the web.almagist.app sign-in
  * page and comes back with the shared cookie. Everywhere else shows a code to
  * approve there (see `CloudSignInDialog`); the desktop opens the page itself,
  * while a browser waits for a click so the new tab isn't blocked.
@@ -101,7 +101,7 @@ export function cancelCloudSignIn(): void {
   accountClient()?.cancelDeviceSignIn();
 }
 
-/** Opens account settings (password, passkeys, linked sign-ins) on app.astrolabe.sh. */
+/** Opens account settings (password, passkeys, linked sign-ins) on web.almagist.app. */
 export function openCloudAccountSettings(): void {
   const { authUrl } = resolveCloudPublicConfig();
   if (authUrl) openCloudSignInPage(new URL("/account", authUrl).toString());

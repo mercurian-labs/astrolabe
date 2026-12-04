@@ -1,5 +1,6 @@
 ---
 import Frontispiece from "./Frontispiece.astro";
+import WikiLink from "./WikiLink.astro";
 import plate from "../data/lasilla-plate.json";
 ---
           <!-- ───────────────────────────────────────── [04] Code -->
@@ -11,7 +12,7 @@ import plate from "../data/lasilla-plate.json";
               </div>
               <p class="body head__aside" data-reveal>
                 An explanation is only useful if you can verify it. You and your agents query the same
-                language servers and branch-aware code index, so every symbol in a work log or canvas card
+                <WikiLink to="language-servers">language servers</WikiLink> and branch-aware <WikiLink to="code-index">code index</WikiLink>, so every symbol in a work log or canvas card
                 links straight to the code. Reading a program is still the fastest way to be sure, and a
                 small fix by hand stays small.
               </p>
@@ -25,7 +26,7 @@ import plate from "../data/lasilla-plate.json";
               </div>
               <div class="surface__ui">
           <figure class="window">
-            <div class="app app--poster app--repo app--split" role="img" aria-label="The Projects section of Astrolabe, on the billing repository, with the checkout of the thread Invoices pass exact totals picked. The sidebar lists its three uncommitted files, a row for its changes against main, and the files changed recently. The file totals.ts is open with line numbers. Its header says an agent is working in this checkout and that TypeScript is its language server, and a hover on total shows its signature. Beside the file, Claude’s thread on the same checkout found the definition of total and its references through the same language server, and explains where the total is rounded.">
+            <div class="app app--poster app--repo app--split" role="img" aria-label="The Projects section of Almagist, on the billing repository, with the checkout of the thread Invoices pass exact totals picked. The sidebar lists its three uncommitted files, a row for its changes against main, and the files changed recently. The file totals.ts is open with line numbers. Its header says an agent is working in this checkout and that TypeScript is its language server, and a hover on total shows its signature. Beside the file, Claude’s thread on the same checkout found the definition of total and its references through the same language server, and explains where the total is rounded.">
               <div class="tb">
                 <div class="tb__cap">
                   <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -133,14 +134,14 @@ import plate from "../data/lasilla-plate.json";
               </div>
               <div class="surface__desc">
                 <p>
-                  Point at a name and its language server shows what it is. Go to its definition, or find
+                  Point at a name and its <WikiLink to="language-servers">language server</WikiLink> shows what it is. Go to its definition, or find
                   every place it is used. An agent that needs the same answer asks the same server at the
                   same checkout, and its work log shows what it found.
                 </p>
                 <p>
-                  The code index holds each file’s definitions and imports for every branch. Agents search it
-                  in place of grep, and a file’s local graph draws from it what the file imports and what
-                  imports it.
+                  The <WikiLink to="code-index">code index</WikiLink> holds each file’s definitions and imports for every branch across isolated
+                  <WikiLink to="worktrees" rel="tracks">git worktrees</WikiLink>. Agents search it in place of grep, and a file’s local graph draws from it
+                  what the file imports and what imports it.
                 </p>
                 <p>
                   Edit a file and it saves a moment after you stop typing. It says when an agent is working
@@ -150,7 +151,7 @@ import plate from "../data/lasilla-plate.json";
                   Language servers for TypeScript, Python, Rust, Go and more. On your iPhone, the Projects tab
                   lists the same files, read only.
                 </p>
-                <a class="link" href="/download">Download Astrolabe<svg class="arw" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+                <a class="link" href="/download">Download Almagist<svg class="arw" aria-hidden="true"><use href="#i-arrow" /></svg></a>
               </div>
             </article>
           </section>

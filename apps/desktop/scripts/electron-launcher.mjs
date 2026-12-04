@@ -13,11 +13,11 @@ const repoRoot = NodePath.resolve(desktopDir, "..", "..");
 const devBundleIdSuffix = NodePath.basename(repoRoot)
   .toLowerCase()
   .replaceAll(/[^a-z0-9]+/g, "");
-const APP_DISPLAY_NAME = isDevelopment ? "Astrolabe (Dev)" : "Astrolabe (Beta)";
+const APP_DISPLAY_NAME = isDevelopment ? "Almagist (Dev)" : "Almagist (Beta)";
 const APP_BUNDLE_ID = isDevelopment
-  ? `com.mercurian.astrolabe.dev.${devBundleIdSuffix || "local"}`
-  : "com.mercurian.astrolabe";
-const APP_PROTOCOL_SCHEMES = isDevelopment ? ["astrolabe-dev"] : ["astrolabe"];
+  ? `com.mercurian.almagist.dev.${devBundleIdSuffix || "local"}`
+  : "com.mercurian.almagist";
+const APP_PROTOCOL_SCHEMES = isDevelopment ? ["almagist-dev"] : ["almagist"];
 const LAUNCHER_VERSION = 20;
 const developmentMacIconPngPath = NodePath.join(
   repoRoot,
@@ -268,8 +268,8 @@ export function resolveMacBundleInfoPlistStrings(executableName) {
     CFBundleExecutable: executableName,
     CFBundleIconFile: "icon.icns",
     NSScreenCaptureUsageDescription:
-      "Astrolabe captures the active window when you use the snapshot shortcut.",
-    NSDocumentsFolderUsageDescription: "Astrolabe reads project files you open in the desktop app.",
+      "Almagist captures the active window when you use the snapshot shortcut.",
+    NSDocumentsFolderUsageDescription: "Almagist reads project files you open in the desktop app.",
   };
 }
 

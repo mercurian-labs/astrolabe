@@ -60,7 +60,7 @@ model.
   or an administrator's ceiling below it) can start or change runs, change what workflows store, or
   read webhook paths. Narrower callers can still read runs.
 - **A project's worktree layout commands run only as a person approved them.** The commands come
-  from the project folder's `t3.json` and run as the server's OS user, so each runs only after a
+  from the project folder's `almagist.json` and run as the server's OS user, so each runs only after a
   client session holding `terminal:operate` approved its exact text for that project.
   [`TaskFolders`](../../apps/server/src/workspace/TaskFolders.ts) is the only place they run and
   checks the approval, managed policy, and who asked at every run. Recording an approval is a

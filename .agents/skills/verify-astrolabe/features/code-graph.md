@@ -6,7 +6,7 @@ files the thread changed) and the Projects local graph (around one file, see the
 section in repositories.md; opened from the file header, a file's right-click menu (**Open Local
 Graph**; the header and sidebar menus say **Open local graph**), a sidebar row's menu or `menu r g`
 (Cmd+K or the leader first); a project's files only; its **Following** toggle keeps it on the file in front). Both render `CodeGraphView`. Agents show pictures and stories in the Graph tab
-with `astrolabe_code_graph_show`. User guide: `docs/user/code-graph.md`.
+with `almagist_code_graph_show`. User guide: `docs/user/code-graph.md`.
 
 ## Sub-features
 
@@ -35,7 +35,7 @@ with `astrolabe_code_graph_show`. User guide: `docs/user/code-graph.md`.
   parts, its name above, the accent on its rim when it holds a root. At Definitions/Members
   only roots and expanded files show every definition; other files show only the definitions
   that link to the graph (`codeIndex/queries.ts`).
-- **Agent views**: a finished `astrolabe_code_graph_show` call in the open thread opens the Graph
+- **Agent views**: a finished `almagist_code_graph_show` call in the open thread opens the Graph
   tab on it; caption strip under the header, **Previous step** / **Next step** and `n / m` for a
   story. Views come from the thread's own tool calls (no store), so they survive a reload and read
   the same on every client.
@@ -73,4 +73,4 @@ with `astrolabe_code_graph_show`. User guide: `docs/user/code-graph.md`.
 `apps/web/src/components/codeGraph/`, `components/graph/` (GraphPanel, threadGraph,
 threadGraphStore, useCodeGraphViewOpener), `state/codeGraphViews.ts`,
 `client-runtime/src/codeGraphViews.ts` and `codeGraphStory.ts`, `packages/graph`, server `codeIndex/queries.ts`
-(`localGraph`, `checkNodes`) and `codeIndex/levels.ts`, `mcp/toolkits/code/` (`astrolabe_code_graph_show`).
+(`localGraph`, `checkNodes`) and `codeIndex/levels.ts`, `mcp/toolkits/code/` (`almagist_code_graph_show`).

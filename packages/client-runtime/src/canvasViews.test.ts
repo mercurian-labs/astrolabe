@@ -13,7 +13,7 @@ import {
 const input = { title: "Flow", cards: [{ id: "a", text: "A" }] };
 const item = (overrides: Record<string, unknown>) => ({
   type: "dynamic_tool",
-  toolName: "mcp__t3-code__astrolabe_canvas_show",
+  toolName: "mcp__t3-code__almagist_canvas_show",
   status: "completed",
   input,
   output: { structuredContent: { message: "Shown" } },
@@ -44,7 +44,7 @@ describe("canvasViewFromItem", () => {
     for (const shape of [
       input,
       JSON.stringify(input),
-      { toolName: "astrolabe_canvas_show", args: input },
+      { toolName: "almagist_canvas_show", args: input },
     ]) {
       const view = canvasViewFromItem(item({ input: shape }));
       expect(view?.title).toBe("Flow");
@@ -59,7 +59,7 @@ describe("canvasViewFromItem", () => {
       document: {
         nodes: [{ id: "a", type: "text", text: "A", x: 40, y: 80, width: 180, height: 60 }],
         edges: [],
-        astrolabe: { stories: [{ title: "Tour", steps: [{ note: "Here", cards: ["a"] }] }] },
+        almagist: { stories: [{ title: "Tour", steps: [{ note: "Here", cards: ["a"] }] }] },
       },
     });
     // An older board's stories are left in its file and drawn as nothing.

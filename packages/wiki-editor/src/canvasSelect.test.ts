@@ -99,7 +99,7 @@ describe("scaling a selection", () => {
     const b = card("b", 200, 0, 100, 100);
     const line = stroke("s", 100, 150, [0, 0, 100, 50], { pressure: [0.3, 0.7] });
     const canvas = new CanvasDocument({
-      document: { nodes: [a, b], edges: [], astrolabe: { drawings: [line] } },
+      document: { nodes: [a, b], edges: [], almagist: { drawings: [line] } },
       revision: "r0",
     });
     const rects = new Map([a, b].map((node) => [node.id, node]));
@@ -178,7 +178,7 @@ describe("the eraser", () => {
   const shape = (ink: CanvasInk) => canvasInkShape(ink, rects)!;
 
   it("touches a line within reach of its edge, and not one it passes by", () => {
-    const line = shape(stroke("s", 0, 0, [0, 0, 100, 0], { astrolabe: { style: { width: 4 } } }));
+    const line = shape(stroke("s", 0, 0, [0, 0, 100, 0], { almagist: { style: { width: 4 } } }));
     expect(canvasEraserTouches(line, { x: 50, y: -20 }, { x: 50, y: 20 }, 2)).toBe(true);
     // Half its width plus the reach: 2 + 2.
     expect(canvasEraserTouches(line, { x: 0, y: 3.9 }, { x: 100, y: 3.9 }, 2)).toBe(true);
@@ -187,14 +187,14 @@ describe("the eraser", () => {
   });
 
   it("follows a pressure stroke's outline, and a hand-drawn one's wander", () => {
-    const style = { astrolabe: { style: { width: 4 } } };
+    const style = { almagist: { style: { width: 4 } } };
     const pressed = shape(stroke("p", 0, 0, [0, 0, 100, 0], { ...style, pressure: [1, 1] }));
     // At full pressure perfect-freehand's radius is 4 × 1.75 × 0.8 = 5.6.
     expect(canvasEraserTouches(pressed, { x: 0, y: 7 }, { x: 100, y: 7 }, 2)).toBe(true);
     const light = shape(stroke("l", 0, 0, [0, 0, 100, 0], { ...style, pressure: [0, 0] }));
     expect(canvasEraserTouches(light, { x: 0, y: 4 }, { x: 100, y: 4 }, 2)).toBe(false);
     const rough = shape(
-      stroke("r", 0, 0, [0, 0, 100, 0], { astrolabe: { style: { width: 4, sloppiness: 2 } } }),
+      stroke("r", 0, 0, [0, 0, 100, 0], { almagist: { style: { width: 4, sloppiness: 2 } } }),
     );
     expect(canvasEraserTouches(rough, { x: 0, y: 7 }, { x: 100, y: 7 }, 2)).toBe(true);
   });

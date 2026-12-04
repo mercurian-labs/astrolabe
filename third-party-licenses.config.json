@@ -3,30 +3,30 @@
     {
       "bundles": ["desktop", "server", "web"],
       "license": "MIT",
-      "name": "Astrolabe (based on T3 Code)",
+      "name": "Almagist (based on T3 Code)",
       "noticeFile": "LICENSE",
-      "sourceUrl": "https://github.com/mercurian-labs/astrolabe"
+      "sourceUrl": "https://github.com/mercurian-labs/almagist"
     },
     {
       "bundles": ["desktop", "server"],
       "license": "MIT AND Unicode-3.0",
       "name": "Rust crates in the resource monitor",
       "noticeFile": "native/resource-monitor/THIRD-PARTY-NOTICES.txt",
-      "sourceUrl": "https://github.com/mercurian-labs/astrolabe/tree/main/native/resource-monitor"
+      "sourceUrl": "https://github.com/mercurian-labs/almagist/tree/main/native/resource-monitor"
     },
     {
       "bundles": ["desktop"],
       "license": "MIT AND Unicode-3.0 AND Zlib",
       "name": "Rust crates in the Hyprland window capture helper (Linux)",
       "noticeFile": "native/hyprland-snap-shot/THIRD-PARTY-NOTICES.txt",
-      "sourceUrl": "https://github.com/mercurian-labs/astrolabe/tree/main/native/hyprland-snap-shot"
+      "sourceUrl": "https://github.com/mercurian-labs/almagist/tree/main/native/hyprland-snap-shot"
     },
     {
       "bundles": ["desktop"],
       "license": "MIT AND Unicode-3.0 AND Zlib",
       "name": "Rust crates in the KDE window capture helper (Linux)",
       "noticeFile": "native/kde-snap-shot/THIRD-PARTY-NOTICES.txt",
-      "sourceUrl": "https://github.com/mercurian-labs/astrolabe/tree/main/native/kde-snap-shot"
+      "sourceUrl": "https://github.com/mercurian-labs/almagist/tree/main/native/kde-snap-shot"
     },
     {
       "bundles": ["desktop", "mobile"],
@@ -319,7 +319,7 @@
         {
           "licenseId": "LGPL-3.0-or-later",
           "preamble": [
-            "heic-to is free software: you can redistribute it and/or modify it under the terms of the GNU Lesser General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.\n\nheic-to is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.\n\nheic-to bundles WebAssembly builds of libheif (https://github.com/strukturag/libheif) and libde265 (https://github.com/strukturag/libde265), both under the GNU Lesser General Public License, version 3. Astrolabe loads heic-to unmodified, as a separate file, only to preview HEIC images. Its source, for the version Astrolabe ships, is at https://github.com/hoppergee/heic-to/tree/v1.5.2."
+            "heic-to is free software: you can redistribute it and/or modify it under the terms of the GNU Lesser General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.\n\nheic-to is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.\n\nheic-to bundles WebAssembly builds of libheif (https://github.com/strukturag/libheif) and libde265 (https://github.com/strukturag/libde265), both under the GNU Lesser General Public License, version 3. Almagist loads heic-to unmodified, as a separate file, only to preview HEIC images. Its source, for the version Almagist ships, is at https://github.com/hoppergee/heic-to/tree/v1.5.2."
           ]
         },
         {
@@ -1017,7 +1017,7 @@
             "Copyright (c) 2021 Kiel University and others"
           ],
           "preamble": [
-            "elkjs is the Eclipse Layout Kernel (https://github.com/eclipse-elk/elk) compiled to JavaScript, offered under the Eclipse Public License 2.0 or, as a Secondary License, GPL-3.0-or-later. Astrolabe uses it under the Eclipse Public License 2.0. Astrolabe's server loads it unmodified, as a separate module, only to place the cards of the canvases agents draw; Astrolabe's own code is not a derivative of it and stays under the MIT License. Its source, for the version Astrolabe ships, is at https://github.com/kieler/elkjs/tree/0.12.1."
+            "elkjs is the Eclipse Layout Kernel (https://github.com/eclipse-elk/elk) compiled to JavaScript, offered under the Eclipse Public License 2.0 or, as a Secondary License, GPL-3.0-or-later. Almagist uses it under the Eclipse Public License 2.0. Almagist's server loads it unmodified, as a separate module, only to place the cards of the canvases agents draw; Almagist's own code is not a derivative of it and stays under the MIT License. Its source, for the version Almagist ships, is at https://github.com/kieler/elkjs/tree/0.12.1."
           ]
         }
       ]

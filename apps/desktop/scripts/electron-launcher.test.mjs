@@ -77,18 +77,18 @@ describe("electron development launcher", () => {
 
   it("keeps the native Electron executable name inside the branded macOS bundle", () => {
     const paths = resolveMacLauncherPaths(
-      "/repo/apps/desktop/.electron-runtime/Astrolabe (Dev).app",
-      "Astrolabe (Dev)",
+      "/repo/apps/desktop/.electron-runtime/Almagist (Dev).app",
+      "Almagist (Dev)",
     );
 
-    assert.equal(paths.launcherExecutableName, "Astrolabe (Dev) Launcher");
+    assert.equal(paths.launcherExecutableName, "Almagist (Dev) Launcher");
     assert.equal(
       paths.launcherBinaryPath,
-      "/repo/apps/desktop/.electron-runtime/Astrolabe (Dev).app/Contents/MacOS/Astrolabe (Dev) Launcher",
+      "/repo/apps/desktop/.electron-runtime/Almagist (Dev).app/Contents/MacOS/Almagist (Dev) Launcher",
     );
     assert.equal(
       paths.runtimeElectronBinaryPath,
-      "/repo/apps/desktop/.electron-runtime/Astrolabe (Dev).app/Contents/MacOS/Electron",
+      "/repo/apps/desktop/.electron-runtime/Almagist (Dev).app/Contents/MacOS/Electron",
     );
 
     const script = makeDevelopmentLauncherScript({
@@ -99,17 +99,17 @@ describe("electron development launcher", () => {
     });
     assert.include(
       script,
-      "exec '/repo/apps/desktop/.electron-runtime/Astrolabe (Dev).app/Contents/MacOS/Electron'",
+      "exec '/repo/apps/desktop/.electron-runtime/Almagist (Dev).app/Contents/MacOS/Electron'",
     );
     assert.notInclude(script, "node_modules/electron");
   });
 
-  it("names the macOS app Astrolabe while keeping its bundle identity", () => {
-    const values = resolveMacBundleInfoPlistStrings("Astrolabe (Dev) Launcher");
+  it("names the macOS app Almagist while keeping its bundle identity", () => {
+    const values = resolveMacBundleInfoPlistStrings("Almagist (Dev) Launcher");
 
-    assert.match(values.CFBundleDisplayName, /^Astrolabe \((?:Dev|Beta)\)$/);
+    assert.match(values.CFBundleDisplayName, /^Almagist \((?:Dev|Beta)\)$/);
     assert.equal(values.CFBundleName, values.CFBundleDisplayName);
-    assert.match(values.CFBundleIdentifier, /^com\.mercurian\.astrolabe(?:\.dev\.[a-z0-9]+)?$/);
+    assert.match(values.CFBundleIdentifier, /^com\.mercurian\.almagist(?:\.dev\.[a-z0-9]+)?$/);
   });
 
   it("restores execute permissions on an unchanged launcher", () => {

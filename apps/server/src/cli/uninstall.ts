@@ -66,7 +66,26 @@ export const findOwnedLauncher = Effect.fn("cli.uninstall.find_launcher")(functi
   return yield* findPosixLauncher({ launchedAs: input.launchedAs, versionsDir: input.versionsDir });
 });
 
-/** Whether `launcher` is a link, unedited `astrolabe` script, or unedited `astrolabe.cmd` into this home's runtime/versions. */
+/** The install scripts' `gist` alias beside a launcher: a link to `almagist`, or a `gist.cmd` running it. */
+export const removeGistAlias = Effect.fn("cli.uninstall.remove_gist_alias")(function* (
+  launcher: string,
+) {
+  const fs = yield* FileSystem.FileSystem;
+  const path = yield* Path.Path;
+  const directory = path.dirname(launcher);
+  const link = path.join(directory, "gist");
+  if (Option.contains(yield* fs.readLink(link).pipe(Effect.option), "almagist")) {
+    yield* fs.remove(link).pipe(Effect.ignore);
+    return;
+  }
+  const shim = path.join(directory, "gist.cmd");
+  const content = yield* fs.readFileString(shim).pipe(Effect.option);
+  if (Option.contains(content, '@echo off\r\n"%~dp0almagist.cmd" %*')) {
+    yield* fs.remove(shim).pipe(Effect.ignore);
+  }
+});
+
+/** Whether `launcher` is a link, unedited `almagist` script, or unedited `almagist.cmd` into this home's runtime/versions. */
 const ownsLauncher = Effect.fn("cli.uninstall.owns_launcher")(function* (
   launcher: string,
   versionsDir: string,
@@ -108,7 +127,7 @@ const ownsLauncher = Effect.fn("cli.uninstall.owns_launcher")(function* (
 });
 
 /**
- * Launchers recorded in `runtime/launchers` by the install scripts and `astrolabe install` that still
+ * Launchers recorded in `runtime/launchers` by the install scripts and `almagist install` that still
  * point into this home's runtime/versions. npx can run a different version than the installed
  * one, so the launcher this process started from does not always name them.
  */
@@ -194,7 +213,7 @@ export const uninstallCommand = Command.make("uninstall", {
   ),
 }).pipe(
   Command.withDescription(
-    "Remove astrolabe from this machine: the background service, the launcher, and every downloaded version. Your projects and threads are kept.",
+    "Remove almagist from this machine: the background service, the launcher, and every downloaded version. Your projects and threads are kept.",
   ),
   Command.withHandler((flags) =>
     Effect.gen(function* () {
@@ -211,7 +230,7 @@ const logOtherHomeService = (plan: UninstallPlan) =>
   plan.otherHomeService === undefined
     ? Effect.void
     : Console.log(
-        `The Astrolabe service serves ${plan.otherHomeService}, so it was not removed. Pass \`${BootService.formatBootServiceBaseDirOption(plan.otherHomeService)}\` to remove it.`,
+        `The Almagist service serves ${plan.otherHomeService}, so it was not removed. Pass \`${BootService.formatBootServiceBaseDirOption(plan.otherHomeService)}\` to remove it.`,
       );
 
 const runUninstall = Effect.fn("cli.uninstall.run")(function* (input: {
@@ -225,10 +244,10 @@ const runUninstall = Effect.fn("cli.uninstall.run")(function* (input: {
   const plan = yield* planUninstall({ baseDir: input.baseDir });
 
   if (!plan.service && plan.launchers.length === 0 && plan.runtimeDir === undefined) {
-    yield* Console.log(`Nothing to remove: astrolabe is not installed for ${input.baseDir}.`);
+    yield* Console.log(`Nothing to remove: almagist is not installed for ${input.baseDir}.`);
     if (!(yield* HostProcess.IsExecutable)) {
       yield* Console.log(
-        "  This astrolabe runs from a Node script, so it was installed by npm or built from source. Remove it the same way (`npm uninstall -g @mercurian/astrolabe`, or delete the checkout).",
+        "  This almagist runs from a Node script, so it was installed by npm or built from source. Remove it the same way (`npm uninstall -g almagist`, or delete the checkout).",
       );
     }
     yield* logOtherHomeService(plan);
@@ -253,7 +272,7 @@ const runUninstall = Effect.fn("cli.uninstall.run")(function* (input: {
       });
     }
     const confirmed = yield* Prompt.run(
-      Prompt.Confirm({ message: "Remove astrolabe from this machine?", initial: false }),
+      Prompt.Confirm({ message: "Remove almagist from this machine?", initial: false }),
     ).pipe(Effect.catchTags({ QuitError: () => Effect.succeed(false) }));
     if (!confirmed) {
       yield* Console.log("Left as is.");
@@ -270,7 +289,7 @@ const runUninstall = Effect.fn("cli.uninstall.run")(function* (input: {
   }
   for (const launcher of plan.launchers) {
     if (!(yield* ownsLauncher(launcher, plan.versionsDir))) {
-      yield* Console.log(`Left ${launcher}: it no longer runs this astrolabe.`);
+      yield* Console.log(`Left ${launcher}: it no longer runs this almagist.`);
       continue;
     }
     yield* fs
@@ -281,6 +300,7 @@ const runUninstall = Effect.fn("cli.uninstall.run")(function* (input: {
         ),
       );
     yield* Console.log(`Removed ${launcher}.`);
+    yield* removeGistAlias(launcher);
   }
   if (plan.runtimeDir !== undefined) {
     // Windows refuses to unlink this running executable; a detached shell removes it after exit.
@@ -293,7 +313,7 @@ const runUninstall = Effect.fn("cli.uninstall.run")(function* (input: {
       yield* awaitDetachedSpawn(() => spawnWindowsRemoval(environment, runtimeDir)).pipe(
         Effect.mapError(notScheduled),
       );
-      yield* Console.log(`${runtimeDir} will be removed once astrolabe exits.`);
+      yield* Console.log(`${runtimeDir} will be removed once almagist exits.`);
     } else {
       yield* fs
         .remove(plan.runtimeDir, { recursive: true, force: true })
@@ -306,6 +326,6 @@ const runUninstall = Effect.fn("cli.uninstall.run")(function* (input: {
     }
   }
   yield* Console.log("");
-  yield* Console.log("astrolabe is uninstalled. Thanks for trying Astrolabe.");
+  yield* Console.log("almagist is uninstalled. Thanks for trying Almagist.");
   yield* logOtherHomeService(plan);
 });

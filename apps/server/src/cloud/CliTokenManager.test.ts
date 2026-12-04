@@ -172,7 +172,7 @@ it.layer(NodeServices.layer)("CliTokenManager.deviceAuthorizationLogin", (it) =>
       assert.equal(identity, "theo@example.test");
 
       assert.deepEqual(requestsTo(server.requests, "/api/auth/device/code")[0]?.body, {
-        client_id: "astrolabe-cli",
+        client_id: "almagist-cli",
       });
       const polls = requestsTo(server.requests, "/api/auth/device/token");
       assert.lengthOf(polls, 2);
@@ -180,7 +180,7 @@ it.layer(NodeServices.layer)("CliTokenManager.deviceAuthorizationLogin", (it) =>
         assert.deepEqual(poll.body, {
           grant_type: "urn:ietf:params:oauth:grant-type:device_code",
           device_code: "device-code-1",
-          client_id: "astrolabe-cli",
+          client_id: "almagist-cli",
         });
       }
       assert.equal(
@@ -450,7 +450,7 @@ it.effect.each([
 
       assert.instanceOf(error, CliTokenManager.CloudCliCredentialRefreshError);
       assert.equal(error.requiresLogin, requiresLogin);
-      assert.equal(error.message.includes("astrolabe connect login"), requiresLogin);
+      assert.equal(error.message.includes("almagist connect login"), requiresLogin);
       assert.notInclude(error.message, "private");
       assert.isTrue(HttpClientError.isHttpClientError(error.cause));
       if (HttpClientError.isHttpClientError(error.cause)) {

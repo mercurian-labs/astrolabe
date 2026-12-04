@@ -2,7 +2,7 @@
 
 Use a new thread for a separate task. Choose **New worktree** when its code changes
 need a separate branch and working directory. Threads in the same checkout share its
-branch, so Astrolabe refuses a branch switch there while one of them is working.
+branch, so Almagist refuses a branch switch there while one of them is working.
 
 ## Resize or hide the sidebar
 
@@ -45,7 +45,7 @@ list. It starts on your current machine; before sending, pick another machine
 from the machine menu to move it there. To move a draft into a project, pick the
 project in the heading.
 
-Each thread without a project works in its own folder under `~/.astrolabe/scratch` (the
+Each thread without a project works in its own folder under `~/.almagist/scratch` (the
 `scratch` folder of your T3 data directory), named after its date, the first words
 of its first message, and a short id, like
 `2026-09-25-convert-these-pngs-to-webp-a1b2c3d4`. Deleting a thread keeps its
@@ -261,7 +261,7 @@ sending an answer or restarting the agent. Settling also closes the thread's
 terminals that wait at an idle prompt, and keeps their output. A terminal that
 runs a command, such as a dev server, stays open unless its action has **Stop this action
 when the thread settles** enabled in Settings > Projects > Actions. You can also set
-`"stopOnSettle": true` on a `t3.json` action and import it there. Start the command through
+`"stopOnSettle": true` on a `almagist.json` action and import it there. Start the command through
 that action so T3 can stop its terminal and child processes. Commands started through an
 agent's own shell tools are managed by the provider.
 
@@ -273,7 +273,7 @@ pending settle cannot be snoozed until it syncs.
 
 To reclaim disk space from settled work, turn on **Run in the thread's worktree when the
 thread settles** for one of the project's actions, or set `"runOnSettle": true` on a
-`t3.json` script, for example `cargo clean`. It runs each time a thread in its own
+`almagist.json` script, for example `cargo clean`. It runs each time a thread in its own
 worktree settles, manually or automatically, even if a terminal there still runs a
 command such as a dev server. Threads in the project's main checkout skip it. Its terminal
 closes when the command succeeds and stays open when it fails.
@@ -291,7 +291,7 @@ is waiting on prevent automatic settlement. An open pull request does not preven
 settlement unless you turn on **Keep threads with a PR** in **Settings → Threads**,
 but an old closed or merged pull request does not settle work you
 resumed after it closed. Your own messages count as resuming, and so does a
-message an agent sends with `t3_thread_send` or `astrolabe thread send`. A turn that finished
+message an agent sends with `t3_thread_send` or `almagist thread send`. A turn that finished
 background work or a pull request watch starts on its own does not.
 
 To keep one thread out of the settled shelf no matter how long it sits idle, open its menu,
@@ -325,7 +325,7 @@ remove it; see [Reclaim database space](./background-service.md#reclaim-database
 The thread's folder or worktree stays, and so do the files the agent changed. To remove
 worktrees with their threads, see [Storage cleanup](./project-settings.md#storage-cleanup).
 Your agent's own session history, such as Codex's in `~/.codex` or Claude's in `~/.claude`,
-is kept by the agent, not by Astrolabe, and deleting a thread doesn't touch it. Work delegated to a
+is kept by the agent, not by Almagist, and deleting a thread doesn't touch it. Work delegated to a
 [linked environment](./remote-access.md#link-another-environment) stays on that machine; delete its
 thread there.
 
@@ -380,7 +380,7 @@ you paste it and pastes into a composer as a thread chip (see
 [sharing a thread](./prompt-links.md#share-a-thread)). To copy the thread even
 when it has a PR, choose **Copy → Thread** from its context menu, or **Copy
 thread** from its long-press menu on mobile.
-**Thread ID** copies the bare ID for scripts and the `astrolabe` CLI. See
+**Thread ID** copies the bare ID for scripts and the `almagist` CLI. See
 [keybindings](./keybindings.md) for custom configuration.
 
 ## Inspect agent work
@@ -431,7 +431,7 @@ thread's terminals or its Claude agent started, with their ports. Not every one
 serves a web page. A server the agent started stays listed after the agent's
 turn ends.
 Select a server to open it in the browser panel. **Stop** ends the server's job
-and keeps the agent, the terminal, and Astrolabe running. Stop needs terminal
+and keeps the agent, the terminal, and Almagist running. Stop needs terminal
 access to the environment and is not available on Windows.
 
 To choose what the thread details card shows, right-click the card or open

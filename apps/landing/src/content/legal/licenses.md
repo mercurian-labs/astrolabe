@@ -1,14 +1,14 @@
 ---
 title: Licenses
-description: Which license covers which part of Astrolabe, the third-party software inside it, and the sources of this website's art and fonts.
+description: Which license covers which part of Almagist, the third-party software inside it, and the sources of this website's art and fonts.
 updated: October 26, 2026
 ---
 
-Astrolabe is open source. This page explains which license covers which part, what Astrolabe is built on, and where this website's pictures and fonts come from. It is a summary. The license files in the [repository](https://github.com/mercurian-labs/astrolabe) are what count; [LICENSING.md](https://github.com/mercurian-labs/astrolabe/blob/main/LICENSING.md) gives the details.
+Almagist is open source. This page explains which license covers which part, what Almagist is built on, and where this website's pictures and fonts come from. It is a summary. The license files in the [repository](https://github.com/mercurian-labs/almagist) are what count; [LICENSING.md](https://github.com/mercurian-labs/almagist/blob/main/LICENSING.md) gives the details.
 
-## The Astrolabe app: MIT
+## The Almagist app: MIT
 
-Astrolabe's repository is licensed under the [MIT License](https://github.com/mercurian-labs/astrolabe/blob/main/LICENSE), apart from the four directories in the next section and files that carry their own license notice, such as code copied in from other projects. The MIT License covers the desktop app, the web app, the command-line server and the shared packages they use.
+Almagist's repository is licensed under the [MIT License](https://github.com/mercurian-labs/almagist/blob/main/LICENSE), apart from the four directories in the next section and files that carry their own license notice, such as code copied in from other projects. The MIT License covers the desktop app, the web app, the command-line server and the shared packages they use.
 
 You may use, copy, change and redistribute it, for any purpose, as long as you keep the copyright and license notice. The license file names two copyright holders:
 
@@ -32,23 +32,23 @@ In plain terms:
 
 ## Built on T3 Code
 
-Astrolabe is built on [T3 Code](https://github.com/pingdotgg/t3code), made by T3 Tools Inc. and released under the MIT License. We keep its copyright notice, as that license requires.
+Almagist is built on [T3 Code](https://github.com/pingdotgg/t3code), made by T3 Tools Inc. and released under the MIT License. We keep its copyright notice, as that license requires.
 
-Astrolabe is a separate product made by Mercurian. T3 Tools Inc. doesn't make, support or endorse it. T3 Code's name and logos belong to T3 Tools Inc.
+Almagist is a separate product made by Mercurian. T3 Tools Inc. doesn't make, support or endorse it. T3 Code's name and logos belong to T3 Tools Inc.
 
 ## Trademarks
 
-The names Astrolabe and Mercurian, and the Astrolabe wordmark, monogram and symbol, are trademarks of Mercurian, Inc. The open-source licenses cover code, not these names and marks. If you publish a fork, give it its own name and logo; you may say truthfully that it is based on Astrolabe. The [trademark policy](https://github.com/mercurian-labs/astrolabe/blob/main/TRADEMARKS.md) has the details.
+The names Almagist and Mercurian, and the Almagist wordmark, monogram and symbol, are trademarks of Mercurian, Inc. The open-source licenses cover code, not these names and marks. If you publish a fork, give it its own name and logo; you may say truthfully that it is based on Almagist. The [trademark policy](https://github.com/mercurian-labs/almagist/blob/main/TRADEMARKS.md) has the details.
 
 ## Third-party software
 
-Astrolabe includes open-source software from many authors, under their own licenses, such as MIT, Apache 2.0, BSD and ISC. Each build lists every package, its version and its license, with the license text, in **Settings → About → Legal → Open source licenses**. The desktop app, the command-line downloads and the npm package also carry Astrolabe's own license file.
+Almagist includes open-source software from many authors, under their own licenses, such as MIT, Apache 2.0, BSD and ISC. Each build lists every package, its version and its license, with the license text, in **Settings → About → Legal → Open source licenses**. The desktop app, the command-line downloads and the npm package also carry Almagist's own license file.
 
-Not everything Astrolabe ships is open source. The server includes Anthropic's Claude Agent SDK, which is subject to [Anthropic's legal agreements](https://code.claude.com/docs/en/legal-and-compliance), and Cursor's SDK, which is subject to [Cursor's terms](https://cursor.com/terms-of-service). Those terms, not the MIT License, apply to them.
+Not everything Almagist ships is open source. The server includes Anthropic's Claude Agent SDK, which is subject to [Anthropic's legal agreements](https://code.claude.com/docs/en/legal-and-compliance), and Cursor's SDK, which is subject to [Cursor's terms](https://cursor.com/terms-of-service). Those terms, not the MIT License, apply to them.
 
 ## This website
 
-The text, layout and code of this website are part of the Astrolabe repository. Its pictures and fonts come from these sources.
+The text, layout and code of this website are part of the Almagist repository. Its pictures and fonts come from these sources.
 
 The site's own artwork, and the brand marks, are Mercurian's, and all rights in them are reserved, except where a section below says otherwise.
 
@@ -78,13 +78,13 @@ The planet's terrain throughout this site, including the footer's Beethoven basi
 
 The names of features around the Beethoven basin come from the [Gazetteer of Planetary Nomenclature](https://planetarynames.wr.usgs.gov/), which the USGS Astrogeology Science Center maintains for the International Astronomical Union's Working Group for Planetary System Nomenclature, with NASA support.
 
-### The astrolabe
+### The almagist
 
 The instrument is drawn from first principles, the way real astrolabes were made, not traced from a museum object or a photograph. Its star positions and the formulae for the sun's position are public astronomical data.
 
 ### The agents' marks
 
-The marks beside Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Muse Code and Pi belong to OpenAI, Anthropic, Anysphere, xAI, the OpenCode project, Google, Meta and Earendil. We show them only to name the tools Astrolabe works with, printed in the page's ink, and no license here covers them.
+The marks beside Codex, Claude Code, Cursor, Grok, OpenCode, Antigravity, Muse Code and Pi belong to OpenAI, Anthropic, Anysphere, xAI, the OpenCode project, Google, Meta and Earendil. We show them only to name the tools Almagist works with, printed in the page's ink, and no license here covers them.
 
 ### Fonts
 

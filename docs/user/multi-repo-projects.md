@@ -1,6 +1,6 @@
 # Projects with several repositories
 
-A single Astrolabe project can span multiple Git repositories so one thread can read and edit all of them. This supports:
+A single Almagist project can span multiple Git repositories so one thread can read and edit all of them. This supports:
 
 - A plain folder containing multiple repositories (e.g. `shop/api` and `shop/web`)
 - A repository paired with external sibling repositories anywhere on disk
@@ -10,10 +10,10 @@ The project folder itself does not need to be a Git repository.
 
 ## Discovery and configuration
 
-Astrolabe automatically discovers every Git repository inside the project folder—one level down, plus one level deeper inside non-repo folders (such as `src/` or `packages/`). Cloned or deleted repos update automatically; worktrees of other repos are ignored. View covered repos in **Settings → Projects → Repositories**.
+Almagist automatically discovers every Git repository inside the project folder—one level down, plus one level deeper inside non-repo folders (such as `src/` or `packages/`). Cloned or deleted repos update automatically; worktrees of other repos are ignored. View covered repos in **Settings → Projects → Repositories**.
 
-- **Add external folders**: Use **Add folder** in **Settings → Projects → Repositories** (web/desktop), import entries from a `.code-workspace` file (web/desktop/mobile), or run `astrolabe project add <path> --track <folder>`. Added folders are per machine (up to 128 folders per project); removing one never deletes files.
-- **Ignore a repository**: Add relative paths to `t3.json` in the project folder (applies on every machine):
+- **Add external folders**: Use **Add folder** in **Settings → Projects → Repositories** (web/desktop), import entries from a `.code-workspace` file (web/desktop/mobile), or run `almagist project add <path> --track <folder>`. Added folders are per machine (up to 128 folders per project); removing one never deletes files.
+- **Ignore a repository**: Add relative paths to `almagist.json` in the project folder (applies on every machine):
 
 ```json
 {
@@ -39,7 +39,7 @@ Astrolabe automatically discovers every Git repository inside the project folder
 
 ### Custom worktree layout
 
-For custom workspace generation (e.g., per-thread build dirs or submodule setup), declare `worktreeLayout` in the project folder's `t3.json`:
+For custom workspace generation (e.g., per-thread build dirs or submodule setup), declare `worktreeLayout` in the project folder's `almagist.json`:
 
 ```json
 {
@@ -65,7 +65,7 @@ Requirements for layout scripts:
 
 - Create linked worktrees on `T3_WORKTREE_BRANCH` via `git worktree add` (clones or other branches are rejected).
 - `create` must be idempotent (if re-run when a folder is missing, check out the existing branch). Failed `create` runs roll back created checkouts.
-- `remove` (optional) runs before Astrolabe cleans up and should handle partially missing folders and delete generated files.
+- `remove` (optional) runs before Almagist cleans up and should handle partially missing folders and delete generated files.
 
 Example (`sh`) for a single repo that also initializes submodules:
 
@@ -79,7 +79,7 @@ Example (`sh`) for a single repo that also initializes submodules:
 
 #### Command approval and security
 
-Astrolabe prompts you to approve the exact `create` and `remove` command strings on web/desktop before running them (manage approvals in **Settings → Projects → Worktree layout**; requires `terminal:operate`). Approvals are stored per environment and invalidated if the command string in `t3.json` changes.
+Almagist prompts you to approve the exact `create` and `remove` command strings on web/desktop before running them (manage approvals in **Settings → Projects → Worktree layout**; requires `terminal:operate`). Approvals are stored per environment and invalidated if the command string in `almagist.json` changes.
 
 - Unapproved commands block worktree creation from mobile, scheduled tasks, and agents.
 - Agents can never approve commands and must be in **Full access** to trigger `worktreeLayout` or worktree-creation setup scripts.
@@ -96,4 +96,4 @@ another. When several match, the link is ambiguous until you name the folder, as
 ## Rewind and limits
 
 - **Rewind**: Restores every repository with an earlier snapshot. Plain-folder files outside repositories and repositories with no earlier snapshot keep their current contents (the rewind reports any skipped repos).
-- **Limits**: Git actions run one repository at a time; only the project folder's `t3.json` is read; the Diff pane repository picker and plain-folder base branch field are web/desktop only.
+- **Limits**: Git actions run one repository at a time; only the project folder's `almagist.json` is read; the Diff pane repository picker and plain-folder base branch field are web/desktop only.

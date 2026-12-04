@@ -13,62 +13,65 @@ launch T3 Code and configure providers afterwards.
 On macOS (Apple silicon) and Linux:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/mercurian-labs/astrolabe/main/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/mercurian-labs/almagist/main/scripts/install.sh | sh
 ```
 
-This installs the `astrolabe` binary to `~/.local/bin`. If that folder is not on
+This installs the `almagist` binary to `~/.local/bin`. If that folder is not on
 your `PATH` yet, the installer says so and, for zsh, bash on Linux, and fish,
-prints a command to add it. If an `astrolabe` that the installer or the desktop
+prints a command to add it. If an `almagist` that the installer or the desktop
 app did not create is already there, it leaves that one alone and stops. Set
-`ASTROLABE_CHANNEL=nightly` to install the nightly train, or `ASTROLABE_VERSION`
+`ALMAGIST_CHANNEL=nightly` to install the nightly train, or `ALMAGIST_VERSION`
 to pin an exact version.
 
-| Task                                             | Command                                                                        |
-| ------------------------------------------------ | ------------------------------------------------------------------------------ |
-| Start the server and open the web app            | `astrolabe`                                                                    |
-| Start the server without a browser               | `astrolabe serve`                                                              |
-| Use it from your other devices                   | `astrolabe up` ([details](./remote-access.md))                                 |
-| Keep it running in the background (macOS, Linux) | `astrolabe service install` ([details](./background-service.md))               |
-| Move to the newest release                       | `astrolabe update`                                                             |
-| Reclaim database space                           | `astrolabe doctor` ([details](./background-service.md#reclaim-database-space)) |
-| Remove it again                                  | `astrolabe uninstall`                                                          |
+| Task                                             | Command                                                                       |
+| ------------------------------------------------ | ----------------------------------------------------------------------------- |
+| Start the server and open the web app            | `almagist`                                                                    |
+| Start the server without a browser               | `almagist serve`                                                              |
+| Use it from your other devices                   | `almagist up` ([details](./remote-access.md))                                 |
+| Keep it running in the background (macOS, Linux) | `almagist service install` ([details](./background-service.md))               |
+| Move to the newest release                       | `almagist update`                                                             |
+| Reclaim database space                           | `almagist doctor` ([details](./background-service.md#reclaim-database-space)) |
+| Remove it again                                  | `almagist uninstall`                                                          |
 
-Run `astrolabe help` or `astrolabe --help` for the full reference. To start in a new working
-directory, use an explicit path such as `astrolabe ./my-project`. A bare directory name
+Run `almagist help` or `almagist --help` for the full reference. To start in a new working
+directory, use an explicit path such as `almagist ./my-project`. A bare directory name
 is accepted only if it already exists.
 
-If `astrolabe` or `astrolabe start` reports an already running server, run the `astrolabe pair`
+If `almagist` or `almagist start` reports an already running server, run the `almagist pair`
 command it names and open the pairing URL to connect to that server. Stop it
 before starting a replacement, or use a different `--base-dir` for an
 independent server.
 
-To try Astrolabe once without installing it, run `npx @mercurian/astrolabe@latest`
-instead (needs Node.js for `npx`). It offers to install the `astrolabe` command
+To try Almagist once without installing it, run `npx almagist@latest`
+instead (needs Node.js for `npx`). It offers to install the `almagist` command
 first. If you say no, it asks again at the next minor release, and
-`npx @mercurian/astrolabe install` installs it later. `npx @mercurian/astrolabe`
-always runs the version npm picked, even when an `astrolabe` is installed. On the
-nightly train, run your installed `astrolabe` (for example `astrolabe up`), not
-`npx @mercurian/astrolabe`, which runs the latest stable release.
+`npx almagist install` installs it later. `npx almagist`
+always runs the version npm picked, even when an `almagist` is installed. On the
+nightly train, run your installed `almagist` (for example `almagist up`), not
+`npx almagist`, which runs the latest stable release.
+
+The installer also adds `gist`, a shorter name for `almagist`, unless another `gist` (such as
+GitHub's gist tool) is already in that folder. `npm install -g almagist` installs both names too.
 
 ### Build from source
 
-There is no `astrolabe` executable for Intel Macs or Windows yet (the desktop app runs on Intel
+There is no `almagist` executable for Intel Macs or Windows yet (the desktop app runs on Intel
 Macs). To run a server there, build it from source with `vp`, which provides the Node version it needs
 ([Install vp](../../README.md#install-vp)):
 
 ```bash
-git clone https://github.com/mercurian-labs/astrolabe
-cd astrolabe && vp i && vp run build:desktop
+git clone https://github.com/mercurian-labs/almagist
+cd almagist && vp i && vp run build:desktop
 node apps/server/dist/bin.mjs
 ```
 
-`astrolabe update` and the background service do not apply to a server run this way;
+`almagist update` and the background service do not apply to a server run this way;
 update it with `git pull` and a rebuild.
 
 ## Desktop app
 
-Download it from [astrolabe.sh/download](https://astrolabe.sh/download) or
-[GitHub Releases](https://github.com/mercurian-labs/astrolabe/releases): a `.dmg` for macOS
+Download it from [almagist.app/download](https://almagist.app/download) or
+[GitHub Releases](https://github.com/mercurian-labs/almagist/releases): a `.dmg` for macOS
 (Apple silicon or Intel), and an AppImage or `.deb` for Linux (x64 or arm64). Windows is coming
 later.
 
@@ -80,28 +83,28 @@ architecture with `uname -m`: for `x86_64`, choose a file ending in
 `arm64.deb`.
 
 To launch an AppImage, open a terminal in its download folder. Replace
-`Astrolabe.AppImage` below with the exact filename you downloaded:
+`Almagist.AppImage` below with the exact filename you downloaded:
 
 ```bash
-chmod +x ./Astrolabe.AppImage
-./Astrolabe.AppImage
+chmod +x ./Almagist.AppImage
+./Almagist.AppImage
 ```
 
-On Debian or Ubuntu, install the `.deb` with `sudo apt install ./Astrolabe-*.deb`.
+On Debian or Ubuntu, install the `.deb` with `sudo apt install ./Almagist-*.deb`.
 It updates itself like the other desktop builds and asks for your password to
 install each update. If your desktop has no password prompt, the update fails;
 download the new `.deb` and install it the same way.
 
-### The `astrolabe` command
+### The `almagist` command
 
-The desktop app includes the `astrolabe` command-line tool. A new install sets
+The desktop app includes the `almagist` command-line tool. A new install sets
 it up on first launch; after an update, or any time, choose **Install** next to
-**astrolabe command** in **Settings → About**. On macOS and Linux it adds an
-`astrolabe` link in `~/.local/bin` (or `~/bin`); on Windows it adds the app's
+**almagist command** in **Settings → About**. On macOS and Linux it adds an
+`almagist` link in `~/.local/bin` (or `~/bin`); on Windows it adds the app's
 command folder to your `PATH`. Open a new terminal afterwards. If the folder is
 not on your `PATH`, **Add to PATH** on the Welcome page or in **Settings → About**
 adds one line to your shell's startup file. **Remove** takes it off, and the app
-does not add it again. If you already have another `astrolabe`, it stays as it is.
+does not add it again. If you already have another `almagist`, it stays as it is.
 
 ### Windows Subsystem for Linux
 
@@ -115,11 +118,11 @@ take longer.
 With the desktop app already running on the same machine:
 
 ```bash
-astrolabe app
+almagist app
 ```
 
 This opens a new thread for the current directory, adding the project if needed.
-Pass a path, such as `astrolabe app ../my-project`, to open another directory. It requires
+Pass a path, such as `almagist app ../my-project`, to open another directory. It requires
 the desktop app, so a standalone server or an SSH session is not enough. If the
 command cannot reach the app, start or update the desktop app and try again.
 
@@ -132,7 +135,7 @@ folder paths, so in the web app use **Add project** instead.
 
 ## Mobile app
 
-Astrolabe's mobile app isn't in the App Store or Google Play yet. The phone
+Almagist's mobile app isn't in the App Store or Google Play yet. The phone
 connects to a server on another machine; follow
 [remote access](./remote-access.md) to connect it through remote access or a pairing URL.
 
@@ -157,7 +160,7 @@ computer.
 | Grok Build          | Install [Grok Build CLI](https://x.ai/cli), then run `grok login`.                                                                                        |
 | Kiro                | Install [Kiro CLI](https://kiro.dev/docs/cli/), then run `kiro-cli login`.                                                                                |
 | OpenCode            | Install [OpenCode](https://opencode.ai), then run `opencode auth login`.                                                                                  |
-| Antigravity         | Install and sign in with Google from Astrolabe's provider settings.                                                                                       |
+| Antigravity         | Install and sign in with Google from Almagist's provider settings.                                                                                        |
 | Pi                  | Install [Pi](./providers-pi.md#set-up-pi) with Node.js 22.19 or newer, then run `pi` and `/login`.                                                        |
 | Muse Code           | Install [Muse Code](https://dev.meta.ai/docs/muse-code) on the server, run `muse login`, then enable it in Settings → Providers.                          |
 | fx                  | Install [fx](https://fx.sh) with `curl -fsSL https://fx.sh/setup.sh \| bash`, then run `fx login`.                                                        |
@@ -178,14 +181,14 @@ on the environment's machine. An unlisted version is unverified.
 When a provider CLI is behind its latest release, its provider card shows the
 available version. **Update now** runs the installer that owns the CLI
 (Homebrew, mise, or a global npm, pnpm, Yarn, Bun, Volta, or Vite+ install), or
-the CLI's own update command when Astrolabe cannot tell. Claude, Codex, and
-OpenCode installs Astrolabe cannot identify stay manual: update them through the
-installer you used. Astrolabe runs `mise upgrade`
+the CLI's own update command when Almagist cannot tell. Claude, Codex, and
+OpenCode installs Almagist cannot identify stay manual: update them through the
+installer you used. Almagist runs `mise upgrade`
 only for a tool your mise config requests as `latest` when the provider's binary
 path is a mise shim or under the tool's `installs/<tool>/latest` link; update a
 pinned version, or a path into one version's directory, through mise yourself.
 Update a CLI installed with Nix through Nix.
-Cursor and Antigravity update with Astrolabe. Homebrew and Chocolatey installs
+Cursor and Antigravity update with Almagist. Homebrew and Chocolatey installs
 compare against the version their package manager offers, which can trail the
 npm release; update Claude installed with Chocolatey through Chocolatey.
 
@@ -252,4 +255,4 @@ installation, update checks, and shutdown limits keep their existing behavior.
 - [Remote access](./remote-access.md): connect from another device.
 - [Running in the background](./background-service.md): keep a host available.
 - [Updating T3 Code](./updating.md): update the app and connected servers.
-- [Managed policy](./managed-policy.md): configure Astrolabe for everyone on a machine.
+- [Managed policy](./managed-policy.md): configure Almagist for everyone on a machine.

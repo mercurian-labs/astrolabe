@@ -515,7 +515,7 @@ export const make = Effect.fn("ProviderMaintenanceRunner.make")(function* () {
                   message:
                     targetVersion !== undefined
                       ? "This version is no longer recommended or this installer cannot install a specific version. Refresh provider settings."
-                      : "The latest provider version is incompatible with this Astrolabe release. Review provider settings.",
+                      : "The latest provider version is incompatible with this Almagist release. Review provider settings.",
                 }),
               );
             }
@@ -629,9 +629,9 @@ export const make = Effect.fn("ProviderMaintenanceRunner.make")(function* () {
                 startedAt,
                 finishedAt,
                 message: couldNotVerify
-                  ? "Update command completed, but Astrolabe could not verify the provider version."
+                  ? "Update command completed, but Almagist could not verify the provider version."
                   : stillOutdated
-                    ? "Update command completed, but Astrolabe still detects an outdated provider version."
+                    ? "Update command completed, but Almagist still detects an outdated provider version."
                     : needsOpenCodeServerRestart(verifiedProviders)
                       ? OPENCODE_SERVER_RESTART_MESSAGE
                       : "Provider updated.",

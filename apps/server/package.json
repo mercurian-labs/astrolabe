@@ -4,11 +4,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/mercurian-labs/astrolabe",
+    "url": "https://github.com/mercurian-labs/almagist",
     "directory": "apps/server"
   },
   "bin": {
-    "astrolabe": "./dist/bin.mjs"
+    "almagist": "./dist/bin.mjs"
   },
   "files": [
     "dist"

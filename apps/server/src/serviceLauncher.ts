@@ -77,7 +77,7 @@ interface ManagedChild {
 const runtimePaths = (baseDir: string, version: string) => {
   const versionDir = NodePath.join(baseDir, "runtime", "versions", version);
   // oxlint-disable-next-line t3code/no-global-process-runtime -- Standalone launcher has no Effect runtime.
-  const executableName = process.platform === "win32" ? "astrolabe.exe" : "astrolabe";
+  const executableName = process.platform === "win32" ? "almagist.exe" : "almagist";
   return {
     versionDir,
     entryPath: NodePath.join(versionDir, executableName),
@@ -204,7 +204,7 @@ async function serviceUnitFromEnvironment(
   if (unitName.endsWith(".xml")) {
     const localAppData = env.LOCALAPPDATA?.trim();
     if (!localAppData) return undefined;
-    const path = NodePath.win32.join(localAppData, "astrolabe", unitName);
+    const path = NodePath.win32.join(localAppData, "almagist", unitName);
     const taskName = serviceTaskName(env.USERDOMAIN ?? "", env.USERNAME ?? "");
     return { path, reload: () => registerServiceTask(path, taskName) };
   }
@@ -805,7 +805,7 @@ async function terminateChild(
 
 /** Task Scheduler names are machine-wide, so each Windows account runs its own task. */
 export const serviceTaskName = (domain: string, userName: string) =>
-  `astrolabe-${domain}-${userName}`;
+  `almagist-${domain}-${userName}`;
 
 export const serviceLauncherLockPath = (baseDir: string) =>
   NodePath.join(baseDir, "runtime", SERVICE_LAUNCHER_LOCK_FILE);
@@ -985,7 +985,7 @@ export class Launcher {
       const lock = await tryAcquireSqliteLock(lockPath);
       if (lock !== undefined) return lock;
       if (attempt >= LOCK_ATTEMPTS) {
-        throw new Error("Another Astrolabe service launcher still runs for this Astrolabe home.");
+        throw new Error("Another Almagist service launcher still runs for this Almagist home.");
       }
       await new Promise((resolve) => setTimeout(resolve, LOCK_RETRY_MS));
     }
@@ -1090,7 +1090,7 @@ export class Launcher {
     ]);
     const free = Math.min(...available);
     return free < MIN_SERVICE_START_FREE_BYTES
-      ? `Astrolabe needs at least ${MIN_SERVICE_START_FREE_BYTES} bytes free before starting the server; ${free} bytes available.`
+      ? `Almagist needs at least ${MIN_SERVICE_START_FREE_BYTES} bytes free before starting the server; ${free} bytes available.`
       : undefined;
   }
 
@@ -1219,7 +1219,7 @@ export class Launcher {
     )
       return;
     if (!(await runtimeExists(this.#baseDir, version))) {
-      throw new Error(`Selected astrolabe@${version} runtime is missing or incomplete.`);
+      throw new Error(`Selected almagist@${version} runtime is missing or incomplete.`);
     }
     if (this.#stopping) return;
     const paths = runtimePaths(this.#baseDir, version);
@@ -1443,7 +1443,7 @@ export class Launcher {
       }
     } catch (error) {
       process.stderr.write(
-        `[service-launcher] Could not point ${unit.path} at astrolabe@${version}: ${error instanceof Error ? error.message : String(error)}\n`,
+        `[service-launcher] Could not point ${unit.path} at almagist@${version}: ${error instanceof Error ? error.message : String(error)}\n`,
       );
     }
   }
@@ -1521,7 +1521,7 @@ export class Launcher {
     }
     this.#releaseServing();
     this.#log(
-      "[service-launcher] Another Astrolabe server owns this Astrolabe home. This service starts again once it stops.\n",
+      "[service-launcher] Another Almagist server owns this Almagist home. This service starts again once it stops.\n",
     );
     this.#stateDirFreeProbes = 0;
     // The interval also keeps Node alive: signal listeners alone do not.
@@ -1590,7 +1590,7 @@ export interface LauncherOptions {
 export async function main(options: LauncherOptions = {}): Promise<void> {
   const baseDir = options.baseDir ?? process.env.T3CODE_HOME;
   if (baseDir === undefined || baseDir.trim() === "") {
-    throw new Error("T3CODE_HOME is required by the Astrolabe service launcher.");
+    throw new Error("T3CODE_HOME is required by the Almagist service launcher.");
   }
   const output =
     options.logFile === undefined ? undefined : NodeFS.openSync(options.logFile, "a", 0o600);
@@ -1616,7 +1616,7 @@ export async function main(options: LauncherOptions = {}): Promise<void> {
       if (state === undefined) throw new Error("Service state is invalid or unsupported.");
       if (!(await runtimeExists(baseDir, state.activeVersion))) {
         throw new Error(
-          `Selected astrolabe@${state.activeVersion} runtime is missing or incomplete.`,
+          `Selected almagist@${state.activeVersion} runtime is missing or incomplete.`,
         );
       }
     }

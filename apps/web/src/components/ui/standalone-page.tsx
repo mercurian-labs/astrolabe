@@ -25,7 +25,7 @@ export function StandalonePageHeader({
   return (
     <>
       <div className="flex items-baseline justify-between gap-3 text-muted-foreground">
-        <AstrolabeWordmark small label={gt("Astrolabe")} className="h-4 shrink-0" />
+        <AstrolabeWordmark small label={gt("Almagist")} className="h-4.5 shrink-0" />
         {context ? <span className="text-sm">{context}</span> : null}
       </div>
       <h1 className="mt-6 text-xl leading-tight font-semibold">{title}</h1>

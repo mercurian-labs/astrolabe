@@ -112,11 +112,11 @@ describe("environment release checks", () => {
     );
   });
 
-  it("asks no one while Astrolabe has no release repository", async () => {
+  it("asks no one while Almagist has no release repository", async () => {
     const fetch = vi.fn();
     vi.stubGlobal("fetch", fetch);
     await expect(findEnvironmentUpdate("1.0.0", signal, null)).rejects.toThrow(
-      "Astrolabe publishes no releases to check yet.",
+      "Almagist publishes no releases to check yet.",
     );
     expect(fetch).not.toHaveBeenCalled();
   });

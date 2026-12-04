@@ -585,9 +585,9 @@ it.layer(NodeServices.layer)("dev-runner", (it) => {
         assert.equal(yield* homeFor("~someone/t3-dev"), path.resolve("~someone/t3-dev"));
         assert.equal(yield* homeFor("relative/t3-dev"), path.resolve("relative/t3-dev"));
         assert.equal(yield* homeFor("/tmp/t3-dev"), path.resolve("/tmp/t3-dev"));
-        // An explicit ~/.astrolabe would put state in the live userdata; leaving it implicit selects ~/.astrolabe/dev.
-        assert.equal(yield* homeFor("~/.astrolabe"), undefined);
-        assert.equal(yield* homeFor("/home/dev/.astrolabe/"), undefined);
+        // An explicit ~/.almagist would put state in the live userdata; leaving it implicit selects ~/.almagist/dev.
+        assert.equal(yield* homeFor("~/.almagist"), undefined);
+        assert.equal(yield* homeFor("/home/dev/.almagist/"), undefined);
       }),
     );
 

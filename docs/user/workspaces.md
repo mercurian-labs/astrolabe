@@ -2,9 +2,9 @@
 
 A workspace holds the people you work with; teams inside it hold the work you
 share. Your own threads need neither: they stay on your computers until you
-publish them. Workspaces need an Astrolabe account.
+publish them. Workspaces need an Almagist account.
 
-> **Not available yet.** Astrolabe sign-in isn't live, so current builds don't
+> **Not available yet.** Almagist sign-in isn't live, so current builds don't
 > show Workspaces.
 
 ## Start or join one

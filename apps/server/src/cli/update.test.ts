@@ -75,7 +75,7 @@ it.effect("authenticates each release page until the requested channel is found"
   }),
 );
 
-it.effect("asks no one for releases while Astrolabe has no release repository", () =>
+it.effect("asks no one for releases while Almagist has no release repository", () =>
   Effect.gen(function* () {
     const httpClient = HttpClient.make((request) =>
       Effect.die(new Error(`Unexpected release request: ${request.url}`)),
@@ -85,7 +85,7 @@ it.effect("asks no one for releases while Astrolabe has no release repository", 
       Effect.provideService(HttpClient.HttpClient, httpClient),
       Effect.flip,
     );
-    assert.equal(error.message, "Astrolabe publishes no releases to update from yet.");
+    assert.equal(error.message, "Almagist publishes no releases to update from yet.");
   }),
 );
 
@@ -172,7 +172,7 @@ it.layer(NodeServices.layer)("t3 update under a managed policy", (it) => {
   it.effect("refuses to update when updates are off", () =>
     Effect.gen(function* () {
       const error = yield* runWithPolicy({ mode: "off" });
-      assert.equal(error.message, "Example Corp manages Astrolabe updates.");
+      assert.equal(error.message, "Example Corp manages Almagist updates.");
     }),
   );
 
@@ -189,7 +189,7 @@ it.layer(NodeServices.layer)("t3 update under a managed policy", (it) => {
       for (const error of [byChannel, byVersion]) {
         assert.equal(
           error.message,
-          "Example Corp manages Astrolabe updates. Only stable releases can be installed.",
+          "Example Corp manages Almagist updates. Only stable releases can be installed.",
         );
       }
     }),
@@ -220,9 +220,9 @@ it.layer(NodeServices.layer)("t3 update launcher", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
-      const oldExe = path.join(root, "runtime/versions/1.0.0/astrolabe");
-      const newExe = path.join(root, "runtime/versions/2.0.0/astrolabe");
-      const launcher = path.join(root, "bin/astrolabe");
+      const oldExe = path.join(root, "runtime/versions/1.0.0/almagist");
+      const newExe = path.join(root, "runtime/versions/2.0.0/almagist");
+      const launcher = path.join(root, "bin/almagist");
       for (const file of [oldExe, newExe]) {
         yield* fs.makeDirectory(path.dirname(file), { recursive: true });
         yield* fs.writeFileString(file, "");
@@ -250,9 +250,9 @@ it.layer(NodeServices.layer)("t3 update launcher", (it) => {
       const root = yield* fs.makeTempDirectoryScoped();
       const baseDir = path.join(root, "home");
       const runtimeDir = path.join(baseDir, "runtime");
-      const launcher = path.join(root, "custom bin", "astrolabe.cmd");
-      const launchedAs = path.join(runtimeDir, "versions", "1.0.0", "astrolabe.exe");
-      const targetEntryPath = path.join(runtimeDir, "versions", "2.0.0", "astrolabe.exe");
+      const launcher = path.join(root, "custom bin", "almagist.cmd");
+      const launchedAs = path.join(runtimeDir, "versions", "1.0.0", "almagist.exe");
+      const targetEntryPath = path.join(runtimeDir, "versions", "2.0.0", "almagist.exe");
       yield* fs.makeDirectory(runtimeDir, { recursive: true });
       yield* fs.makeDirectory(path.dirname(launcher), { recursive: true });
       yield* fs.writeFileString(launcher, `@echo off\r\n"${launchedAs}" %*`);
@@ -281,16 +281,15 @@ it.layer(NodeServices.layer)("t3 update launcher", (it) => {
         );
         // A quote and a space in the home path exercise the script's quoting.
         const home = path.join(root, "it's home");
-        const entry = (version: string) =>
-          path.join(home, "runtime/versions", version, "astrolabe");
+        const entry = (version: string) => path.join(home, "runtime/versions", version, "almagist");
         for (const version of ["1.0.0", "2.0.0"]) {
           yield* fs.makeDirectory(path.dirname(entry(version)), { recursive: true });
           yield* fs.writeFileString(entry(version), '#!/bin/sh\nprintf \'[%s]\\n\' "$0" "$@"\n', {
             mode: 0o755,
           });
         }
-        const launcher = path.join(root, "bin/astrolabe");
-        const alias = path.join(root, "alias/astrolabe");
+        const launcher = path.join(root, "bin/almagist");
+        const alias = path.join(root, "alias/almagist");
         yield* fs.makeDirectory(path.dirname(launcher), { recursive: true });
         yield* fs.makeDirectory(path.dirname(alias), { recursive: true });
         yield* fs.writeFileString(launcher, posixLauncherScript(entry("1.0.0")), { mode: 0o755 });
@@ -316,7 +315,7 @@ it.layer(NodeServices.layer)("t3 update launcher", (it) => {
 
         // Like the shell, a relative PATH entry resolves from the working directory, and a
         // script nobody can execute is passed over.
-        const unrunnable = path.join(root, "unrunnable/astrolabe");
+        const unrunnable = path.join(root, "unrunnable/almagist");
         yield* fs.makeDirectory(path.dirname(unrunnable), { recursive: true });
         yield* fs.writeFileString(unrunnable, posixLauncherScript(entry("2.0.0")), { mode: 0o644 });
         yield* fs.writeFileString(launcher, posixLauncherScript(entry("2.0.0")), { mode: 0o755 });
@@ -359,7 +358,7 @@ it.layer(NodeServices.layer)("t3 update launcher", (it) => {
       for (const version of ["1.0.0", "2.0.0"]) {
         const directory = path.join(root, "runtime/versions", version);
         yield* fs.makeDirectory(directory, { recursive: true });
-        yield* fs.writeFileString(path.join(directory, "astrolabe"), "");
+        yield* fs.writeFileString(path.join(directory, "almagist"), "");
         yield* fs.writeFileString(path.join(directory, ".install-complete"), `${version}\n`);
         yield* fs.utimes(path.join(directory, ".install-complete"), 0, 0);
       }
@@ -367,14 +366,14 @@ it.layer(NodeServices.layer)("t3 update launcher", (it) => {
         yield* fs.writeFileString(path.join(root, "runtime/launchers"), recorded);
       }
       // A launcher in the T3 home itself, which neither PATH nor the default bin dir reaches.
-      const launcher = path.join(root, "astrolabe");
-      yield* fs.symlink(path.join(root, "runtime/versions/1.0.0/astrolabe"), launcher);
+      const launcher = path.join(root, "almagist");
+      yield* fs.symlink(path.join(root, "runtime/versions/1.0.0/almagist"), launcher);
 
       const launchersFile = path.join(root, "runtime/launchers");
       yield* repointLauncher({
         launchedAs: launcher,
         baseDir: root,
-        targetEntryPath: path.join(root, "runtime/versions/2.0.0/astrolabe"),
+        targetEntryPath: path.join(root, "runtime/versions/2.0.0/almagist"),
       }).pipe(
         Effect.provideService(FileSystem.FileSystem, {
           ...fs,
@@ -401,7 +400,7 @@ it.layer(NodeServices.layer)("t3 update launcher", (it) => {
       assert.deepStrictEqual(removed, ["1.0.0"]);
       assert.equal(
         yield* readPosixLauncherTarget(launcher),
-        path.join(root, "runtime/versions/2.0.0/astrolabe"),
+        path.join(root, "runtime/versions/2.0.0/almagist"),
       );
     }).pipe(Effect.provideService(HostProcess.Platform, "linux")),
   );
@@ -410,9 +409,9 @@ it.layer(NodeServices.layer)("t3 update launcher", (it) => {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
-    const oldExe = path.join(root, "runtime/versions/1.0.0/astrolabe");
-    const newExe = path.join(root, "runtime/versions/2.0.0/astrolabe");
-    const launcher = path.join(root, "astrolabe");
+    const oldExe = path.join(root, "runtime/versions/1.0.0/almagist");
+    const newExe = path.join(root, "runtime/versions/2.0.0/almagist");
+    const launcher = path.join(root, "almagist");
     for (const file of [oldExe, newExe]) {
       yield* fs.makeDirectory(path.dirname(file), { recursive: true });
       yield* fs.writeFileString(file, "");
@@ -496,12 +495,12 @@ it.layer(NodeServices.layer)("t3 update launcher", (it) => {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
-      const newExe = path.join(root, "runtime/versions/2.0.0/astrolabe");
-      const copy = path.join(root, "copy/astrolabe");
-      const foreign = path.join(root, "foreign/astrolabe");
-      const elsewhere = path.join(root, "elsewhere/astrolabe");
-      const otherHome = path.join(root, "other/runtime/versions/1.0.0/astrolabe");
-      const otherLauncher = path.join(root, "other/bin/astrolabe");
+      const newExe = path.join(root, "runtime/versions/2.0.0/almagist");
+      const copy = path.join(root, "copy/almagist");
+      const foreign = path.join(root, "foreign/almagist");
+      const elsewhere = path.join(root, "elsewhere/almagist");
+      const otherHome = path.join(root, "other/runtime/versions/1.0.0/almagist");
+      const otherLauncher = path.join(root, "other/bin/almagist");
       for (const file of [newExe, copy, elsewhere, otherHome]) {
         yield* fs.makeDirectory(path.dirname(file), { recursive: true });
         yield* fs.writeFileString(file, "");
@@ -530,24 +529,24 @@ it.layer(NodeServices.layer)("t3 update launcher", (it) => {
       const path = yield* Path.Path;
       const delimiter = (yield* HostProcess.Platform) === "win32" ? ";" : ":";
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-update-" });
-      const launcher = path.join(root, "bin/astrolabe");
+      const launcher = path.join(root, "bin/almagist");
       yield* fs.makeDirectory(path.dirname(launcher), { recursive: true });
       yield* fs.writeFileString(launcher, "", { mode: 0o755 });
 
       const bare = yield* resolveLauncherPath.pipe(
-        Effect.provideService(HostProcess.InvokedAs, "astrolabe"),
+        Effect.provideService(HostProcess.InvokedAs, "almagist"),
         Effect.provideService(HostProcess.Environment, {
           PATH: [path.join(root, "missing"), path.join(root, "bin")].join(delimiter),
         }),
         Effect.provideService(HostProcess.WorkingDirectory, root),
       );
       const relative = yield* resolveLauncherPath.pipe(
-        Effect.provideService(HostProcess.InvokedAs, "./bin/astrolabe"),
+        Effect.provideService(HostProcess.InvokedAs, "./bin/almagist"),
         Effect.provideService(HostProcess.Environment, { PATH: "" }),
         Effect.provideService(HostProcess.WorkingDirectory, root),
       );
       const absent = yield* resolveLauncherPath.pipe(
-        Effect.provideService(HostProcess.InvokedAs, "astrolabe"),
+        Effect.provideService(HostProcess.InvokedAs, "almagist"),
         Effect.provideService(HostProcess.Environment, { PATH: path.join(root, "missing") }),
         Effect.provideService(HostProcess.WorkingDirectory, root),
       );
@@ -650,7 +649,7 @@ it.layer(NodeServices.layer)("t3 update with a background service", (it) => {
 
       assert.include(
         output,
-        `Background service still running the version before ${version}. Run \`astrolabe service restart\` when you are ready to switch it to ${version}.`,
+        `Background service still running the version before ${version}. Run \`almagist service restart\` when you are ready to switch it to ${version}.`,
       );
     }).pipe(
       Effect.provideService(HostProcess.Platform, "linux"),
@@ -671,7 +670,7 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
     stderrInvalidUtf8: false,
   });
   const blockedReason =
-    "This database has migrations that astrolabe@0.1.8 does not know: 79_example.";
+    "This database has migrations that almagist@0.1.8 does not know: 79_example.";
 
   it.effect.each([
     {
@@ -698,7 +697,7 @@ it.layer(NodeServices.layer)("t3 update checks the database before switching", (
       launcherProtocol: 3,
       preflight: preflightOutput("", 1),
       failure:
-        "astrolabe@0.1.8 could not confirm it supports this database (its check exited with code 1), so astrolabe did not switch to it.",
+        "almagist@0.1.8 could not confirm it supports this database (its check exited with code 1), so almagist did not switch to it.",
     },
     {
       // Newer builds keep accepting the current launcher protocol, which may drop 3.

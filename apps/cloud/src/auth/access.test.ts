@@ -142,19 +142,19 @@ describe("cross-origin calls", () => {
       new Request(`${ORIGIN}/api/auth/device/code`, {
         method: "POST",
         headers: { "content-type": "application/json", origin: lan },
-        body: JSON.stringify({ client_id: "astrolabe-web:192.168.1.5:3773" }),
+        body: JSON.stringify({ client_id: "almagist-web:192.168.1.5:3773" }),
       }),
     );
     expect(response.status).toBe(200);
   });
 
-  it("accepts device sign-in from every Astrolabe client", async () => {
+  it("accepts device sign-in from every Almagist client", async () => {
     const app = makeAuth();
     for (const client_id of [
-      "astrolabe-cli",
-      "astrolabe-desktop",
-      "astrolabe-mobile",
-      "astrolabe-web:192.168.1.20:3773",
+      "almagist-cli",
+      "almagist-desktop",
+      "almagist-mobile",
+      "almagist-web:192.168.1.20:3773",
     ]) {
       const response = await app.auth.handler(
         new Request(`${ORIGIN}/api/auth/device/code`, {

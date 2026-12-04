@@ -142,7 +142,7 @@ function viewOf(item: CanvasItem): {
 }
 
 /**
- * The canvas an item draws: a `canvas` item, or a finished `astrolabe_canvas_show` call that
+ * The canvas an item draws: a `canvas` item, or a finished `almagist_canvas_show` call that
  * recorded none. `null` for a call whose canvas item draws it instead, which shows nothing itself;
  * undefined for any other item.
  */

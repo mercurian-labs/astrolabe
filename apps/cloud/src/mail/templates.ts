@@ -1,6 +1,6 @@
 import type { Mail } from "./Mailer.ts";
 
-const signature = "\n\nIf you didn't ask for this, you can ignore this email.\n\nAstrolabe";
+const signature = "\n\nIf you didn't ask for this, you can ignore this email.\n\nAlmagist";
 
 export type CodePurpose =
   | "sign-in"
@@ -10,11 +10,11 @@ export type CodePurpose =
   | "two-factor";
 
 const codeSubjects: Record<CodePurpose, string> = {
-  "sign-in": "is your Astrolabe sign-in code",
-  "email-verification": "is your Astrolabe verification code",
-  "forget-password": "is your Astrolabe password reset code",
-  "change-email": "is your code to change your Astrolabe email",
-  "two-factor": "is your Astrolabe sign-in code",
+  "sign-in": "is your Almagist sign-in code",
+  "email-verification": "is your Almagist verification code",
+  "forget-password": "is your Almagist password reset code",
+  "change-email": "is your code to change your Almagist email",
+  "two-factor": "is your Almagist sign-in code",
 };
 
 /** A one-time code. The code leads the subject so it shows in notification previews. */
@@ -31,12 +31,12 @@ export const invitationMail = (input: {
   readonly url: string;
 }): Mail => ({
   to: input.to,
-  subject: `${input.inviterName} invited you to ${input.organizationName} on Astrolabe`,
-  text: `${input.inviterName} invited you to join ${input.organizationName} on Astrolabe.\n\nAccept the invitation: ${input.url}${signature}`,
+  subject: `${input.inviterName} invited you to ${input.organizationName} on Almagist`,
+  text: `${input.inviterName} invited you to join ${input.organizationName} on Almagist.\n\nAccept the invitation: ${input.url}${signature}`,
 });
 
 export const approvedMail = (to: string, signInUrl: string): Mail => ({
   to,
-  subject: "You're in: your Astrolabe account is ready",
-  text: `You're off the waitlist. Sign in to start: ${signInUrl}\n\nAstrolabe`,
+  subject: "You're in: your Almagist account is ready",
+  text: `You're off the waitlist. Sign in to start: ${signInUrl}\n\nAlmagist`,
 });

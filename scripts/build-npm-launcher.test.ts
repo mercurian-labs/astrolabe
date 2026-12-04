@@ -64,8 +64,8 @@ exit 7
   yield* fs.makeDirectory(path.join(root, "release", stem, "node_modules/native"), {
     recursive: true,
   });
-  yield* fs.writeFileString(path.join(root, "release", stem, "astrolabe"), executable);
-  yield* fs.chmod(path.join(root, "release", stem, "astrolabe"), 0o755);
+  yield* fs.writeFileString(path.join(root, "release", stem, "almagist"), executable);
+  yield* fs.chmod(path.join(root, "release", stem, "almagist"), 0o755);
   const tar = yield* run("tar", ["-czf", archiveName, stem], {
     cwd: path.join(root, "release"),
     env: { PATH: (yield* HostProcess.Environment).PATH },
@@ -131,16 +131,19 @@ it.layer(NodeServices.layer)("build-npm-launcher", (it) => {
         const manifest = yield* decodeManifest(
           yield* fs.readFileString(path.join(output.packageDir, "package.json")),
         );
-        assert.equal(manifest.name, "@mercurian/astrolabe");
+        assert.equal(manifest.name, "almagist");
         assert.equal(manifest.version, VERSION);
-        assert.deepStrictEqual(manifest.bin, { astrolabe: "./bin/astrolabe.mjs" });
+        assert.deepStrictEqual(manifest.bin, {
+          almagist: "./bin/almagist.mjs",
+          gist: "./bin/almagist.mjs",
+        });
         // Downloads come from Astrolabe's releases, and npm provenance only accepts a
         // package whose repository is the one whose workflow publishes it.
-        assert.deepStrictEqual(manifest.astrolabe, {
-          releaseRepository: "mercurian-labs/astrolabe",
+        assert.deepStrictEqual(manifest.almagist, {
+          releaseRepository: "mercurian-labs/almagist",
         });
         assert.deepInclude(manifest.repository, {
-          url: "https://github.com/mercurian-labs/astrolabe",
+          url: "https://github.com/mercurian-labs/almagist",
         });
         assert.isUndefined(manifest.dependencies);
         assert.isUndefined(manifest.optionalDependencies);
@@ -159,16 +162,16 @@ it.layer(NodeServices.layer)("build-npm-launcher", (it) => {
         // regression: #32897
         release.failNextRequests(504, 524);
         const home = path.join(root, "home");
-        // People set ASTROLABE_*; a home inherited from a T3 Code shell is ignored.
+        // People set ALMAGIST_*; a home inherited from a T3 Code shell is ignored.
         const t3codeHome = path.join(root, "t3code-home");
         const env = {
           PATH: (yield* HostProcess.Environment).PATH,
           T3CODE_HOME: t3codeHome,
-          ASTROLABE_HOME: home,
-          ASTROLABE_TEST_CALLS: path.join(root, "calls"),
-          ASTROLABE_RELEASE_BASE_URL: release.baseUrl,
+          ALMAGIST_HOME: home,
+          ALMAGIST_TEST_CALLS: path.join(root, "calls"),
+          ALMAGIST_RELEASE_BASE_URL: release.baseUrl,
         };
-        const launcher = path.join(packageDir, "bin/astrolabe.mjs");
+        const launcher = path.join(packageDir, "bin/almagist.mjs");
         const first = yield* run(process.execPath, [launcher, "serve", "a b"], {
           cwd: root,
           env,
@@ -176,7 +179,7 @@ it.layer(NodeServices.layer)("build-npm-launcher", (it) => {
         assert.equal(first.stdout.trim(), `stub serve a b launcher=${launcher}`, first.stderr);
         assert.equal(first.exitCode, 7);
         assert.deepStrictEqual(
-          (yield* fs.readFileString(env.ASTROLABE_TEST_CALLS)).trim().split("\n"),
+          (yield* fs.readFileString(env.ALMAGIST_TEST_CALLS)).trim().split("\n"),
           ["--version|", `serve a b|${launcher}`],
         );
         const versionDir = path.join(home, "runtime/versions", VERSION);
@@ -196,14 +199,11 @@ it.layer(NodeServices.layer)("build-npm-launcher", (it) => {
         assert.equal(second.exitCode, 0);
         assert.equal(release.requests.length, requestsAfterFirst);
         assert.deepStrictEqual(
-          (yield* fs.readFileString(env.ASTROLABE_TEST_CALLS)).trim().split("\n"),
+          (yield* fs.readFileString(env.ALMAGIST_TEST_CALLS)).trim().split("\n"),
           ["--version|", `serve a b|${launcher}`, `--version|${launcher}`],
         );
 
-        yield* fs.writeFileString(
-          path.join(versionDir, "astrolabe"),
-          "#!/t3-test-missing-loader\n",
-        );
+        yield* fs.writeFileString(path.join(versionDir, "almagist"), "#!/t3-test-missing-loader\n");
         for (const _attempt of [1, 2]) {
           const cached = yield* run(process.execPath, [launcher, "serve"], { cwd: root, env });
           assert.equal(cached.exitCode, 1, cached.stderr);
@@ -215,7 +215,7 @@ it.layer(NodeServices.layer)("build-npm-launcher", (it) => {
           );
         }
 
-        const ipcServer = path.join(home, "runtime/versions", VERSION, "astrolabe");
+        const ipcServer = path.join(home, "runtime/versions", VERSION, "almagist");
         yield* fs.writeFileString(
           ipcServer,
           `#!${process.execPath}\nprocess.on("SIGTERM", () => process.exit(23));\nprocess.on("message", (m) => process.send({ reply: m }));\nprocess.send({ args: process.argv.slice(2) });\n`,
@@ -240,7 +240,7 @@ it.layer(NodeServices.layer)("build-npm-launcher", (it) => {
         const raceHome = path.join(root, "race-home");
         const launch = run(process.execPath, [launcher, "--version"], {
           cwd: root,
-          env: { ...env, ASTROLABE_HOME: raceHome },
+          env: { ...env, ALMAGIST_HOME: raceHome },
         });
         const [one, two] = yield* Effect.all([launch, launch], { concurrency: "unbounded" });
         assert.equal(one.exitCode, 0, one.stderr);
@@ -255,13 +255,13 @@ it.layer(NodeServices.layer)("build-npm-launcher", (it) => {
         const staleDir = path.join(staleHome, "runtime/versions", VERSION);
         const peerDir = path.join(root, "peer-runtime");
         yield* fs.makeDirectory(staleDir, { recursive: true });
-        yield* fs.writeFileString(path.join(staleDir, "astrolabe"), "");
+        yield* fs.writeFileString(path.join(staleDir, "almagist"), "");
         yield* fs.makeDirectory(peerDir);
         yield* fs.writeFileString(
-          path.join(peerDir, "astrolabe"),
+          path.join(peerDir, "almagist"),
           '#!/bin/sh\necho "peer $*"\nexit 7\n',
         );
-        yield* fs.chmod(path.join(peerDir, "astrolabe"), 0o755);
+        yield* fs.chmod(path.join(peerDir, "almagist"), 0o755);
         yield* fs.writeFileString(path.join(peerDir, ".install-complete"), `${VERSION}\n`);
         yield* fs.writeFileString(path.join(peerDir, "sidecar"), "peer sidecar");
         const peerChecks = path.join(root, "peer-checks.txt");
@@ -276,7 +276,7 @@ const { readFileSync, renameSync, rmSync } = fs;
 let checking = false;
 let published = false;
 const checkPeer = () => {
-  const child = spawnSync(dir + "/astrolabe", ["--version"], { encoding: "utf8" });
+  const child = spawnSync(dir + "/almagist", ["--version"], { encoding: "utf8" });
   let sidecar;
   try {
     sidecar = readFileSync(dir + "/sidecar", "utf8");
@@ -321,7 +321,7 @@ fs.readFileSync = (file, ...rest) => {
         const recovered = yield* run(
           process.execPath,
           ["--import", peerHook, launcher, "--version"],
-          { cwd: root, env: { ...env, ASTROLABE_HOME: staleHome } },
+          { cwd: root, env: { ...env, ALMAGIST_HOME: staleHome } },
         );
         const checks = (yield* fs.readFileString(peerChecks)).trim().split("\n");
         assert.isAtLeast(checks.length, 2);
@@ -337,21 +337,21 @@ fs.readFileSync = (file, ...rest) => {
         const staleOnlyHome = path.join(root, "stale-only-home");
         const staleOnlyDir = path.join(staleOnlyHome, "runtime/versions", VERSION);
         yield* fs.makeDirectory(staleOnlyDir, { recursive: true });
-        yield* fs.writeFileString(path.join(staleOnlyDir, "astrolabe"), "incomplete");
+        yield* fs.writeFileString(path.join(staleOnlyDir, "almagist"), "incomplete");
         yield* fs.makeDirectory(`${staleOnlyDir}.lock`);
         const locked = yield* run(process.execPath, [launcher, "--version"], {
           cwd: root,
-          env: { ...env, ASTROLABE_HOME: staleOnlyHome },
+          env: { ...env, ALMAGIST_HOME: staleOnlyHome },
         });
         assert.equal(locked.exitCode, 1);
         assert.include(locked.stderr, `delete ${staleOnlyDir}.lock`);
-        assert.equal(yield* fs.readFileString(path.join(staleOnlyDir, "astrolabe")), "incomplete");
+        assert.equal(yield* fs.readFileString(path.join(staleOnlyDir, "almagist")), "incomplete");
 
         // Without a peer, the stale folder is replaced by our own download.
         yield* fs.remove(`${staleOnlyDir}.lock`, { recursive: true });
         const replaced = yield* run(process.execPath, [launcher, "--version"], {
           cwd: root,
-          env: { ...env, ASTROLABE_HOME: staleOnlyHome },
+          env: { ...env, ALMAGIST_HOME: staleOnlyHome },
         });
         assert.equal(replaced.stdout.trim(), VERSION, replaced.stderr);
         assert.equal(replaced.exitCode, 0);
@@ -363,7 +363,7 @@ fs.readFileSync = (file, ...rest) => {
         release.corruptChecksum();
         const corrupt = yield* run(process.execPath, [launcher, "--version"], {
           cwd: root,
-          env: { ...env, ASTROLABE_HOME: path.join(root, "other-home") },
+          env: { ...env, ALMAGIST_HOME: path.join(root, "other-home") },
         });
         assert.equal(corrupt.exitCode, 1);
         assert.include(corrupt.stderr, "checksum mismatch");
@@ -377,7 +377,7 @@ fs.readFileSync = (file, ...rest) => {
   // Once CLI_RELEASE_REPOSITORY is set, the launcher downloads from it instead.
   it.effect.skipIf(
     HostProcess.Platform.defaultValue() === "win32" || CLI_RELEASE_REPOSITORY !== null,
-  )("downloads nothing while Astrolabe publishes no releases and no mirror is set", () =>
+  )("downloads nothing while Almagist publishes no releases and no mirror is set", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
@@ -389,16 +389,16 @@ fs.readFileSync = (file, ...rest) => {
       const manifest = yield* decodeManifest(
         yield* fs.readFileString(path.join(output.packageDir, "package.json")),
       );
-      assert.isUndefined(manifest.astrolabe);
+      assert.isUndefined(manifest.almagist);
 
       const home = path.join(root, "home");
       const result = yield* run(
         process.execPath,
-        [path.join(output.packageDir, "bin/astrolabe.mjs"), "--version"],
-        { cwd: root, env: { PATH: (yield* HostProcess.Environment).PATH, ASTROLABE_HOME: home } },
+        [path.join(output.packageDir, "bin/almagist.mjs"), "--version"],
+        { cwd: root, env: { PATH: (yield* HostProcess.Environment).PATH, ALMAGIST_HOME: home } },
       );
       assert.equal(result.exitCode, 1);
-      assert.include(result.stderr, "Astrolabe publishes no release of 1.2.3 to download yet.");
+      assert.include(result.stderr, "Almagist publishes no release of 1.2.3 to download yet.");
       assert.isFalse(yield* fs.exists(home));
     }),
   );
@@ -436,12 +436,12 @@ syncBuiltinESMExports();
           );
           const env = {
             PATH: (yield* HostProcess.Environment).PATH,
-            ASTROLABE_HOME: home,
-            ASTROLABE_RELEASE_BASE_URL: release.baseUrl,
-            ASTROLABE_TEST_READY: path.join(root, "probe-ready"),
-            ASTROLABE_TEST_TERM: path.join(root, "probe-term"),
+            ALMAGIST_HOME: home,
+            ALMAGIST_RELEASE_BASE_URL: release.baseUrl,
+            ALMAGIST_TEST_READY: path.join(root, "probe-ready"),
+            ALMAGIST_TEST_TERM: path.join(root, "probe-term"),
           };
-          const launcher = path.join(output.packageDir, "bin/astrolabe.mjs");
+          const launcher = path.join(output.packageDir, "bin/almagist.mjs");
           const failed = yield* run(
             process.execPath,
             ["--import", probeTimeoutHook, launcher, "serve"],
@@ -454,8 +454,8 @@ syncBuiltinESMExports();
             assert.include(failed.stderr, "runtime loader failed");
           }
           if (executable.includes("trap")) {
-            assert.isTrue(yield* fs.exists(env.ASTROLABE_TEST_READY));
-            assert.isFalse(yield* fs.exists(env.ASTROLABE_TEST_TERM));
+            assert.isTrue(yield* fs.exists(env.ALMAGIST_TEST_READY));
+            assert.isFalse(yield* fs.exists(env.ALMAGIST_TEST_TERM));
           }
           if ((yield* HostProcess.Platform) === "linux") {
             assert.include(failed.stderr, "glibc");
@@ -496,7 +496,7 @@ syncBuiltinESMExports();
         const orphaned = "provider outlived the runtime by 30s";
         const provider = `process.on("SIGTERM", () => {}); setTimeout(() => { console.log(${JSON.stringify(orphaned)}); process.exit(0); }, 30_000);`;
         yield* fs.writeFileString(
-          path.join(versionDir, "astrolabe"),
+          path.join(versionDir, "almagist"),
           `#!${process.execPath}
 const provider = require("node:child_process").spawn(process.execPath, ["-e", ${JSON.stringify(provider)}], { stdio: "inherit" });
 process.on("SIGTERM", () => setTimeout(() => { console.log(${JSON.stringify(stuck)}); process.exit(0); }, 30_000));
@@ -504,12 +504,12 @@ setInterval(() => {}, 1 << 30);
 console.log(process.pid, provider.pid);
 `,
         );
-        yield* fs.chmod(path.join(versionDir, "astrolabe"), 0o755);
+        yield* fs.chmod(path.join(versionDir, "almagist"), 0o755);
 
         const launcher = NodeChildProcess.spawn(
           process.execPath,
-          [path.join(installed, "package/bin/astrolabe.mjs"), "serve"],
-          { cwd: root, env: { PATH: hostPath, ASTROLABE_HOME: home }, stdio: "pipe" },
+          [path.join(installed, "package/bin/almagist.mjs"), "serve"],
+          { cwd: root, env: { PATH: hostPath, ALMAGIST_HOME: home }, stdio: "pipe" },
         );
         let pids: Array<number> = [];
         yield* Effect.addFinalizer(() =>

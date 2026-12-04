@@ -347,7 +347,7 @@ export const AntigravityDriver: ProviderDriver<
               : new ProviderSetupError({
                   instanceId,
                   operation: "runtime",
-                  detail: `Antigravity ${version} only serves allowlisted editors, not Astrolabe. ${action} to ${OPEN_MODEL_ACCESS_RELEASE.join(".")} or newer, then retry.`,
+                  detail: `Antigravity ${version} only serves allowlisted editors, not Almagist. ${action} to ${OPEN_MODEL_ACCESS_RELEASE.join(".")} or newer, then retry.`,
                 })));
         if (refused) {
           return yield* new AcpErrors.AcpTransportError({ detail: refused.detail, cause: refused });

@@ -77,7 +77,7 @@ export async function findEnvironmentUpdate(
 ) {
   const releasesPage = cliReleasesPageUrl(repository);
   if (releasesPage === null) {
-    throw new Error("Astrolabe publishes no releases to check yet.");
+    throw new Error("Almagist publishes no releases to check yet.");
   }
   const channel = cliReleaseChannelOf(currentVersion);
   // Public release pages avoid the anonymous API quota shared by devices on the same network.

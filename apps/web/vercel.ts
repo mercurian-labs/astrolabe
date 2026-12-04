@@ -1,6 +1,6 @@
 import { routes, type VercelConfig } from "@vercel/config/v1";
 
-// Labelled PR previews only (.github/workflows/web-preview.yml). app.astrolabe.sh is a Cloudflare
+// Labelled PR previews only (.github/workflows/web-preview.yml). web.almagist.app is a Cloudflare
 // Worker (wrangler.jsonc).
 export const config: VercelConfig = {
   buildCommand:

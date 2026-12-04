@@ -222,7 +222,7 @@ describe("createManagedRelayQueryManager", () => {
       yield* TestClock.adjust("12 seconds");
 
       expect((yield* Fiber.join(readFiber)).message).toBe(
-        "Timed out obtaining your Astrolabe session token.",
+        "Timed out obtaining your Almagist session token.",
       );
       expect(readClerkToken).toHaveBeenCalledTimes(3);
     }),

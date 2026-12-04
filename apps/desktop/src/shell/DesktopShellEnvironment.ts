@@ -126,10 +126,10 @@ const LOGIN_SHELL_ENV_NAMES = [
   "DO_NOT_TRACK",
   "T3CODE_FEATURE_FLAGS",
   "T3CODE_RELEASE_BASE_URL",
-  // Astrolabe: a profile sets these; they override the T3CODE_ names above, as applyAstrolabeEnv does.
-  "ASTROLABE_TELEMETRY_ENABLED",
-  "ASTROLABE_FEATURE_FLAGS",
-  "ASTROLABE_RELEASE_BASE_URL",
+  // Almagist: a profile sets these; they override the T3CODE_ names above, as applyAstrolabeEnv does.
+  "ALMAGIST_TELEMETRY_ENABLED",
+  "ALMAGIST_FEATURE_FLAGS",
+  "ALMAGIST_RELEASE_BASE_URL",
   "__MISE_DIFF",
   "JAVA_HOME",
   "PNPM_HOME",
@@ -525,8 +525,8 @@ const installPosixEnvironment = Effect.fn("desktop.shellEnvironment.installPosix
     }
 
     for (const name of ["TELEMETRY_ENABLED", "FEATURE_FLAGS", "RELEASE_BASE_URL"] as const) {
-      const value = shellEnvironment[`ASTROLABE_${name}`];
-      delete shellEnvironment[`ASTROLABE_${name}`];
+      const value = shellEnvironment[`ALMAGIST_${name}`];
+      delete shellEnvironment[`ALMAGIST_${name}`];
       if (value) shellEnvironment[`T3CODE_${name}`] = value;
     }
 

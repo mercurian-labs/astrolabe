@@ -2821,7 +2821,7 @@ it.effect(
       assert.deepStrictEqual(edited?.type === "canvas" ? edited.document : null, {
         nodes: [{ id: "a", type: "text", text: "A", x: 300, y: 80, width: 180, height: 60 }],
         edges: [],
-        astrolabe: {
+        almagist: {
           stories: [{ title: "Walk", steps: [{ note: "A", cards: ["a"] }] }],
           drawings: [{ id: "s", type: "stroke", x: 10, y: 20, points: [0, 0, 30, 4] }],
         },
@@ -2943,12 +2943,12 @@ it.effect(
           parentItemId: null,
           ordinal: 10,
           status: "running",
-          title: "astrolabe_canvas_show",
+          title: "almagist_canvas_show",
           startedAt: DateTime.makeUnsafe("2026-10-01T00:05:01.000Z"),
           completedAt: null,
           updatedAt: DateTime.makeUnsafe("2026-10-01T00:05:01.000Z"),
           type: "dynamic_tool",
-          toolName: "mcp__t3-code__astrolabe_canvas_show",
+          toolName: "mcp__t3-code__almagist_canvas_show",
           input: { title: "Flow Revised", update: "Flow.canvas" },
           output: null,
         },

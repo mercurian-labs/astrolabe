@@ -8,7 +8,7 @@ import * as Schema from "effect/Schema";
 import type { Snapshot } from "./checks.ts";
 import type { Pose } from "./poses.ts";
 
-export const BUNDLE_ID = "com.mercurian.astrolabe.dev";
+export const BUNDLE_ID = "com.mercurian.almagist.dev";
 
 export interface RunResult {
   readonly code: number;
@@ -181,7 +181,7 @@ export class Device {
       [
         "open",
         BUNDLE_ID,
-        `astrolabe-dev://expo-development-client/?url=${url}&disableOnboarding=1&disableFab=1&disableAutoLaunch=1`,
+        `almagist-dev://expo-development-client/?url=${url}&disableOnboarding=1&disableFab=1&disableAutoLaunch=1`,
         // A real keyboard, so the layout under it is what people see.
         ...(this.pose.platform === "android" ? ["--no-test-ime"] : []),
       ],

@@ -1103,18 +1103,18 @@ export interface SearchMatchHint {
   readonly ranges: ReadonlyArray<SearchRange>;
 }
 
-// Most threads' branches start with the app's own worktree prefix ("astrolabe/", and
-// "t3/" and "t3code/" before it, "astrolabe-<hex>" when an "astrolabe" branch blocks nested
-// refs), so "astrolabe connect" would match nearly every thread.
-// Only before more text, so typing "astrolabe/" does not empty the list for a keystroke.
+// Most threads' branches start with the app's own worktree prefix ("almagist/", and
+// "astrolabe/", "t3/" and "t3code/" before it, "almagist-<hex>" when an "almagist" branch blocks nested
+// refs), so "almagist connect" would match nearly every thread.
+// Only before more text, so typing "almagist/" does not empty the list for a keystroke.
 const WORKTREE_BRANCH_PREFIX_PATTERN = new RegExp(
-  `^(?:(?:${WORKTREE_BRANCH_PREFIX}|t3|t3code)/(?=\\S)|${WORKTREE_BRANCH_PREFIX}-(?=[0-9a-f]{8}$))`,
+  `^(?:(?:${WORKTREE_BRANCH_PREFIX}|astrolabe|t3|t3code)/(?=\\S)|(?:${WORKTREE_BRANCH_PREFIX}|astrolabe)-(?=[0-9a-f]{8}$))`,
 );
 
 // The flat prefix anywhere in a query, while its hex is still being typed, so
-// "astrolabe-abcd" and "connect astrolabe-abcd1234" still reach the stripped branch field.
+// "almagist-abcd" and "connect almagist-abcd1234" still reach the stripped branch field.
 const FLAT_BRANCH_QUERY_PREFIX_PATTERN = new RegExp(
-  `(^| )${WORKTREE_BRANCH_PREFIX}-(?=[0-9a-f]{1,8}(?: |$))`,
+  `(^| )(?:${WORKTREE_BRANCH_PREFIX}|astrolabe)-(?=[0-9a-f]{1,8}(?: |$))`,
   "g",
 );
 

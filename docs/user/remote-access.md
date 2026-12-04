@@ -3,9 +3,9 @@
 Connect a phone, browser, or another desktop app to T3 Code running on a different
 machine. That machine must stay running and reachable while you work.
 
-## Connect through your Astrolabe account
+## Connect through your Almagist account
 
-> **Not available yet.** Astrolabe accounts and the remote access service aren't
+> **Not available yet.** Almagist accounts and the remote access service aren't
 > live, so current builds don't offer this. Use
 > [direct pairing](#pair-over-a-lan-or-private-network) over your network or
 > Tailscale instead.
@@ -17,22 +17,22 @@ Sharing & access**, sign in, and turn on **Remote access** for that environment.
 For a command-line host, run:
 
 ```bash
-astrolabe up
+almagist up
 ```
 
 It asks how your other devices reach the machine: remote access, the local
 network, or both. Choose remote access and follow the sign-in instructions. It then
-runs Astrolabe as a [background service](./background-service.md).
-`astrolabe connect` is the same as `astrolabe up --connect`. Run `astrolabe up` again to change
-your choice, and `astrolabe status` to see it.
+runs Almagist as a [background service](./background-service.md).
+`almagist connect` is the same as `almagist up --connect`. Run `almagist up` again to change
+your choice, and `almagist status` to see it.
 
 Instead of the background service, you can keep the desktop app running with
 its local environment enabled. Closing the desktop app's last window stops its
 local server. Saving your sign-in alone does not start a server or make the
 machine reachable.
 
-On your other device, sign in to the same Astrolabe account and choose the
-environment. On the app.astrolabe.sh home page with no computer added yet, signing
+On your other device, sign in to the same Almagist account and choose the
+environment. On the web.almagist.app home page with no computer added yet, signing
 in adds compatible computers linked to your account. Over SSH, the CLI prints a
 browser link and a short code. Open the link on any device, confirm the code
 matches, and approve. The CLI continues on its own, so you do not need to forward
@@ -70,15 +70,15 @@ cannot show the code, so update them before you turn approval on.
 
 ### Scripts and agents
 
-`astrolabe up` asks nothing when you name a choice: `--connect`, `--lan`, or their
+`almagist up` asks nothing when you name a choice: `--connect`, `--lan`, or their
 `--no-` forms. Choices you do not name keep their settings, and `--yes` takes
 the defaults. Without a terminal:
 
 - Remote access sign-in prints a URL and a code. Approve it on any device.
 - A needed restart runs without asking, and stops running agent turns.
-- With nothing set up and no choice named, `astrolabe up` stops and names the flags.
+- With nothing set up and no choice named, `almagist up` stops and names the flags.
 
-`astrolabe status --json` prints the settings. `astrolabe up --help` lists every flag with
+`almagist status --json` prints the settings. `almagist up --help` lists every flag with
 examples.
 
 ## Pair over a LAN or private network
@@ -89,20 +89,20 @@ On a desktop host, open **Settings → Sharing & access**, enable **Network acce
 then create a pairing link using an address the other device can reach. Changing
 network access restarts the desktop app. You can turn it off in the same place.
 
-For a command-line host, choose the local network in `astrolabe up`, or run:
+For a command-line host, choose the local network in `almagist up`, or run:
 
 ```bash
-astrolabe up --lan
+almagist up --lan
 ```
 
-For a server in a terminal, run `astrolabe serve --lan`. Either way, Astrolabe then
+For a server in a terminal, run `almagist serve --lan`. Either way, Almagist then
 accepts connections from your local network and tailnet, so a pairing code is
 all that keeps other devices on them out.
 
 If a server is already running, generate a fresh link without restarting it:
 
 ```bash
-astrolabe pair
+almagist pair
 ```
 
 Scan the QR code on your phone or paste the pairing URL into **Add environment**
@@ -110,7 +110,7 @@ in the receiving app. Connection settings are under **Settings → Environments*
 on web and desktop and **Settings → Environments** on mobile. A loopback address
 such as `127.0.0.1` reaches only the device opening the link.
 
-On a computer with the desktop app, you can open the printed `astrolabe://pair`
+On a computer with the desktop app, you can open the printed `almagist://pair`
 app link instead. The desktop app asks you to confirm the server address, then
 adds it.
 
@@ -145,7 +145,7 @@ pairing once through remote access is enough to use the LAN at home. When the
 machine's LAN address changes, for example after it joins another Wi-Fi network,
 the learned route follows it. The machine must allow network access for its LAN
 address to be learned: **Network access** in the desktop app, or the
-[local network](./background-service.md#local-network-access) choice in `astrolabe up`.
+[local network](./background-service.md#local-network-access) choice in `almagist up`.
 You can reorder a learned route, but not remove it; it
 goes away with the route it was learned through, or when the machine stops
 reporting that address.
@@ -161,7 +161,7 @@ refused**; pair that address again with **Add route** to use it.
 On web and desktop, select the route count under the machine's name in
 **Settings → Environments** to see its routes. Drag a route to change the order,
 or remove it. On mobile, open the machine under **Settings → Environments** and
-choose **Edit**. Signing out of your Astrolabe account removes only the remote access route; a machine
+choose **Edit**. Signing out of your Almagist account removes only the remote access route; a machine
 you can still reach another way stays saved.
 
 Open **Permissions** next to **Routes** in web or desktop, or **Your permissions**
@@ -204,13 +204,13 @@ add the HTTPS route.
 To start a command-line server with Tailscale HTTPS:
 
 ```bash
-astrolabe serve --tailscale-serve
+almagist serve --tailscale-serve
 ```
 
 For an already-running server:
 
 ```bash
-astrolabe pair --tailscale
+almagist pair --tailscale
 ```
 
 The pairing link uses an address such as `https://machine.tailnet.ts.net/`.
@@ -222,18 +222,18 @@ tailscale serve --https=443 --set-path=/ off
 ```
 
 If that port is already in use, choose another with
-`--tailscale-serve-port`. See `astrolabe pair --help` for other pairing options.
+`--tailscale-serve-port`. See `almagist pair --help` for other pairing options.
 
 ### Hosted web app
 
-[app.astrolabe.sh](https://app.astrolabe.sh) needs an HTTPS endpoint. It connects directly
+[web.almagist.app](https://web.almagist.app) needs an HTTPS endpoint. It connects directly
 to your server; a hosted pairing link does not make an unreachable backend
 reachable or convert HTTP to HTTPS. Opening a hosted pairing link shows the
 server address and asks you to confirm before adding it.
 
-To pair it with a nightly server, open [nightly.astrolabe.sh](https://nightly.astrolabe.sh)
+To pair it with a nightly server, open [nightly.almagist.app](https://nightly.almagist.app)
 first, or switch under **Settings → About → Update track**. Either keeps this browser
-on Nightly until you switch back there or open [stable.astrolabe.sh](https://stable.astrolabe.sh).
+on Nightly until you switch back there or open [stable.almagist.app](https://stable.almagist.app).
 
 For a plain HTTP LAN endpoint, use the direct pairing URL in a browser that can
 open it, or pair from the desktop app. On mobile, an IP address entered without a
@@ -248,7 +248,7 @@ credentials, and agent work stay on the remote machine.
 
 The remote host must be Linux or an Apple Silicon Mac with `curl` or `wget`,
 `tar`, `sha256sum` or `shasum`, and [provider setup](./install.md#providers).
-The first launch downloads T3 Code's server to `~/.astrolabe/runtime` on the host, so
+The first launch downloads T3 Code's server to `~/.almagist/runtime` on the host, so
 it takes longer than later ones.
 Provider CLIs must be on the `PATH` of a non-interactive login shell there;
 check with:
@@ -275,8 +275,8 @@ running is left alone.
 
 Each desktop app keeps one session on the host for its SSH connection and reuses
 it when it reconnects. Revoke sessions you no longer use in **Settings →
-Sharing & access** on the host, or on a headless host with `astrolabe auth session list` and
-`astrolabe auth session revoke <id>`. A desktop that can still sign in over SSH pairs
+Sharing & access** on the host, or on a headless host with `almagist auth session list` and
+`almagist auth session revoke <id>`. A desktop that can still sign in over SSH pairs
 again on its next connect.
 
 For Antigravity's Google callback on a remote host, see
@@ -357,13 +357,13 @@ keep watching in picture-in-picture over other apps.
 ### Local servers
 
 The browser lists ports held by processes your terminals and agents started.
-Astrolabe reads which process holds each port and never connects to it, so a
+Almagist reads which process holds each port and never connects to it, so a
 listed port opens as `http://localhost:<port>` and might not be a web page. For
 an HTTPS server or a specific path, set the **Preview URL** on the project
-script that starts it; Astrolabe checks that address and opens it as written.
+script that starts it; Almagist checks that address and opens it as written.
 
 To stop listing ports, set `T3CODE_PORT_DISCOVERY=0` in the environment that
-starts the Astrolabe server, such as
+starts the Almagist server, such as
 [`service.env`](./background-service.md#configure-the-service-environment) for
 the background service, and restart it. Script preview URLs still appear.
 
@@ -376,12 +376,12 @@ the server says so at startup, and browser tabs and HTML previews show the
 command to run on the host:
 
 ```sh
-sudo astrolabe browser setup
+sudo almagist browser setup
 ```
 
 The server shows the exact line for how you started it, and keeps your `PATH`
-when you started it with `npx` and Node is installed only for your user. Where `astrolabe` is not on your `PATH`, such as with only the
-desktop app installed, it names the full path of the app's own `astrolabe` instead. It allows Chrome's sandbox with an AppArmor profile and installs
+when you started it with `npx` and Node is installed only for your user. Where `almagist` is not on your `PATH`, such as with only the
+desktop app installed, it names the full path of the app's own `almagist` instead. It allows Chrome's sandbox with an AppArmor profile and installs
 any missing libraries and system fonts with apt; pages that load without text
 can mean the host has no fonts. It is safe to run again, and each run reloads
 the AppArmor profile: run it again if the browser reports a blocked sandbox on a
@@ -389,23 +389,23 @@ host restored from an image or snapshot, where the profile can be on disk
 without being loaded. Without `sudo`, it only reports what it would change.
 
 The browser runs in Chrome's sandbox by default. Chrome cannot start that sandbox
-as root. If your Astrolabe server runs as root, run it as a nonroot user to keep
-sandboxing enabled. `astrolabe browser setup` does not fix this root restriction.
+as root. If your Almagist server runs as root, run it as a nonroot user to keep
+sandboxing enabled. `almagist browser setup` does not fix this root restriction.
 
 If you need to run as root, or cannot enable the sandbox on your host, set
-`ASTROLABE_SERVER_BROWSER_SANDBOX=0` in the **Astrolabe server's environment** and
+`ALMAGIST_SERVER_BROWSER_SANDBOX=0` in the **Almagist server's environment** and
 restart the server. This disables Chrome's sandbox. For a manual launch:
 
 ```sh
-ASTROLABE_SERVER_BROWSER_SANDBOX=0 astrolabe serve
+ALMAGIST_SERVER_BROWSER_SANDBOX=0 almagist serve
 ```
 
-For a systemd service, add `Environment=ASTROLABE_SERVER_BROWSER_SANDBOX=0` under
+For a systemd service, add `Environment=ALMAGIST_SERVER_BROWSER_SANDBOX=0` under
 `[Service]` in its configuration, run `sudo systemctl daemon-reload`, then restart
 the service. The [background service](./background-service.md) reads
 `T3CODE_SERVER_BROWSER_SANDBOX=0` from its `service.env` instead. Setting the
 variable in an agent's terminal does not change the environment of an already
-running Astrolabe server.
+running Almagist server.
 
 ## Connect an outside agent
 
@@ -431,12 +431,12 @@ off, its result arrives once it is back on.
 
 On the machine you will work from, open **Settings → Environments → Linked environments**,
 choose **Link**, and pick the other machine or enter its address. The list
-holds the machines this app knows and those on your Astrolabe account. If this
+holds the machines this app knows and those on your Almagist account. If this
 app has an address for that machine and is connected to it with a session that
 manages access there, it makes the pairing code itself; otherwise paste one
 from that machine's **Settings → Sharing & access**. An address you type always
 needs a pasted code. From a terminal, use
-`astrolabe environment link <address> --pairing-code <code> --access <mode>`.
+`almagist environment link <address> --pairing-code <code> --access <mode>`.
 
 To link many machines at once, choose **Link several…** (it appears once this
 app has two other machines saved). Tick the machines, pick one access level for
@@ -469,7 +469,7 @@ an address you trust: the code is sent there.
 - The link shows up in that machine's **Settings → Sharing & access** like any
   outside agent, and can be revoked there. **Forget** on this machine also ends
   it there when that machine confirms it. If it can't, such as when it is
-  offline or on an older Astrolabe, Forget says so; revoke it in that machine's
+  offline or on an older Almagist, Forget says so; revoke it in that machine's
   Sharing & access.
 - A link stays valid while agents use it. One unused for 30 days expires, as
   does one to a machine on an older T3 Code after 30 days; link again with a
@@ -556,7 +556,7 @@ any other thread on web and desktop, and a shorter read-only list on mobile.
 - If this app is already connected to that machine, the thread opens there as
   usual instead.
 - You need permission to read threads on the machine you are connected to, and
-  Linked environments must be on there. Both machines need a version of Astrolabe
+  Linked environments must be on there. Both machines need a version of Almagist
   that has this view.
 
 ## Manage or revoke access
@@ -564,7 +564,7 @@ any other thread on web and desktop, and a shorter read-only list on mobile.
 On the host, **Settings → Sharing & access** lets authorized administrators create
 pairing links and revoke client sessions. Revoking an unused link prevents new
 pairings; revoke a device's session to remove its existing access. Command-line
-management is available through `astrolabe auth --help`.
+management is available through `almagist auth --help`.
 
 When the app connects to more than one environment, choose one at the top of the
 page. A desktop app with **Local environment** off can manage a background
@@ -576,11 +576,11 @@ expires.
 To choose a token's permissions, pass `--scope` once for each scope you want:
 
 ```sh
-astrolabe pair --scope orchestration:read --scope relay:read
+almagist pair --scope orchestration:read --scope relay:read
 ```
 
 The selected scopes replace the default permissions. The same option works with
-`astrolabe auth pairing create` and `astrolabe auth session issue`; each command's
+`almagist auth pairing create` and `almagist auth session issue`; each command's
 `--help` lists the available scopes. Without `--scope`, pairing tokens and issued
 bearer sessions get the standard client permissions, including managing access.
 Setting up or replacing a remote access link requires the separate `relay:configure` permission.
@@ -643,11 +643,11 @@ already on, turn it off and on again. Either needs a client paired with
 `relay:read`, `relay:write`, and `relay:configure`. The desktop app's own session
 and the startup pairing link include all three; a pairing link created in
 **Settings → Sharing & access** needs `relay:configure` selected. You can also
-run `astrolabe connect link` on the host and then restart Astrolabe there. A
+run `almagist connect link` on the host and then restart Almagist there. A
 command-line host that released its tunnel when it last stopped may link itself
-again on its next start; run `astrolabe connect unlink` on that host to keep it off.
+again on its next start; run `almagist connect unlink` on that host to keep it off.
 Removing an environment from a device's connection settings only forgets it on
-that device and doesn't change your Astrolabe account. A device keeps a saved
+that device and doesn't change your Almagist account. A device keeps a saved
 environment after it's deregistered until you remove it from that device.
 
 When idle tunnel cleanup is enabled, remote access removes a linked environment's
@@ -661,8 +661,8 @@ T3 Code once it has been offline for seven days. That environment shows a messag
 asking you to update. Start T3 Code on that computer and update it to the latest
 version; it reconnects at the same address without pairing again.
 
-On a command-line host, `astrolabe connect unlink` disables exposure while retaining
-your login; `astrolabe connect logout` also clears that login. Background-service
+On a command-line host, `almagist connect unlink` disables exposure while retaining
+your login; `almagist connect logout` also clears that login. Background-service
 [removal](./background-service.md#manage-the-service) is separate.
 
 Treat pairing URLs and authorization codes as passwords. Do not include them in
@@ -681,7 +681,7 @@ desktop app, open **Settings → Environments** and switch off **Local
 environment**. T3 Code restarts without a local server: no local agents or terminals run, WSL
 backends stay off, and other devices can no longer connect to this computer. Your projects,
 history, and saved connections are kept, and you keep working through pairing, remote access, or SSH.
-If a [background service](./background-service.md) on this computer uses the same Astrolabe home, the
+If a [background service](./background-service.md) on this computer uses the same Almagist home, the
 app still treats it as this computer: **Open in** and file reveal for its projects run here,
 whichever connection you reach it through.
 

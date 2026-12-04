@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
-// Copies Astrolabe's approved marks from the branding repository into the product, split into
-// the layers it colours separately: lettering ("ink", #292724) and pivot, full stop and loading
-// dots ("dots", #A0492A). Usage: `node scripts/sync-brand-marks.ts <branding-repo>`, then `vp fmt`
+// Copies Almagist's approved marks from the branding repository into the product, split into
+// the layers it colours separately: lettering ("ink", #292724) and pivot and loading dots
+// ("dots", #A0492A). The channel app icons keep the A monogram from `identity/astrolabe`. Usage: `node scripts/sync-brand-marks.ts <branding-repo>`, then `vp fmt`
 // astrolabeMarkLayers.ts and run `vp run icons:export` and `vp run icons:export:android`.
 
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
@@ -141,7 +141,9 @@ const syncBrandMarks = Effect.fn("brandMarks.sync")(function* (brandingRoot: str
   const path = yield* Path.Path;
   const repositoryRoot = path.resolve(import.meta.dirname, "..");
   const read = (file: string) =>
-    fs.readFileString(path.join(brandingRoot, "identity/astrolabe", file));
+    fs.readFileString(path.join(brandingRoot, "identity/almagist", file));
+  const readIcon = (file: string) =>
+    fs.readFileString(path.join(brandingRoot, "identity/astrolabe/icons", file));
   const outputs: Array<readonly [string, string]> = [];
 
   // Web: the small monogram (every in-app use is under 48px tall) and both wordmark drawings.
@@ -210,7 +212,7 @@ const syncBrandMarks = Effect.fn("brandMarks.sync")(function* (brandingRoot: str
       ["small", "app-icon-small"],
     ] as const) {
       const layers = iconLayers(
-        yield* read(`icons/${channel}/${tile}.svg`),
+        yield* readIcon(`${channel}/${tile}.svg`),
         `${channel}/${tile}.svg`,
       );
       outputs.push(
@@ -234,7 +236,7 @@ export const syncBrandMarksCommand = Command.make(
     ),
   },
   ({ brandingRoot }) => syncBrandMarks(brandingRoot),
-).pipe(Command.withDescription("Copy Astrolabe's approved marks from the branding repository."));
+).pipe(Command.withDescription("Copy Almagist's approved marks from the branding repository."));
 
 if (import.meta.main) {
   Command.run(syncBrandMarksCommand, { version: "0.0.0" }).pipe(

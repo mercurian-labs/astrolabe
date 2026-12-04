@@ -167,7 +167,7 @@ const writeFakeRuntime = (
   childSource: string,
 ) =>
   Effect.gen(function* () {
-    const entryPath = path.join(versionDir, "astrolabe");
+    const entryPath = path.join(versionDir, "almagist");
     yield* fs.makeDirectory(versionDir, { recursive: true });
     yield* fs.writeFileString(entryPath, `#!${process.execPath}\n${childSource}`);
     yield* fs.chmod(entryPath, 0o755);
@@ -762,7 +762,7 @@ process.exit(0);
 
       yield* Effect.promise(() =>
         expect(runLauncher(root)).rejects.toThrow(
-          "Selected astrolabe@1.0.0 runtime is missing or incomplete.",
+          "Selected almagist@1.0.0 runtime is missing or incomplete.",
         ),
       );
       assert.equal(yield* fs.readFileString(statePath), contents);
@@ -987,7 +987,7 @@ process.exit(0);
       yield* Effect.acquireRelease(
         Effect.sync(() =>
           vi.spyOn(process.stderr, "write").mockImplementation((chunk) => {
-            if (String(chunk).includes("owns this Astrolabe home")) refused.resolve();
+            if (String(chunk).includes("owns this Almagist home")) refused.resolve();
             return true;
           }),
         ),
@@ -1078,7 +1078,7 @@ process.exit(0);
         yield* Effect.acquireRelease(
           Effect.sync(() =>
             vi.spyOn(process.stderr, "write").mockImplementation((chunk) => {
-              if (String(chunk).includes("owns this Astrolabe home")) refused.resolve();
+              if (String(chunk).includes("owns this Almagist home")) refused.resolve();
               return true;
             }),
           ),
@@ -1245,7 +1245,7 @@ setInterval(() => {}, 1_000);
       yield* Effect.acquireRelease(
         Effect.sync(() =>
           vi.spyOn(process.stderr, "write").mockImplementation((chunk) => {
-            if (String(chunk).includes("owns this Astrolabe home")) refused.resolve();
+            if (String(chunk).includes("owns this Almagist home")) refused.resolve();
             return true;
           }),
         ),

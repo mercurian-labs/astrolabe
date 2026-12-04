@@ -71,7 +71,7 @@ function sharedBackendTargetHost(host: string | undefined): string {
 }
 
 export const DEFAULT_T3_HOME = Effect.map(Effect.service(Path.Path), (path) =>
-  path.join(NodeOS.homedir(), ".astrolabe"),
+  path.join(NodeOS.homedir(), ".almagist"),
 );
 
 const MODE_ARGS = {
@@ -333,9 +333,9 @@ export const createDevRunnerEnv = Effect.fn("dev-runner.createDevRunnerEnv")(fun
   };
 
   const path = yield* Path.Path;
-  // The server stores an explicit home's state in userdata, which for ~/.astrolabe is the live
-  // install. Left implicit, dev state goes to ~/.astrolabe/dev.
-  const isLiveHome = resolvedBaseDir === path.join(yield* HostProcess.HomeDirectory, ".astrolabe");
+  // The server stores an explicit home's state in userdata, which for ~/.almagist is the live
+  // install. Left implicit, dev state goes to ~/.almagist/dev.
+  const isLiveHome = resolvedBaseDir === path.join(yield* HostProcess.HomeDirectory, ".almagist");
   if (configuredBaseDir !== undefined && !isLiveHome) {
     output.T3CODE_HOME = resolvedBaseDir;
   } else {

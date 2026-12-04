@@ -39,7 +39,7 @@ interface Setup {
   readonly service: BootService.BootServiceStatus;
   /** Null in builds without remote access. Off when remote access revoked the link. */
   readonly connect: boolean | null;
-  /** Remote access revoked the link; `astrolabe connect` links again. */
+  /** Remote access revoked the link; `almagist connect` links again. */
   readonly connectRevoked: boolean;
   readonly lan: boolean;
   /** An installed service with no T3CODE_LAN or T3CODE_HOST keeps the old default: on. */
@@ -92,7 +92,7 @@ const readSetup = Effect.fn("cli.up.read_setup")(function* () {
 });
 
 /**
- * The routes `astrolabe up` starts from. With no route flag it asks about every
+ * The routes `almagist up` starts from. With no route flag it asks about every
  * route, starting a machine with no service from remote access. Any route flag
  * means it asks nothing and keeps the routes not named as they are.
  */
@@ -168,7 +168,7 @@ const formatSetup = (setup: Setup, hints: Hints) => {
           [
             "Remote access",
             setup.connect
-              ? "on · your Astrolabe account"
+              ? "on · your Almagist account"
               : setup.connectRevoked
                 ? `off · link revoked. Run \`${hints.connect}\`.`
                 : "off",
@@ -201,16 +201,14 @@ const formatSetup = (setup: Setup, hints: Hints) => {
 
 const formatNextSteps = (routes: Routes, serviceInstalled: boolean, hints: Hints) =>
   [
-    ...(routes.connect
-      ? ["On your other device, sign in to Astrolabe with the same account."]
-      : []),
+    ...(routes.connect ? ["On your other device, sign in to Almagist with the same account."] : []),
     ...(routes.lan ? [`Run \`${hints.pair}\`. Use the code on your other device.`] : []),
     ...(routes.connect || routes.lan
       ? []
       : [
           serviceInstalled
-            ? "Other devices cannot reach this machine. Astrolabe still runs here in the background."
-            : `Other devices cannot reach this machine. Run \`${hints.run}\` to use Astrolabe here.`,
+            ? "Other devices cannot reach this machine. Almagist still runs here in the background."
+            : `Other devices cannot reach this machine. Run \`${hints.run}\` to use Almagist here.`,
         ]),
   ].join("\n");
 
@@ -314,7 +312,7 @@ const setUp = Effect.fn("cli.up")(function* (flags: {
     const confirmed = yield* Prompt.run(
       Prompt.Confirm({
         message: update
-          ? "Update and restart Astrolabe? Running agent turns will stop."
+          ? "Update and restart Almagist? Running agent turns will stop."
           : "Apply changes and restart? Running agent turns will stop.",
         initial: true,
       }),
@@ -336,7 +334,7 @@ const setUp = Effect.fn("cli.up")(function* (flags: {
       ? (yield* disconnectCloud({ clearAuthorization: false })).status === "failed"
       : false;
   const previousLan = (yield* CliService.readServiceEnv(baseDir)).entries.T3CODE_LAN;
-  // Also with no service manager: the file records the choice that `astrolabe status` shows.
+  // Also with no service manager: the file records the choice that `almagist status` shows.
   yield* CliService.writeServiceEnv(baseDir, { T3CODE_LAN: String(routes.lan) });
   // When the service step fails, an installed service still runs with the old
   // value, so the file goes back to match it.
@@ -387,7 +385,7 @@ const setUp = Effect.fn("cli.up")(function* (flags: {
       yield* Console.log(`Keeping installed service version ${CLI_COMMAND}@${installedVersion}.`);
     }
     if (update && !interactive) {
-      yield* Console.log("Updating Astrolabe. Running agent turns will stop.");
+      yield* Console.log("Updating Almagist. Running agent turns will stop.");
     }
     const result = newer
       ? ({ changed: false } as const)
@@ -425,7 +423,7 @@ const setUp = Effect.fn("cli.up")(function* (flags: {
         yield* Console.log(`Run \`${command}\` to turn remote access off.`);
       } else {
         if (!interactive && !stopped) {
-          yield* Console.log("Restarting Astrolabe. Running agent turns will stop.");
+          yield* Console.log("Restarting Almagist. Running agent turns will stop.");
         }
         const outcome = yield* service.restart.pipe(Effect.tapError(() => rollBack));
         if (outcome === "queued") {
@@ -457,7 +455,7 @@ export const upCommand = Command.make("up", {
   ...projectLocationFlags,
   connect: Flag.Boolean("connect").pipe(
     Flag.withDescription(
-      "Allow remote access with your Astrolabe account. Turn off with --no-connect.",
+      "Allow remote access with your Almagist account. Turn off with --no-connect.",
     ),
     Flag.optional,
   ),
@@ -475,9 +473,9 @@ export const upCommand = Command.make("up", {
   ),
   headless: headlessFlag,
 }).pipe(
-  Command.withShortDescription("Set up remote access and the Astrolabe background service."),
+  Command.withShortDescription("Set up remote access and the Almagist background service."),
   Command.withDescription(
-    "Set up remote access and the Astrolabe background service. Access flags skip the question, and routes not named keep their settings. Without a terminal, a needed restart runs without asking and stops running agent turns.",
+    "Set up remote access and the Almagist background service. Access flags skip the question, and routes not named keep their settings. Without a terminal, a needed restart runs without asking and stops running agent turns.",
   ),
   Command.withExamples([
     { command: `${CLI_COMMAND} up`, description: "Choose remote access." },
@@ -510,7 +508,7 @@ export const connectCommand = Command.make("connect", {
   Command.withSubcommands(connectSubcommands),
 );
 
-/** `astrolabe status --json`, for scripts and agents. */
+/** `almagist status --json`, for scripts and agents. */
 const setupJson = (setup: Setup) =>
   JSON.stringify(
     {

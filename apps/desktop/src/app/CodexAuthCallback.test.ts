@@ -78,7 +78,7 @@ describe("desktop Codex callback helper", () => {
     const input = {
       authorizationUrl,
       returnUrl:
-        "https://app.astrolabe.sh/settings/providers?environmentId=remote-one&instanceId=work",
+        "https://web.almagist.app/settings/providers?environmentId=remote-one&instanceId=work",
       environmentId: EnvironmentId.make("remote-one"),
       instanceId: ProviderInstanceId.make("work"),
       flowId: "flow-one",

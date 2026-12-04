@@ -82,13 +82,13 @@ function cardLines(node: CanvasNode): string[] {
   switch (node.type) {
     case "text": {
       const [first = "", ...rest] = node.text.split("\n");
-      const shape = node.astrolabe?.shape === undefined ? "" : ` (${node.astrolabe.shape})`;
+      const shape = node.almagist?.shape === undefined ? "" : ` (${node.almagist.shape})`;
       return [`${tag}${shape} ${first}`, ...rest.map((line) => `  ${line}`)];
     }
     case "file":
       return [`${tag} File: ${node.file}${node.subpath ?? ""}`];
     case "link": {
-      const { code, caption } = node.astrolabe ?? {};
+      const { code, caption } = node.almagist ?? {};
       const lines = code?.lines ? `:${code.lines[0]}-${code.lines[1]}` : "";
       const at = code?.commit === undefined ? "" : ` at ${code.commit.slice(0, 12)}`;
       const named = code === undefined ? `Link: ${node.url}` : `Code: ${code.path}${lines}${at}`;
@@ -171,7 +171,7 @@ export function canvasOutline(file: string, data: CanvasData): string {
     const both = edge.fromEnd === "arrow" && edge.toEnd !== "none";
     const none = edge.fromEnd !== "arrow" && edge.toEnd === "none";
     const label = edge.label === undefined ? "" : `: ${edge.label}`;
-    const route = edge.astrolabe?.style?.route;
+    const route = edge.almagist?.style?.route;
     const routed = route === undefined || route === "curved" ? "" : ` (${route})`;
     lines.push(
       `[${edge.fromNode}] ${both ? "<->" : none ? "--" : "->"} [${edge.toNode}]${routed}${label}`,

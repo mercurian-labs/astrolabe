@@ -3,6 +3,18 @@ import { describe, expect, it } from "vite-plus/test";
 import { rekeyCatalog, type KeyHasher } from "./astrolabe-rekey-catalogs.ts";
 
 describe("rekeyCatalog", () => {
+  it("carries a translation across the fork's own rename", () => {
+    const result = rekeyCatalog({
+      locale: "sv",
+      upstreamEn: { a: "Update Astrolabe" },
+      upstreamLocale: { a: "Uppdatera Astrolabe-servern" },
+      currentEn: { b: "Update Almagist" },
+      currentLocale: { b: "Update Almagist" },
+    });
+    expect(result.catalog).toEqual({ b: "Uppdatera Almagist-servern" });
+    expect(result.english).toEqual([]);
+  });
+
   it("carries translations onto rebranded keys and rewrites the product name", () => {
     const result = rekeyCatalog({
       locale: "de",
@@ -20,22 +32,22 @@ describe("rekeyCatalog", () => {
       },
       currentEn: {
         same: "Thread",
-        b: "Restart Astrolabe",
+        b: "Restart Almagist",
         own: "Wikis",
-        u: ["Open ", { c: "Astrolabe" }],
+        u: ["Open ", { c: "Almagist" }],
       },
       currentLocale: {
         same: "Thread",
-        b: "Restart Astrolabe",
+        b: "Restart Almagist",
         own: "Wikis",
-        u: ["Open ", { c: "Astrolabe" }],
+        u: ["Open ", { c: "Almagist" }],
       },
     });
     expect(result.catalog).toEqual({
       same: "Thread",
-      b: "Astrolabe neu starten",
+      b: "Almagist neu starten",
       own: "Wikis",
-      u: [{ c: "Astrolabe" }, " öffnen"],
+      u: [{ c: "Almagist" }, " öffnen"],
     });
     expect(result.carried).toEqual(["b", "u"]);
     expect(result.unmatched).toEqual(["own"]);
@@ -61,10 +73,10 @@ describe("rekeyCatalog", () => {
       locale: "ja",
       upstreamEn: { a: "Open T3 Code" },
       upstreamLocale: { a: "ティースリーコードを開く" },
-      currentEn: { b: "Open Astrolabe" },
-      currentLocale: { b: "Open Astrolabe" },
+      currentEn: { b: "Open Almagist" },
+      currentLocale: { b: "Open Almagist" },
     });
-    expect(result.catalog).toEqual({ b: "Open Astrolabe" });
+    expect(result.catalog).toEqual({ b: "Open Almagist" });
     expect(result.english).toEqual(["b"]);
   });
 
@@ -73,7 +85,7 @@ describe("rekeyCatalog", () => {
       locale: "de",
       upstreamEn: { a: "T3 Code" },
       upstreamLocale: { a: "T3 Code" },
-      currentEn: { b: "Astrolabe" },
+      currentEn: { b: "Almagist" },
       currentLocale: { b: "Astrolabium" },
     });
     expect(result.catalog).toEqual({ b: "Astrolabium" });
@@ -90,19 +102,19 @@ describe("rekeyCatalog", () => {
         "Open T3 Code|state": "T3 Code geöffnet",
       },
       currentEn: {
-        "Open Astrolabe|state": "Open Astrolabe",
-        "Open Astrolabe|verb": "Open Astrolabe",
+        "Open Almagist|state": "Open Almagist",
+        "Open Almagist|verb": "Open Almagist",
       },
       currentLocale: {
-        "Open Astrolabe|state": "Open Astrolabe",
-        "Open Astrolabe|verb": "Open Astrolabe",
+        "Open Almagist|state": "Open Almagist",
+        "Open Almagist|verb": "Open Almagist",
       },
       hashKey,
       contexts: ["verb", "state"],
     });
     expect(result.catalog).toEqual({
-      "Open Astrolabe|state": "Astrolabe geöffnet",
-      "Open Astrolabe|verb": "Astrolabe öffnen",
+      "Open Almagist|state": "Almagist geöffnet",
+      "Open Almagist|verb": "Almagist öffnen",
     });
   });
 
@@ -111,19 +123,19 @@ describe("rekeyCatalog", () => {
       locale: "de",
       upstreamEn: { u1: "Open T3 Code", u2: "Open T3 Code" },
       upstreamLocale: { u1: "T3 Code öffnen", u2: "T3 Code geöffnet" },
-      currentEn: { c1: "Open Astrolabe", c2: "Open Astrolabe" },
-      currentLocale: { c1: "Open Astrolabe", c2: "Open Astrolabe" },
+      currentEn: { c1: "Open Almagist", c2: "Open Almagist" },
+      currentLocale: { c1: "Open Almagist", c2: "Open Almagist" },
     });
-    expect(paired.catalog).toEqual({ c1: "Astrolabe öffnen", c2: "Astrolabe geöffnet" });
+    expect(paired.catalog).toEqual({ c1: "Almagist öffnen", c2: "Almagist geöffnet" });
 
     const mismatched = rekeyCatalog({
       locale: "de",
       upstreamEn: { u1: "Open T3 Code", u2: "Open T3 Code" },
       upstreamLocale: { u1: "T3 Code öffnen", u2: "T3 Code geöffnet" },
-      currentEn: { c1: "Open Astrolabe" },
-      currentLocale: { c1: "Open Astrolabe" },
+      currentEn: { c1: "Open Almagist" },
+      currentLocale: { c1: "Open Almagist" },
     });
     expect(mismatched.ambiguous).toEqual(["c1"]);
-    expect(mismatched.catalog).toEqual({ c1: "Open Astrolabe" });
+    expect(mismatched.catalog).toEqual({ c1: "Open Almagist" });
   });
 });

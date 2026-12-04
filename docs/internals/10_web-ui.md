@@ -57,7 +57,7 @@ those inputs.
 
 ## Shared panes
 
-Astrolabe's sections share one arrangement ([`workspace.ts`](../../apps/web/src/panes/workspace.ts)).
+Almagist's sections share one arrangement ([`workspace.ts`](../../apps/web/src/panes/workspace.ts)).
 Only a thread's ChatView can render its right-panel surfaces, so a thread's surface tabs are
 always linked to its chat ([`linkedTabs.ts`](../../apps/web/src/panes/linkedTabs.ts)) and park
 while another chat is in front: only the front chat's ChatView feeds the panes

@@ -1,7 +1,7 @@
 import { serializeComposerFileLink } from "@t3tools/shared/composerTrigger";
 
 /**
- * Astrolabe's public repository for triage, as `owner/name`. Unset, `astrolabe triage` is off
+ * Astrolabe's public repository for triage, as `owner/name`. Unset, `almagist triage` is off
  * instead of following upstream's playbook and filing on pingdotgg/t3code. Turning it on also
  * means pointing the playbook below and `.github/triage/PLAYBOOK.md` at that repository.
  */
@@ -76,7 +76,7 @@ Diagnosis grounded in source beats guessing.
 First establish the shape of the install, because the same symptom points at
 different code depending on it:
 
-- How is T3 Code running on this machine: \`npx @mercurian/astrolabe serve\` in a
+- How is T3 Code running on this machine: \`npx almagist serve\` in a
   terminal, the background service, or the desktop app?
 - Which surface is the user connecting from: the website (app.t3.codes), the
   desktop app against a local server, the desktop app against a remote server,
@@ -173,7 +173,7 @@ user's environment and evidence instead of filing a new issue. A confirmed
 duplicate with fresh evidence is more useful than a second thread.
 `;
 
-/** Where the session started: the `astrolabe triage` CLI, or "Triage an issue" in a client. */
+/** Where the session started: the `almagist triage` CLI, or "Triage an issue" in a client. */
 export type TriageEntry =
   | { readonly kind: "cli"; readonly cliVersion: string; readonly launchedAs: string }
   | { readonly kind: "app"; readonly client: string };
@@ -194,7 +194,7 @@ export const buildTriageSeedPrompt = (input: {
   readonly contextFilePath: string;
   readonly entry: TriageEntry;
 }) => `A T3 Code user is having a problem with their install and started this \
-session ${input.entry.kind === "cli" ? "with `astrolabe triage`" : "from the Astrolabe app"}.
+session ${input.entry.kind === "cli" ? "with `almagist triage`" : "from the Almagist app"}.
 
 Machine facts (versions, OS, paths, server liveness) are in the triage context file:
 
@@ -249,12 +249,12 @@ export interface TriageContextInput {
 const entryLines = (entry: TriageEntry) =>
   entry.kind === "cli"
     ? {
-        generatedBy: "`astrolabe triage`",
-        before: `- Triage CLI version: ${entry.cliVersion} (the \`astrolabe\` that ran this command; the bug may have happened on another build)`,
+        generatedBy: "`almagist triage`",
+        before: `- Triage CLI version: ${entry.cliVersion} (the \`almagist\` that ran this command; the bug may have happened on another build)`,
         after: `- CLI launched as: ${entry.launchedAs}`,
       }
     : {
-        generatedBy: "the Astrolabe app",
+        generatedBy: "the Almagist app",
         before: `- Started from: ${entry.client} (the client the user pressed "Triage an issue" in; the bug may have happened on another device)`,
         after: undefined,
       };
@@ -294,9 +294,9 @@ build, clone that version as step 4 describes.
 };
 
 const IN_APP_SECTION = `
-## This session runs inside Astrolabe
+## This session runs inside Almagist
 
-You are a thread inside the Astrolabe server described above. Stopping,
+You are a thread inside the Almagist server described above. Stopping,
 restarting, or killing that server, its service, or the desktop app ends this
 session. When a fix needs one of those, give the user the exact steps and let
 them do it. The database is in use by that server: read it, never lock it.

@@ -74,10 +74,10 @@ export function agentActivityWidgetTimeline(
     const props: AgentActivityProps = {
       text: agentActivityText(0, resolve),
       // oxlint-disable-next-line t3code/no-untranslated-copy -- the product name
-      title: "Astrolabe",
+      title: "Almagist",
       subtitle:
         source.kind === "signed-out"
-          ? resolve(msg("Sign in to Astrolabe to see agents"))
+          ? resolve(msg("Sign in to Almagist to see agents"))
           : source.kind === "unavailable"
             ? resolve(msg("Couldn't reach remote access"))
             : source.kind === "loading"

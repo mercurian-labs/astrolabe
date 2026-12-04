@@ -1,17 +1,17 @@
 # Muse Code
 
-Run [Muse Code](https://dev.meta.ai/docs/muse-code) on your Astrolabe server. Muse Code is disabled by default.
+Run [Muse Code](https://dev.meta.ai/docs/muse-code) on your Almagist server. Muse Code is disabled by default.
 
 ## Set up Muse Code
 
-1. Install Muse Code on the server machine and run `muse login` as the user running Astrolabe.
+1. Install Muse Code on the server machine and run `muse login` as the user running Almagist.
 2. Open **Settings → Providers**, select the environment, enable **Muse Code** (set **Binary path** if not on `PATH`), and refresh provider status.
 
 > Note: Provider status does not verify login—if you are signed out, turns fail until you run `muse login` on the host.
 
-- **API key**: Astrolabe ignores inherited server `META_API_KEY`. To bill an instance via API key instead of `muse login`, add `META_API_KEY` in that instance's **Environment** settings (overrides the saved login).
+- **API key**: Almagist ignores inherited server `META_API_KEY`. To bill an instance via API key instead of `muse login`, add `META_API_KEY` in that instance's **Environment** settings (overrides the saved login).
 - **Multiple instances**: Instances on the same host share `muse login` unless given their own `META_API_KEY`.
-- **Updates**: In-app updates work when Astrolabe recognizes the Muse launcher; otherwise update Muse on the host manually.
+- **Updates**: In-app updates work when Almagist recognizes the Muse launcher; otherwise update Muse on the host manually.
 
 ## Models, permissions, and limitations
 
@@ -19,4 +19,4 @@ Run [Muse Code](https://dev.meta.ai/docs/muse-code) on your Astrolabe server. Mu
 - **Permission modes**: Supports **Supervised** and **Full access** only (**Auto** and **Auto-accept edits** are unavailable).
 - **Skills**: Muse loads its own skills (`muse skills` on the host); they do not appear in the composer's `$` menu.
 - **Forks & rewind**: Forking starts a new session with copied conversation context; conversation rewind is not supported.
-- **Astrolabe tools**: Muse can use Astrolabe's MCP tools when reachable (turns continue without them if unavailable).
+- **Almagist tools**: Muse can use Almagist's MCP tools when reachable (turns continue without them if unavailable).

@@ -28,9 +28,9 @@ count as product use.
 
 ## Collection boundary and delivery
 
-- Astrolabe ships with no ingest endpoint or key, so the server records and sends nothing until
+- Almagist ships with no ingest endpoint or key, so the server records and sends nothing until
   `T3CODE_TELEMETRY_KEY` and `T3CODE_TELEMETRY_HOST` are both set. Agent feedback, which travels the
-  same way, has no Labs row in Astrolabe's clients.
+  same way, has no Labs row in Almagist's clients.
 
 - Payloads stay strictly to product metadata, closed contract enums, and normalized measurements:
   never attach prompts, file paths, credentials, raw provider payloads, device names, conversation

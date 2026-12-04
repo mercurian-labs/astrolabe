@@ -32,7 +32,7 @@ export const canvasShownMessage = (
 
 const CanvasShowTool = Tool.make(CANVAS_SHOW_TOOL_NAME, {
   description:
-    "Draw or update a diagram of boxes and arrows in this thread: a flow, an architecture, dependencies. Send what is on it, never where: it is laid out for you. Give each card a short heading and concise body using real line breaks (never literal \\n). Name a group for each region or stage of a connected diagram, or leave a small one ungrouped. To revise an earlier canvas in this thread, pass its file name or title in `update` so it updates in place instead of creating a second board. The result gives its file and embeds: write `![[Name.canvas#Group label]]` on its own line in your reply's prose where that part helps, or `![[Name.canvas]]` for the whole board. It stays in the thread unless the user keeps it. Charts, mockups, rich pages: `html_render`. The real code's structure: `astrolabe_code_graph_show`.",
+    "Draw or update a diagram of boxes and arrows in this thread: a flow, an architecture, dependencies. Send what is on it, never where: it is laid out for you. Give each card a short heading and concise body using real line breaks (never literal \\n). Name a group for each region or stage of a connected diagram, or leave a small one ungrouped. To revise an earlier canvas in this thread, pass its file name or title in `update` so it updates in place instead of creating a second board. The result gives its file and embeds: write `![[Name.canvas#Group label]]` on its own line in your reply's prose where that part helps, or `![[Name.canvas]]` for the whole board. It stays in the thread unless the user keeps it. Charts, mockups, rich pages: `html_render`. The real code's structure: `almagist_code_graph_show`.",
   parameters: CanvasShowInput,
   success: CanvasShowResult,
   failure: OrchestratorMcpFailure,
@@ -54,7 +54,7 @@ const CanvasShowTool = Tool.make(CANVAS_SHOW_TOOL_NAME, {
 
 const CanvasKeepTool = Tool.make(CANVAS_KEEP_TOOL_NAME, {
   description:
-    "Save a board from `astrolabe_canvas_show` as a .canvas file in one of your project's folders, with its cards where they sat and each code card linked to its folder's pushed code. It is written uncommitted into your thread's checkout of that folder, so it rides your thread's branch. Call it when the user asks to keep a board.",
+    "Save a board from `almagist_canvas_show` as a .canvas file in one of your project's folders, with its cards where they sat and each code card linked to its folder's pushed code. It is written uncommitted into your thread's checkout of that folder, so it rides your thread's branch. Call it when the user asks to keep a board.",
   parameters: Schema.Struct({
     repository: Schema.optional(
       Schema.NonEmptyString.annotate({

@@ -162,7 +162,7 @@ export async function startDesktopAppControlServer(input: {
       activeRequestId = parsed.requestId;
       void input.handle(parsed).then(finish, () => {
         finish(
-          invalidResponse(parsed.requestId, "Astrolabe could not process the desktop app request."),
+          invalidResponse(parsed.requestId, "Almagist could not process the desktop app request."),
         );
       });
     });

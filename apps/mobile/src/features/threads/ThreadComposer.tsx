@@ -601,7 +601,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
       environmentId: props.environmentId,
       threadTitle: props.selectedThread.title,
       // oxlint-disable-next-line t3code/no-untranslated-copy -- the product name
-      projectTitle: props.environmentLabel ?? "Astrolabe",
+      projectTitle: props.environmentLabel ?? "Almagist",
     });
   };
 

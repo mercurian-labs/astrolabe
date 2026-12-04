@@ -147,7 +147,7 @@ The `production` GitHub environment must define these Actions variables:
   creates no monitors or health dashboard. See
   [Relay alerts](../../docs/operations/05_relay-observability.md#alerts).
 - `RELAY_WARNING_NOTIFIER_ID`, optional, the Axiom notifier for relay warnings
-- `ACCOUNT_JWT_ISSUER`, the Astrolabe sign-in origin (https://app.astrolabe.sh) whose tokens the relay accepts
+- `ACCOUNT_JWT_ISSUER`, the Almagist sign-in origin (https://web.almagist.app) whose tokens the relay accepts
 - `AUTH_URL`, the same origin, read only by the release workflow for client builds
 - `APNS_ENVIRONMENT`
 - `APNS_TEAM_ID`

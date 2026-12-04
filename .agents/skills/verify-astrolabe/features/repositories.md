@@ -165,7 +165,7 @@ thread's Files and Diffs. User guide: `docs/user/projects.md`.
   nothing). Turning off a server reads `<name>: Off in settings` in the header, with **Turn on**,
   and an open file moves to the next server without reopening. **Add language server** adds a
   `custom:` one; its row has **Edit** and **Remove** under **Configure**. A bad
-  `.astrolabe/language-servers.json` shows as a row and in the status menu's message. Python files
+  `.almagist/language-servers.json` shows as a row and in the status menu's message. Python files
   show the interpreter in the status menu with a **Select Python interpreter** submenu, and the
   same command opens the palette's `interpreter-picker`.
 - **Run markers** (`packages/editor/src/run/`, `components/repositories/runTabs.ts`): in a trusted
@@ -196,8 +196,8 @@ thread's Files and Diffs. User guide: `docs/user/projects.md`.
   for references ("References of <name> · N places"). F7 / Shift+F7 step files, Shift+Enter
   shows more lines, Alt+Enter opens the file at the cursor. They keep their place: a row click
   or Back/Forward from one opens the file in a new tab after it (`keepsPlace`, panes.md).
-- **Agent tools** (`mcp/toolkits/code/`): `astrolabe_code_diagnostics`,
-  `astrolabe_code_definition`, `astrolabe_code_references` ask the same language server
+- **Agent tools** (`mcp/toolkits/code/`): `almagist_code_diagnostics`,
+  `almagist_code_definition`, `almagist_code_references` ask the same language server
   ("Checked code diagnostics", "Found a definition", "Found references" in chat); they need an
   agent turn to walk.
 - **Diff tab** (`repo-diff:…:working-tree` "Uncommitted changes", or `:branch-range`

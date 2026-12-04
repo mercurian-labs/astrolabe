@@ -111,7 +111,7 @@ export class CloudCliCredentialRefreshError extends Schema.TaggedError<CloudCliC
 
   override get message(): string {
     return this.requiresLogin
-      ? "Could not refresh the stored remote access sign-in. Run `astrolabe connect login` to sign in again."
+      ? "Could not refresh the stored remote access sign-in. Run `almagist connect login` to sign in again."
       : "Could not refresh the stored remote access sign-in.";
   }
 }
@@ -159,7 +159,7 @@ export class CloudCliAccountWaitlistedError extends Schema.TaggedError<CloudCliA
   {},
 ) {
   override get message(): string {
-    return "Your Astrolabe account is still on the waitlist. You'll get an email once it's approved.";
+    return "Your Almagist account is still on the waitlist. You'll get an email once it's approved.";
   }
 }
 
@@ -307,7 +307,7 @@ const pollDeviceToken = Effect.fn("cloud.cli_token.poll_device_token")(function*
 
 /**
  * Better Auth's device authorization grant (RFC 8628). The user approves a
- * short code at app.astrolabe.sh/device from any browser while this process polls;
+ * short code at web.almagist.app/device from any browser while this process polls;
  * no redirect URI is involved, so it works the same over SSH. The approved
  * session is then traded for a relay token.
  */

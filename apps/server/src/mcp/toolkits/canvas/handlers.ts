@@ -121,15 +121,15 @@ const readCode = Effect.fn("CanvasTools.readCode")(function* (paths: ReadonlyArr
 const withCodeRoots = (board: CanvasData, keys: ReadonlyArray<RootKey>): CanvasData => ({
   ...board,
   nodes: board.nodes.map((node) => {
-    const code = node.type === "link" ? node.astrolabe?.code : undefined;
+    const code = node.type === "link" ? node.almagist?.code : undefined;
     if (node.type !== "link" || code === undefined) return node;
     const address = parseRootAddress(code.path, keys);
     if (address.root === null) return node;
     const path = code.path.slice(address.root.length + 1);
     return {
       ...node,
-      astrolabe: {
-        ...node.astrolabe,
+      almagist: {
+        ...node.almagist,
         code: { ...code, path, ...(address.root === keys[0] ? {} : { root: address.root }) },
       },
     };
@@ -138,7 +138,7 @@ const withCodeRoots = (board: CanvasData, keys: ReadonlyArray<RootKey>): CanvasD
 
 export const layer = McpToolAccess.toLayer(CanvasToolkit, {
   // The call is the record: clients draw it from the thread, and nothing is stored here.
-  astrolabe_canvas_show: McpToolAccess.readsAsCaller((input) =>
+  almagist_canvas_show: McpToolAccess.readsAsCaller((input) =>
     Effect.gen(function* () {
       const problems = canvasDrawingProblems(input);
       if (problems.length > 0) return yield* invalid(problems.join(" "));
@@ -191,7 +191,7 @@ export const layer = McpToolAccess.toLayer(CanvasToolkit, {
       };
     }),
   ),
-  astrolabe_canvas_keep: McpToolAccess.actsAsCaller(
+  almagist_canvas_keep: McpToolAccess.actsAsCaller(
     ({ repository, name, itemId, threadId, comment }) =>
       Effect.gen(function* () {
         const { caller, scope, projection } = yield* readThread(

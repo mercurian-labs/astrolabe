@@ -37,7 +37,7 @@ import * as Stream from "effect/Stream";
 import * as ServerConfig from "./config.ts";
 
 /** What a new vimrc file says, for a user who opens it from Settings. */
-const NEW_VIMRC = `" Vim in Astrolabe's editors: map, noremap, and unmap with their mode prefixes, set, and comments.
+const NEW_VIMRC = `" Vim in Almagist's editors: map, noremap, and unmap with their mode prefixes, set, and comments.
 `;
 
 /** The served vimrc for a file's text: the text, and the lines it cannot apply. */

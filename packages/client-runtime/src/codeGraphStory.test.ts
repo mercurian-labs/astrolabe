@@ -31,7 +31,7 @@ describe("code graph stories", () => {
   it("read JSON text and Cursor's envelope, and nothing that is not a story", () => {
     const story = { title: "Wiring", steps: STEPS.slice(0, 1) };
     expect(codeGraphShowInput(JSON.stringify(story))?.title).toBe("Wiring");
-    expect(codeGraphShowInput({ toolName: "astrolabe_code_graph_show", args: story })?.title).toBe(
+    expect(codeGraphShowInput({ toolName: "almagist_code_graph_show", args: story })?.title).toBe(
       "Wiring",
     );
     expect(codeGraphShowInput({ steps: [] })).toBeNull();

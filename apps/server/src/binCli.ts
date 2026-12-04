@@ -73,7 +73,7 @@ const connectUnavailableCommand = Command.make("connect", {
 export const makeCli = ({ cloudEnabled = hasCloudPublicConfig } = {}) =>
   Command.make(CLI_COMMAND, { ...sharedServerCommandFlags }).pipe(
     Command.withDescription(
-      `Run Astrolabe in this terminal and open it in your browser. To use it from your other devices, run \`${CLI_COMMAND} up\`.`,
+      `Run Almagist in this terminal and open it in your browser. To use it from your other devices, run \`${CLI_COMMAND} up\`.`,
     ),
     Command.withHandler(runDefaultServerCommand),
     Command.withSubcommands([

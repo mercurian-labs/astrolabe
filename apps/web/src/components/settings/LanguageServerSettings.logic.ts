@@ -212,7 +212,7 @@ const FIELD_LABELS: Record<LanguageServerOverrideEntry["field"], string> = {
 const SOURCE_LABELS: Record<LanguageServerSettingSource, string> = {
   machine: "all projects",
   project: "this project",
-  file: ".astrolabe/language-servers.json",
+  file: ".almagist/language-servers.json",
 };
 
 /** "Arguments from this project, Settings from all projects". */

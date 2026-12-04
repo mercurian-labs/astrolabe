@@ -35,4 +35,4 @@ Configure defaults in **Settings → Diffs & pull requests**:
 - **Hide whitespace changes**: Ignore whitespace-only edits.
 - **Default diff file state**: Expanded or collapsed by default.
 - **Open pull requests and changes panels proactively**: Automatically open relevant panels when turns finish.
-- **Open pull requests in Astrolabe**: Open PR and local commit links inside Astrolabe instead of an external browser (`Cmd/Ctrl+Click` always opens in your external browser).
+- **Open pull requests in Almagist**: Open PR and local commit links inside Almagist instead of an external browser (`Cmd/Ctrl+Click` always opens in your external browser).

@@ -283,12 +283,12 @@ describe("checkCursorProviderStatus", () => {
     {
       authenticationType: "browser" as const,
       message:
-        "Cursor needs a paid plan to run in Astrolabe. Upgrade this account or sign in with a different one.",
+        "Cursor needs a paid plan to run in Almagist. Upgrade this account or sign in with a different one.",
     },
     {
       authenticationType: "api-key" as const,
       message:
-        "Cursor needs a paid plan to run in Astrolabe. Upgrade the account that owns CURSOR_API_KEY or use a key from a paid account.",
+        "Cursor needs a paid plan to run in Almagist. Upgrade the account that owns CURSOR_API_KEY or use a key from a paid account.",
     },
   ])(
     "explains a rejected plan for $authenticationType authentication",
@@ -355,7 +355,7 @@ describe("checkCursorProviderStatus", () => {
         status: "error",
         auth: { status: "unknown" },
         message:
-          "Cursor needs a paid plan to run in Astrolabe. Upgrade the account that owns CURSOR_API_KEY or use a key from a paid account.",
+          "Cursor needs a paid plan to run in Almagist. Upgrade the account that owns CURSOR_API_KEY or use a key from a paid account.",
       },
     },
     {

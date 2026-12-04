@@ -64,7 +64,7 @@ export function WorkspacesSettings() {
         <SettingsSection title="Workspaces">
           <SettingsRow
             title="Sign in to work with your team"
-            description="Workspaces and teams need an Astrolabe account. Everything else works without one."
+            description="Workspaces and teams need an Almagist account. Everything else works without one."
             control={
               <Button size="sm" onClick={startCloudSignIn}>
                 Sign in

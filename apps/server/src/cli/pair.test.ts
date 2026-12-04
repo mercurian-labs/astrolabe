@@ -317,7 +317,7 @@ describe("t3 pair", () => {
           readonly scopes: ReadonlyArray<string>;
         }>;
         assert.equal(credentials.length, 1);
-        assert.equal(credentials[0]?.label, "astrolabe pair");
+        assert.equal(credentials[0]?.label, "almagist pair");
         assert.deepEqual(credentials[0]?.scopes, AuthStandardClientScopes);
       }),
     ).pipe(
@@ -424,7 +424,7 @@ describe("t3 pair", () => {
         const rendered = String(
           typeof error === "object" && error !== null && "cause" in error ? error.cause : error,
         );
-        assert.include(rendered, "No running Astrolabe server found.");
+        assert.include(rendered, "No running Almagist server found.");
         for (const subcommand of hasCloudPublicConfig ? ["serve", "connect"] : ["serve"]) {
           const { command } = yield* resolveHostCliCommand(subcommand, ["--base-dir", baseDir]);
           assert.include(rendered, `\`${command}\``);
@@ -464,7 +464,7 @@ describe("t3 pair", () => {
           ),
         );
 
-        assert.include(String(error), "No running Astrolabe server found.");
+        assert.include(String(error), "No running Almagist server found.");
         assert.notInclude(String(error), sharedHome);
         assert.deepEqual(NodeFS.readdirSync(NodePath.join(sharedHome, "userdata")), [
           "server-runtime.json",
@@ -501,7 +501,7 @@ describe("t3 pair", () => {
           if (Exit.isFailure(exit)) {
             assert.include(
               String(Cause.squash(exit.cause)),
-              `npx @mercurian/astrolabe@0.0.45 pair --base-dir ${baseDir}`,
+              `npx almagist@0.0.45 pair --base-dir ${baseDir}`,
             );
           }
         }),
@@ -896,7 +896,7 @@ describe("auth scope options", () => {
       if (!CliError.isCliError(error) || error._tag !== "ShowHelp") {
         assert.fail(`Expected ShowHelp, got ${String(error)}`);
       }
-      assert.deepEqual(error.commandPath, ["astrolabe", ...command]);
+      assert.deepEqual(error.commandPath, ["almagist", ...command]);
       const scopeError = error.errors[0];
       if (scopeError?._tag !== "InvalidValue") {
         assert.fail(`Expected InvalidValue, got ${String(scopeError?._tag)}`);

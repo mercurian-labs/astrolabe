@@ -15,12 +15,12 @@ import { SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 
 const FAILURE_TITLES = {
-  install: msg("Could not install astrolabe"),
-  uninstall: msg("Could not remove astrolabe"),
-  addToPath: msg("Could not add astrolabe to PATH"),
+  install: msg("Could not install almagist"),
+  uninstall: msg("Could not remove almagist"),
+  addToPath: msg("Could not add almagist to PATH"),
 } as const;
 
-/** The desktop `astrolabe` command's state, and its actions with a toast on failure. */
+/** The desktop `almagist` command's state, and its actions with a toast on failure. */
 export function useDesktopCliCommand() {
   const bridge = getDesktopCliCommandBridge();
   const query = useEnvironmentQuery(bridge ? desktopCliCommandStateAtom : null);
@@ -63,14 +63,14 @@ export function CliCommandSettingsRow() {
   const description = state.shadowedBy
     ? resolve(
         msg(
-          "Another astrolabe at {path} runs first in a new terminal. Remove it to use Astrolabe's.",
+          "Another almagist at {path} runs first in a new terminal. Remove it to use Almagist's.",
           {
             path: state.shadowedBy,
           },
         ),
       )
     : !installed
-      ? resolve(msg("Run Astrolabe's CLI as `astrolabe` from any terminal."))
+      ? resolve(msg("Run Almagist's CLI as `almagist` from any terminal."))
       : state.onPath
         ? resolve(
             msg("Installed at {path}. Open a new terminal to use it.", {
@@ -92,7 +92,7 @@ export function CliCommandSettingsRow() {
               )
             : resolve(
                 msg(
-                  "Installed at {path}, which is not on your PATH yet. Add its folder to your PATH to run `astrolabe`.",
+                  "Installed at {path}, which is not on your PATH yet. Add its folder to your PATH to run `almagist`.",
                   { path: state.installedPath },
                 ),
               );

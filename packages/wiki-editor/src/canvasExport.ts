@@ -118,7 +118,7 @@ function outline(node: CanvasNode, paint: CanvasPaint) {
   if (shape.kind === "box") return { line, fill, inside: node };
   const { x, y, width, height } = node;
   // Where its text goes: the box inside the shape.
-  const inset = node.type === "text" && node.astrolabe?.shape === "ellipse" ? 0.146 : 0.25;
+  const inset = node.type === "text" && node.almagist?.shape === "ellipse" ? 0.146 : 0.25;
   return {
     line,
     fill,
@@ -366,7 +366,7 @@ export function drawCanvasExport(
     context.fillStyle = colors.muted;
     context.font = "12px sans-serif";
     context.textAlign = "end";
-    context.fillText("Astrolabe", area.x + area.width - 12, area.y + area.height - 12);
+    context.fillText("Almagist", area.x + area.width - 12, area.y + area.height - 12);
     context.textAlign = "start";
   }
 }

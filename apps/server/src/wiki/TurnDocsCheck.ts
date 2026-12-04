@@ -65,7 +65,7 @@ export function turnDocsMessage({ bases, links }: TurnDocsProblems): string {
   ];
   const oneBase = bases.length === 1;
   return [
-    `Astrolabe checked the documents your last turn changed, and ${found.join(" and ")}.`,
+    `Almagist checked the documents your last turn changed, and ${found.join(" and ")}.`,
     ...bases.map((base) =>
       [located(base), ...base.problems.map((problem) => `- ${problem}`)].join("\n"),
     ),
@@ -80,7 +80,7 @@ export function turnDocsMessage({ bases, links }: TurnDocsProblems): string {
       ...(bases.length === 0
         ? []
         : [
-            `Fix ${oneBase ? "the base" : "the bases"}, then run ${oneBase ? "it" : "each"} with astrolabe_project_query to check what it lists.`,
+            `Fix ${oneBase ? "the base" : "the bases"}, then run ${oneBase ? "it" : "each"} with almagist_project_query to check what it lists.`,
           ]),
       ...(links.length === 0
         ? []

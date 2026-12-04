@@ -1,4 +1,4 @@
-// Astrolabe · drafting. Motion plays once on arrival or answers the pointer; every loop stops when
+// Almagist · drafting. Motion plays once on arrival or answers the pointer; every loop stops when
 // it settles. One scroll-woken rAF maps scroll position to the effects that need it (manifesto ink,
 // thread figure, header). Reduced motion shows every finished state at once with interaction intact;
 // without this script the page reads as a document.
@@ -251,15 +251,31 @@ if (field) {
 
 const manifesto = $("[data-ink-words]");
 if (manifesto && motion) {
-  const words = manifesto.textContent.trim().split(/\s+/);
-  manifesto.textContent = "";
-  const spans = words.map((word, index) => {
-    const span = document.createElement("span");
-    span.className = "w";
-    span.textContent = word;
-    manifesto.append(span, index < words.length - 1 ? " " : "");
-    return span;
-  });
+  const spans = [];
+  const wrapTextNodes = (parent) => {
+    for (const node of Array.from(parent.childNodes)) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const parts = (node.textContent || "").split(/(\s+)/);
+        const frag = document.createDocumentFragment();
+        for (const part of parts) {
+          if (!part) continue;
+          if (/^\s+$/.test(part)) {
+            frag.append(part);
+          } else {
+            const span = document.createElement("span");
+            span.className = "w";
+            span.textContent = part;
+            spans.push(span);
+            frag.append(span);
+          }
+        }
+        node.replaceWith(frag);
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        wrapTextNodes(node);
+      }
+    }
+  };
+  wrapTextNodes(manifesto);
   let lit = -1;
   jobs.push((vh) => {
     const rect = manifesto.getBoundingClientRect();

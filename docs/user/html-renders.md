@@ -4,10 +4,10 @@ Agents can render self-contained HTML visuals (charts, tables, image collages, m
 
 ## Visual replies (HTML renders)
 
-Ask an agent for a visual (e.g. "show this as a chart" or "make a collage of these screenshots"). Diagrams of boxes and arrows are drawn as [canvases](#canvases). The rendered page appears above the agent's reply, adapts to your light/dark theme, and runs sandboxed away from your Astrolabe session.
+Ask an agent for a visual (e.g. "show this as a chart" or "make a collage of these screenshots"). Diagrams of boxes and arrows are drawn as [canvases](#canvases). The rendered page appears above the agent's reply, adapts to your light/dark theme, and runs sandboxed away from your Almagist session.
 
 - **Local images**: Embedded when published so they stay intact even if the original files move or are deleted.
-- **Preview browser**: Before publishing, agents verify their visual with Astrolabe's bundled headless Chromium (~120 MB one-time download, shared with [remote browser tabs](./remote-access.md#browser-host-setup)).
+- **Preview browser**: Before publishing, agents verify their visual with Almagist's bundled headless Chromium (~120 MB one-time download, shared with [remote browser tabs](./remote-access.md#browser-host-setup)).
 - **Network restrictions**: Previews can load public CDN assets but block private/local-network IPs. If Clash/Mihomo fake-IP DNS causes CDN loads to fail, inline the resource, add the host to `fake-ip-filter`, or switch proxy DNS to `redir-host`.
 
 ## Canvases
@@ -20,14 +20,14 @@ The agent shows a canvas inside its reply, beside the text that explains it: the
 
 A canvas stays in its thread and is deleted with it, unless you keep it. **Keep in the project…** in the board's menu or at the foot of the reply, or **Keep** on the phone's board, lets you add a comment, then **Add to chat** puts the canvas in the composer as a chip. Say what you want done with it, invoke any skill you like, and send: the agent can save it into the project as it looks in the thread, on the thread's branch. On a computer, ⌘Enter or Ctrl+Enter adds it and sends. **Place in the project** does the saving yourself: it asks for a name, with a folder before the name if you want it in one, and which of the project's repositories when it has several. In a thread with its own worktree, the canvas is written there for you to commit with the thread's other changes. In a hosted repository's main checkout it goes to your draft, which reaches the host when you open a pull request from it; anywhere else it is written on disk (see [Where your edits go](project-docs.md#where-your-edits-go)). Either way the thread's canvas stays as it was. Code cards link to the code in their own repository.
 
-A kept code card is a link to that file at a commit your remote has, so it works outside Astrolabe too. If the thread's commit isn't pushed, the link goes to the nearest commit that is, and Keep tells you the code there may differ. A card becomes plain text, naming the file and commit, if the file isn't in a pushed commit or the repository has no remote, or on a server such as Bitbucket Data Center that has no such link.
+A kept code card is a link to that file at a commit your remote has, so it works outside Almagist too. If the thread's commit isn't pushed, the link goes to the nearest commit that is, and Keep tells you the code there may differ. A card becomes plain text, naming the file and commit, if the file isn't in a pushed commit or the repository has no remote, or on a server such as Bitbucket Data Center that has no such link.
 
 Canvases use the open JSON Canvas format.
 
 ## MCP apps
 
-MCP servers supporting the [MCP Apps](https://github.com/modelcontextprotocol/ext-apps) standard render interactive UIs directly below their tool calls (supported on Codex and Claude Code 2.1.301+ on up-to-date Astrolabe servers).
+MCP servers supporting the [MCP Apps](https://github.com/modelcontextprotocol/ext-apps) standard render interactive UIs directly below their tool calls (supported on Codex and Claude Code 2.1.301+ on up-to-date Almagist servers).
 
-- **Safety**: Astrolabe asks before an MCP app runs non-read-only server tools, posts messages to the thread, opens links (mobile), or saves files. Navigating away from its own page stops the app.
+- **Safety**: Almagist asks before an MCP app runs non-read-only server tools, posts messages to the thread, opens links (mobile), or saves files. Navigating away from its own page stops the app.
 - **Session requirement**: Apps remain viewable after a turn ends, but interacting with them requires the thread's agent session to be running.
 - **Full screen**: Expand an app full screen and press `Esc` (or the corner button) to return to the thread.

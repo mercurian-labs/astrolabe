@@ -517,7 +517,7 @@ const decodeHostSetup = (reason: string): PreviewStreamHostSetup => {
       return { need: value.need, command: value.command };
     }
   } catch {}
-  return { need: "sandbox", command: "sudo npx @mercurian/astrolabe browser setup" };
+  return { need: "sandbox", command: "sudo npx almagist browser setup" };
 };
 
 export const previewStreamHostSetupMessage = (

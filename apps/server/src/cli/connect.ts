@@ -96,7 +96,7 @@ function formatDeviceAuthorizationPrompt(
   const minutes = Math.max(1, Math.round(Duration.toMinutes(prompt.expiresIn)));
   return [
     offerBrowser
-      ? "Open this URL to sign in to Astrolabe:"
+      ? "Open this URL to sign in to Almagist:"
       : "Open this URL on a device with a browser:",
     `  ${prompt.verificationUriComplete ?? prompt.verificationUri}`,
     "",
@@ -253,8 +253,8 @@ function formatCloudStatus(
           : !status.desired
             ? `Run \`${commands.link}\` to turn on remote access.`
             : publishOnly
-              ? "Start Astrolabe to provision the environment link."
-              : "Start Astrolabe to provision the environment link and launch its remote access tunnel.";
+              ? "Start Almagist to provision the environment link."
+              : "Start Almagist to provision the environment link and launch its remote access tunnel.";
 
   return [
     "Remote access",
@@ -402,7 +402,7 @@ function formatAlertBox(text: string): string {
 }
 
 /**
- * Waits for the server that `astrolabe connect` just started to prove other devices
+ * Waits for the server that `almagist connect` just started to prove other devices
  * can reach it, so a broken tunnel fails setup instead of looking green.
  */
 export const waitForReachability = Effect.fn("cloud.cli.wait_for_reachability")(function* () {
@@ -422,7 +422,7 @@ export const waitForReachability = Effect.fn("cloud.cli.wait_for_reachability")(
   yield* Console.error(
     formatAlertBox(
       last === null
-        ? "✕ Could not check remote access\n  The Astrolabe server on this machine did not answer.\n  Fix: run `astrolabe service status`, then `astrolabe connect status`."
+        ? "✕ Could not check remote access\n  The Almagist server on this machine did not answer.\n  Fix: run `almagist service status`, then `almagist connect status`."
         : formatReachabilityFailure(last),
     ),
   );
@@ -515,11 +515,11 @@ const reportCloudDisconnectResults = Effect.fn("cloud.cli.report_disconnect_resu
       yield* Console.warn(
         input.clearAuthorization
           ? "Could not turn off remote access for this environment before signing out.\nThe stored CLI authorization was still removed locally."
-          : "Could not turn off remote access for this environment yet.\nRun `astrolabe connect unlink` again when remote access is reachable, or remove it from the Remote access page of your Astrolabe account.",
+          : "Could not turn off remote access for this environment yet.\nRun `almagist connect unlink` again when remote access is reachable, or remove it from the Remote access page of your Almagist account.",
       );
     } else if (input.relayResult.value.status === "not-authenticated") {
       yield* Console.warn(
-        "Remote access for this environment was not turned off.\nRemove it from the Remote access page of your Astrolabe account, or run `astrolabe connect login` and retry.",
+        "Remote access for this environment was not turned off.\nRemove it from the Remote access page of your Almagist account, or run `almagist connect login` and retry.",
       );
     } else if (input.relayResult.value.status === "revoked") {
       yield* Console.log("Turned off remote access for this environment.");
@@ -548,7 +548,7 @@ export const disconnectCloud = Effect.fn("cloud.cli.disconnect")(function* (opti
 
   if (options.clearAuthorization) {
     yield* Console.log(
-      "Signed out locally.\nThe background service is managed separately with `astrolabe service`.",
+      "Signed out locally.\nThe background service is managed separately with `almagist service`.",
     );
   }
   return liveResult;
@@ -614,7 +614,7 @@ function formatRelayClientReady(version: string): string {
 const linkEnvironmentForConnect = Effect.fn("cloud.cli.link_environment")(function* (options: {
   readonly headless: boolean;
   readonly publishOnly?: boolean;
-  /** For `astrolabe up`, where the user already chose remote access: install it quietly, without asking. */
+  /** For `almagist up`, where the user already chose remote access: install it quietly, without asking. */
   readonly installRelayClient?: boolean;
 }) {
   const publishOnly = options.publishOnly ?? false;
@@ -699,9 +699,9 @@ const connectLinkCommand = Command.make("link", {
             ? "publish agent activity (no remote access tunnel)"
             : "make this machine reachable";
           const next = Option.isSome(running)
-            ? `An Astrolabe server is already running. Restart it to ${purpose}: run \`${yield* resolveHostCliHint("service restart", flags.baseDir)}\` for the background service, or stop the server and start it again.`
+            ? `An Almagist server is already running. Restart it to ${purpose}: run \`${yield* resolveHostCliHint("service restart", flags.baseDir)}\` for the background service, or stop the server and start it again.`
             : flags.publishOnly
-              ? `Start Astrolabe to ${purpose}.`
+              ? `Start Almagist to ${purpose}.`
               : `Start the server with \`${yield* resolveHostCliHint("serve", flags.baseDir)}\` to ${purpose}.`;
           yield* Console.log(`✓ Authorized${connectedAs(linked.identity)}\n\nNext\n  ${next}`);
         }
@@ -834,13 +834,13 @@ const connectPublishCommand = Command.make("publish", {
         // A desired managed link already covers publishing and must not be downgraded.
         if (yield* CliState.readCliDesiredCloudLink) {
           yield* Console.log(
-            "A remote access link is already pending. Start Astrolabe to finish provisioning it; publishing starts once it links.",
+            "A remote access link is already pending. Start Almagist to finish provisioning it; publishing starts once it links.",
           );
           return;
         }
         yield* CliState.setCliDesiredCloudLink(true, "publish_only");
         yield* Console.log(
-          "Restart Astrolabe to finish authorizing this environment to publish (no remote access tunnel is created).",
+          "Restart Almagist to finish authorizing this environment to publish (no remote access tunnel is created).",
         );
       }),
     ),
@@ -865,7 +865,7 @@ const connectLogoutCommand = Command.make("logout", {
   ),
 );
 
-// `astrolabe connect` itself is `astrolabe up --connect`, in up.ts.
+// `almagist connect` itself is `almagist up --connect`, in up.ts.
 export const connectSubcommands = [
   connectLoginCommand,
   connectLinkCommand,

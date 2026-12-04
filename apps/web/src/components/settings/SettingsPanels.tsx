@@ -2738,7 +2738,7 @@ export function AboutSettingsPanel() {
       <SettingsSection id="legal" title={gt("Legal")}>
         <SettingsRow
           {...setting("privacy-policy")}
-          description={gt("How we handle your data. Astrolabe collects no usage data.")}
+          description={gt("How we handle your data. Almagist collects no usage data.")}
           control={
             <Button
               render={<a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer noopener" />}
@@ -2751,9 +2751,7 @@ export function AboutSettingsPanel() {
         />
         <SettingsRow
           {...setting("open-source-licenses")}
-          description={gt(
-            "Notices for dependencies, assets, and optional tools used by Astrolabe.",
-          )}
+          description={gt("Notices for dependencies, assets, and optional tools used by Almagist.")}
           control={
             <Button
               render={<Link to="/settings/open-source-licenses" />}

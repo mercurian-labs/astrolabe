@@ -1,12 +1,18 @@
 /**
- * People set `ASTROLABE_*`; the code reads upstream's `T3CODE_*`. Each entry point calls this once,
- * before anything reads the environment: `ASTROLABE_X` sets `T3CODE_X`, and inherited `T3CODE_HOME`,
- * `_PORT` and `_HOST` are dropped so Astrolabe never opens T3 Code's database or takes its port. The
- * first process marks the environment, so a server Astrolabe spawns keeps its parent's values.
+ * Run once per process tree before anything reads the environment: `ALMAGIST_X` sets `T3CODE_X`,
+ * and an inherited T3 Code or Astrolabe home, port and host are dropped so Almagist never opens
+ * their database or takes their port. Children keep the values their Almagist parent set.
  */
-const PREFIX = "ASTROLABE_";
-const APPLIED = "ASTROLABE_ENV_APPLIED";
-const STATE_VARIABLES = ["T3CODE_HOME", "T3CODE_PORT", "T3CODE_HOST"] as const;
+const PREFIX = "ALMAGIST_";
+const APPLIED = "ALMAGIST_ENV_APPLIED";
+const STATE_VARIABLES = [
+  "T3CODE_HOME",
+  "T3CODE_PORT",
+  "T3CODE_HOST",
+  "ASTROLABE_HOME",
+  "ASTROLABE_PORT",
+  "ASTROLABE_HOST",
+] as const;
 
 export function applyAstrolabeEnv(env: Record<string, string | undefined>): void {
   if (env[APPLIED] === "1") return;

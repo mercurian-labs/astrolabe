@@ -148,7 +148,7 @@ const unauthorized = (input: {
   return HttpServerResponse.jsonUnsafe(
     {
       error: "invalid_mcp_credential",
-      message: "A valid Astrolabe MCP credential is required.",
+      message: "A valid Almagist MCP credential is required.",
     },
     {
       status: 401,
@@ -1553,7 +1553,7 @@ export const layerInProcessMcpServer = McpServer.middleware<{
 
 export const layerMcpTransport = <RA, RE, RR>(registrations: Layer.Layer<RA, RE, RR>) =>
   McpServer.layerHttp({
-    name: "Astrolabe",
+    name: "Almagist",
     version: packageJson.version,
     path: MCP_HTTP_PATH,
     protocols: mcpProtocols,

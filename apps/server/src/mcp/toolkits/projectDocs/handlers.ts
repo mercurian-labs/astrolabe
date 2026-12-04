@@ -281,7 +281,7 @@ const addresses = (root: string, files: ReadonlyArray<string>) =>
 
 export const layer = McpToolAccess.toLayer(ProjectDocsToolkit, {
   // Reads see the calling thread's checkout of each folder as it stands, unsaved edits included.
-  astrolabe_project_orient: McpToolAccess.reads(({ map, repository }) =>
+  almagist_project_orient: McpToolAccess.reads(({ map, repository }) =>
     Effect.gen(function* () {
       const context = yield* access();
       const placed = yield* place(context, map, repository);
@@ -295,7 +295,7 @@ export const layer = McpToolAccess.toLayer(ProjectDocsToolkit, {
       return { repository: root.key, ...result };
     }),
   ),
-  astrolabe_project_links: McpToolAccess.reads(({ name, repository }) =>
+  almagist_project_links: McpToolAccess.reads(({ name, repository }) =>
     Effect.gen(function* () {
       const context = yield* access();
       const placed = yield* place(context, name, repository);
@@ -316,7 +316,7 @@ export const layer = McpToolAccess.toLayer(ProjectDocsToolkit, {
       return projectLinksResult(index, found.file);
     }),
   ),
-  astrolabe_project_query: McpToolAccess.reads(({ base, view, repository }) =>
+  almagist_project_query: McpToolAccess.reads(({ base, view, repository }) =>
     Effect.gen(function* () {
       const context = yield* access();
       const placed = yield* place(context, base, repository);
@@ -345,7 +345,7 @@ export const layer = McpToolAccess.toLayer(ProjectDocsToolkit, {
     }),
   ),
   // Written uncommitted into the calling thread's checkout; only a live thread may write.
-  astrolabe_project_transform: McpToolAccess.actsAsCaller(({ transform, repository }) =>
+  almagist_project_transform: McpToolAccess.actsAsCaller(({ transform, repository }) =>
     Effect.gen(function* () {
       const context = yield* access();
       const placed = yield* place(context, subjectOf(transform), repository);

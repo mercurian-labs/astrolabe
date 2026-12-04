@@ -51,11 +51,11 @@ const STORY = {
 describe("code graph views", () => {
   it("read each provider's finished calls, oldest first, over all their steps' nodes", () => {
     const views = codeGraphViews([
-      call("b", 2, "mcp__t3-code__astrolabe_code_graph_show", STORY),
-      // Codex hands JSON text; Cursor wraps the arguments.
+      call("b", 2, "mcp__t3-code__almagist_code_graph_show", STORY),
+      // Codex hands JSON text, here under the name older threads recorded; Cursor wraps the arguments.
       call("a", 1, "astrolabe_code_graph_show", JSON.stringify({ steps: [STORY.steps[0]] })),
-      call("c", 3, "astrolabe_code_graph_show", {
-        toolName: "astrolabe_code_graph_show",
+      call("c", 3, "almagist_code_graph_show", {
+        toolName: "almagist_code_graph_show",
         args: { steps: [{ caption: "Only this.", focus: ["lib"] }] },
       }),
     ]);
@@ -84,19 +84,19 @@ describe("code graph views", () => {
   it("skip running, failed, malformed and other tools' calls", () => {
     expect(
       codeGraphViews([
-        call("running", 1, "astrolabe_code_graph_show", STORY, { status: "running" }),
-        call("failed", 2, "astrolabe_code_graph_show", STORY, {
+        call("running", 1, "almagist_code_graph_show", STORY, { status: "running" }),
+        call("failed", 2, "almagist_code_graph_show", STORY, {
           output: { isError: true, content: [{ type: "text", text: "nope" }] },
         }),
-        call("empty", 3, "astrolabe_code_graph_show", { steps: [] }),
-        call("nofocus", 4, "astrolabe_code_graph_show", { steps: [{ caption: "x", focus: [] }] }),
-        call("other", 5, "astrolabe_code_map", STORY),
+        call("empty", 3, "almagist_code_graph_show", { steps: [] }),
+        call("nofocus", 4, "almagist_code_graph_show", { steps: [{ caption: "x", focus: [] }] }),
+        call("other", 5, "almagist_code_map", STORY),
       ]),
     ).toEqual([]);
   });
 
   it("keep a step inside its view", () => {
-    const [view] = codeGraphViews([call("b", 1, "astrolabe_code_graph_show", STORY)]);
+    const [view] = codeGraphViews([call("b", 1, "almagist_code_graph_show", STORY)]);
     if (view === undefined) throw new Error("no view");
     expect([clampStep(view, -1), clampStep(view, 1), clampStep(view, 9)]).toEqual([0, 1, 1]);
   });

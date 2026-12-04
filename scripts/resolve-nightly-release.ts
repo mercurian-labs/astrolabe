@@ -117,7 +117,7 @@ export const resolveNightlyReleaseMetadata = (
     baseVersion,
     version,
     tag: `v${version}`,
-    name: `Astrolabe ${CHANNEL_RELEASE_LABELS[channel]} ${version} (${shortSha})`,
+    name: `Almagist ${CHANNEL_RELEASE_LABELS[channel]} ${version} (${shortSha})`,
     shortSha,
   };
 };

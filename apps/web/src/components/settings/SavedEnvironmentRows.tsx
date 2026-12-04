@@ -395,7 +395,7 @@ export function SavedBackendListRow({
           environmentId={environmentId}
           serverLabel={gt("{label} server", {
             label: environment.label,
-            $context: "names an Astrolabe server inside sentences such as {serverLabel} updated",
+            $context: "names an Almagist server inside sentences such as {serverLabel} updated",
           })}
           fromVersion={lastDescriptor?.serverVersion}
           targetVersion={APP_VERSION}
@@ -407,7 +407,7 @@ export function SavedBackendListRow({
           environmentId={environmentId}
           serverLabel={gt("{label} server", {
             label: environment.label,
-            $context: "names an Astrolabe server inside sentences such as {serverLabel} updated",
+            $context: "names an Almagist server inside sentences such as {serverLabel} updated",
           })}
           selfUpdate={resolveServerSelfUpdateCapability(environment.serverConfig)}
           installation={environment.serverConfig?.environment.capabilities.serverInstallation}
@@ -771,15 +771,13 @@ function ConfiguredCloudLinkRow({
         <SettingsRow
           title={setting("t3-connect").title}
           description={gt(
-            "Remote access for this environment was removed. Run `astrolabe connect link` on the host to link it again.",
+            "Remote access for this environment was removed. Run `almagist connect link` on the host to link it again.",
           )}
         />
       ) : (
         <SettingsRow
           title={setting("t3-connect").title}
-          description={gt(
-            "Run `astrolabe connect link` on the host, then restart Astrolabe there.",
-          )}
+          description={gt("Run `almagist connect link` on the host, then restart Almagist there.")}
         />
       )}
       {signedOut && showSwitch ? null : (
@@ -830,7 +828,7 @@ function ConfiguredCloudLinkRow({
         <SettingsRow
           title={setting("connect-device-approval").title}
           description={gt(
-            "Devices that sign in to your Astrolabe account wait until someone already connected here approves them.",
+            "Devices that sign in to your Almagist account wait until someone already connected here approves them.",
           )}
           managed={connectDenial}
           control={

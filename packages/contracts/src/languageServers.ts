@@ -517,7 +517,7 @@ export const LanguageServerSettings = Schema.Struct({
 });
 export type LanguageServerSettings = typeof LanguageServerSettings.Type;
 
-/** A checkout's own `.astrolabe/language-servers.json`. */
+/** A checkout's own `.almagist/language-servers.json` (or `.astrolabe/language-servers.json`). */
 export const LanguageServerProjectFile = Schema.Struct({
   /** Repository-relative. */
   path: Schema.String,

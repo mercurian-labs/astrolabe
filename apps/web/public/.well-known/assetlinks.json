@@ -3,7 +3,7 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "com.mercurian.astrolabe",
+      "package_name": "com.mercurian.almagist",
       "sha256_cert_fingerprints": []
     }
   },
@@ -11,7 +11,7 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "com.mercurian.astrolabe.preview",
+      "package_name": "com.mercurian.almagist.preview",
       "sha256_cert_fingerprints": []
     }
   },
@@ -19,7 +19,7 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "com.mercurian.astrolabe.dev",
+      "package_name": "com.mercurian.almagist.dev",
       "sha256_cert_fingerprints": []
     }
   }

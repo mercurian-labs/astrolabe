@@ -1,15 +1,18 @@
 name: Deploy landing site
 
-# astrolabe.sh is apps/landing, served by the assets-only Cloudflare Worker
-# `astrolabe-site` (apps/landing/wrangler.jsonc). The site depends on no other
-# workspace package, so only its own files, the workspace install inputs and
-# this workflow trigger a deploy.
+# almagist.app is apps/landing, served by the assets-only Cloudflare Worker
+# `almagist-site` (apps/landing/wrangler.jsonc). The site's only workspace
+# dependency is @t3tools/shared (for the almagist.json schema), so its own files,
+# that package and the contracts it builds the schema from, the workspace
+# install inputs and this workflow trigger a deploy.
 on:
   push:
     branches:
       - main
     paths:
       - apps/landing/**
+      - packages/shared/**
+      - packages/contracts/**
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
@@ -25,9 +28,9 @@ concurrency:
 
 jobs:
   deploy_landing:
-    name: Deploy astrolabe.sh
+    name: Deploy almagist.app
     # A manual run from another branch would deploy that branch to production.
-    if: github.repository == 'mercurian-labs/astrolabe' && github.ref == 'refs/heads/main'
+    if: github.repository == 'mercurian-labs/almagist' && github.ref == 'refs/heads/main'
     runs-on: blacksmith-2vcpu-ubuntu-2404
     timeout-minutes: 10
     steps:

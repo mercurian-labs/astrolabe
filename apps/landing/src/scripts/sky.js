@@ -1,4 +1,4 @@
-// Astrolabe · drafting · the sky: the hero instrument's maths, kept apart from drawing so `node` can
+// Almagist · drafting · the sky: the hero instrument's maths, kept apart from drawing so `node` can
 // import and check it. Angles in degrees, times as Dates (UTC inside). Sidereal time to well under a
 // second, the sun to about 0.01°, stars precessed to the date; altitudes are geometric, no refraction.
 

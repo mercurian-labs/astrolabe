@@ -68,7 +68,7 @@ const signIn = (api: string, email: string) =>
       for (let attempt = 0; attempt < 30; attempt++) {
         const html = await (await fetch(`${api}/dev/mailbox`)).text();
         const mine = html.split("<article>").find((article) => article.includes(email));
-        const match = mine?.match(/(\d{6}) is your Astrolabe sign-in code/);
+        const match = mine?.match(/(\d{6}) is your Almagist sign-in code/);
         if (match) return match[1]!;
         // oxlint-disable-next-line t3code/no-real-time-wait-in-tests -- polls the deployed stack's dev mailbox over HTTP; nothing tells the test when the mail lands.
         await new Promise((resolve) => setTimeout(resolve, 500));

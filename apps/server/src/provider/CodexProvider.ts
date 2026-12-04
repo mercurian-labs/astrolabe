@@ -146,7 +146,7 @@ const CODEX_CATALOG_REFRESH_POLL = "100 millis" as const;
  * to the originator: tiers it offers only to clients it recognises (Sol Ultrafast) stay out of
  * Astrolabe's picker until OpenAI recognises "Astrolabe".
  */
-const CODEX_CLIENT_NAME = "Astrolabe";
+const CODEX_CLIENT_NAME = "Almagist";
 // Handshake plus account/models/skills requests can exceed the shared 10s probe budget.
 const CODEX_AUTH_PROBE_TIMEOUT_MS = 20_000;
 const CODEX_DISCOVERY_MARGIN_MS = 250;
@@ -952,7 +952,7 @@ const makePendingCodexProvider = Effect.fn("CodexProvider.makePendingCodexProvid
         version: null,
         status: "warning",
         auth: { status: "unknown" },
-        message: "Codex is disabled in Astrolabe settings.",
+        message: "Codex is disabled in Almagist settings.",
       },
     });
   }
@@ -1053,7 +1053,7 @@ export const checkCodexProviderStatus = Effect.fn("checkCodexProviderStatus")(fu
         version: null,
         status: "warning",
         auth: { status: "unknown" },
-        message: "Codex is disabled in Astrolabe settings.",
+        message: "Codex is disabled in Almagist settings.",
       },
     });
   }

@@ -33,7 +33,11 @@ import type { LanguageServerSpec, Launch } from "./registry.ts";
  */
 
 /** A checkout's own settings, read only in a trusted project. */
-export const PROJECT_FILE = ".astrolabe/language-servers.json";
+export const PROJECT_FILE = ".almagist/language-servers.json";
+/** Read when a checkout has no `PROJECT_FILE`: where Astrolabe kept it. */
+const LEGACY_PROJECT_FILE = ".astrolabe/language-servers.json";
+/** Where a checkout's file is looked for, in order; the first that exists is used. */
+export const PROJECT_FILES = [PROJECT_FILE, LEGACY_PROJECT_FILE] as const;
 
 const SettingsFile = Schema.Struct({
   machine: LanguageServerSettingsLayerSchema,
@@ -377,30 +381,31 @@ export interface ProjectFileSettings {
 export const parseProjectFile = (
   text: string,
   isServer: (server: string) => boolean,
+  file: string = PROJECT_FILE,
 ): ProjectFileSettings | { readonly problem: string } => {
   const parsed = parseJson(text);
-  if (parsed === null) return { problem: `${PROJECT_FILE} isn't valid JSON.` };
+  if (parsed === null) return { problem: `${file} isn't valid JSON.` };
   if (!isObject(parsed) || !isObject(parsed.servers)) {
-    return { problem: `${PROJECT_FILE} needs a "servers" object.` };
+    return { problem: `${file} needs a "servers" object.` };
   }
   const extra = Object.keys(parsed).find((key) => key !== "servers");
-  if (extra !== undefined) return { problem: `${PROJECT_FILE} can't set "${extra}".` };
+  if (extra !== undefined) return { problem: `${file} can't set "${extra}".` };
   for (const [server, entry] of Object.entries(parsed.servers)) {
     if (!isServer(server)) {
-      return { problem: `${PROJECT_FILE} names "${server}", which isn't a language server here.` };
+      return { problem: `${file} names "${server}", which isn't a language server here.` };
     }
-    if (!isObject(entry)) return { problem: `${PROJECT_FILE}: "${server}" must be an object.` };
+    if (!isObject(entry)) return { problem: `${file}: "${server}" must be an object.` };
     const field = Object.keys(entry).find(
       (key) => key !== "settings" && key !== "initializationOptions",
     );
     if (field !== undefined) {
       return {
-        problem: `${PROJECT_FILE} can't set "${field}" of ${server}: only settings and initializationOptions.`,
+        problem: `${file} can't set "${field}" of ${server}: only settings and initializationOptions.`,
       };
     }
     if (!isOverride(entry)) {
       return {
-        problem: `${PROJECT_FILE}: settings and initializationOptions of ${server} must be objects.`,
+        problem: `${file}: settings and initializationOptions of ${server} must be objects.`,
       };
     }
   }

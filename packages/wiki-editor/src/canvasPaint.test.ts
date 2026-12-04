@@ -12,7 +12,7 @@ import {
 } from "./canvasPaint";
 
 const box = { x: 0, y: 0, width: 200, height: 100 };
-const styled = (style: CanvasStyle) => ({ astrolabe: { style } });
+const styled = (style: CanvasStyle) => ({ almagist: { style } });
 const card = (more: object = {}): CanvasNode => ({
   id: "c",
   type: "text",
@@ -78,7 +78,7 @@ describe("canvasPaint", () => {
     ],
     [
       "corners on a shape, which keeps none",
-      card({ astrolabe: { shape: "ellipse", style: { corners: "round" } } }),
+      card({ almagist: { shape: "ellipse", style: { corners: "round" } } }),
       { kind: "shape", radius: 0 },
     ],
     ["a stroke, round at its default", stroke(), { kind: "stroke", width: 2.5, cap: "round" }],
@@ -100,7 +100,7 @@ describe("canvasPaint", () => {
 
   it("outlines a box with its corners, and a shape as its path", () => {
     expect(canvasOutline(card(), canvasPaint(card()))).toEqual({ kind: "box", ...box, radius: 8 });
-    const diamond = card({ astrolabe: { shape: "diamond" } });
+    const diamond = card({ almagist: { shape: "diamond" } });
     expect(canvasOutline(diamond, canvasPaint(diamond))).toEqual({
       kind: "path",
       d: "M100 0L200 50L100 100L0 50Z",

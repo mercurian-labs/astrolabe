@@ -62,7 +62,7 @@ export function Invite(props: { readonly invitationId: string; readonly email: s
     return (
       <>
         <Heading title={`You've joined ${invitation.organizationName}`}>
-          Open Astrolabe and sign in with this account to work with your team.
+          Open Almagist and sign in with this account to work with your team.
         </Heading>
         <Button variant="secondary" onClick={() => navigate(PATHS.account)}>
           Go to your account
@@ -78,7 +78,7 @@ export function Invite(props: { readonly invitationId: string; readonly email: s
   return (
     <>
       <Heading title={`Join ${invitation.organizationName}?`}>
-        {invitation.inviterEmail} invited {invitation.email} to their workspace on Astrolabe.
+        {invitation.inviterEmail} invited {invitation.email} to their workspace on Almagist.
       </Heading>
       {error ? (
         <div className="mb-4">

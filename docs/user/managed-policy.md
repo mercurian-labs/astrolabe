@@ -1,14 +1,14 @@
 # Managed policy
 
-A managed policy lets an administrator set defaults, lock settings, and restrict capabilities (such as maximum permission mode, allowed providers, or remote access) for every user on a machine. The Astrolabe server enforces the policy for all connected clients (desktop, web, and mobile).
+A managed policy lets an administrator set defaults, lock settings, and restrict capabilities (such as maximum permission mode, allowed providers, or remote access) for every user on a machine. The Almagist server enforces the policy for all connected clients (desktop, web, and mobile).
 
 ## Roll out a policy
 
 1. Author a JSON policy (see [Write a policy](#write-a-policy)). Do **not** include secrets—all local users can read the policy.
-2. Validate it: `astrolabe policy check policy.json`.
+2. Validate it: `almagist policy check policy.json`.
 3. Deploy via MDM/GPO or a file to [one supported location](#where-the-policy-goes).
-4. Restart Astrolabe on the machine (policies load at startup only).
-5. Verify with `astrolabe policy show`.
+4. Restart Almagist on the machine (policies load at startup only).
+5. Verify with `almagist policy show`.
 
 ## Write a policy
 
@@ -33,27 +33,27 @@ A managed policy lets an administrator set defaults, lock settings, and restrict
 
 ## Where the policy goes
 
-Use **one** source per machine (having both a native policy and a policy file prevents Astrolabe from starting):
+Use **one** source per machine (having both a native policy and a policy file prevents Almagist from starting):
 
-| OS          | Native policy                                                                          | Policy file (admin-writable only)                    |
-| ----------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| **macOS**   | Device configuration profile for `com.mercurian.astrolabe`                             | `/Library/Application Support/Astrolabe/policy.json` |
-| **Windows** | GPO template or `Policy` (`REG_SZ`) under `HKLM\SOFTWARE\Policies\Mercurian\Astrolabe` | `C:\Program Files\Astrolabe\policy.json`             |
-| **Linux**   | —                                                                                      | `/etc/astrolabe/policy.json`                         |
+| OS          | Native policy                                                                         | Policy file (admin-writable only)                   |
+| ----------- | ------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| **macOS**   | Device configuration profile for `com.mercurian.almagist`                             | `/Library/Application Support/Almagist/policy.json` |
+| **Windows** | GPO template or `Policy` (`REG_SZ`) under `HKLM\SOFTWARE\Policies\Mercurian\Almagist` | `C:\Program Files\Almagist\policy.json`             |
+| **Linux**   | —                                                                                     | `/etc/almagist/policy.json`                         |
 
-- **macOS profile**: Generate `macos/t3code.mobileconfig` with `astrolabe policy templates <dir> --policy policy.json` (or `plutil -convert xml1 -o com.mercurian.astrolabe.plist policy.json`). Deploy as a single device profile (profiles cannot represent `null`; use a policy file if needed).
-- **Windows GPO**: Generate `windows/astrolabe.admx` and `windows/en-US/astrolabe.adml` with `astrolabe policy templates <dir>`, import into `PolicyDefinitions`/Intune under **Computer Configuration → Administrative Templates → Astrolabe**, set **Organization**, run `gpupdate /target:computer /force`, and restart Astrolabe.
+- **macOS profile**: Generate `macos/t3code.mobileconfig` with `almagist policy templates <dir> --policy policy.json` (or `plutil -convert xml1 -o com.mercurian.almagist.plist policy.json`). Deploy as a single device profile (profiles cannot represent `null`; use a policy file if needed).
+- **Windows GPO**: Generate `windows/almagist.admx` and `windows/en-US/almagist.adml` with `almagist policy templates <dir>`, import into `PolicyDefinitions`/Intune under **Computer Configuration → Administrative Templates → Almagist**, set **Organization**, run `gpupdate /target:computer /force`, and restart Almagist.
 - **Windows registry**: Set `Policy` (`REG_SZ`) to single-line JSON (do not mix with GPO template values).
 
 ## Check what the server loaded
 
-Run `astrolabe policy show` as the user running Astrolabe to inspect the installed policy, fingerprint, and whether the running server has loaded it. After any policy change or removal, restart the desktop app or run `astrolabe service restart`. Removing a policy restores the user's own saved settings.
+Run `almagist policy show` as the user running Almagist to inspect the installed policy, fingerprint, and whether the running server has loaded it. After any policy change or removal, restart the desktop app or run `almagist service restart`. Removing a policy restores the user's own saved settings.
 
-> Note: Astrolabe **refuses to start** if a policy is unreadable, invalid, uses unknown keys from a newer version, or conflicts with another policy source. Always validate with `astrolabe policy check` and upgrade Astrolabe before deploying newer keys.
+> Note: Almagist **refuses to start** if a policy is unreadable, invalid, uses unknown keys from a newer version, or conflicts with another policy source. Always validate with `almagist policy check` and upgrade Almagist before deploying newer keys.
 
 ## Settings
 
-Run `astrolabe policy settings` to list every manageable path from `settings.json` and its default.
+Run `almagist policy settings` to list every manageable path from `settings.json` and its default.
 
 - `"locked": false` sets a default (users can override).
 - `"locked": true` enforces the value across Settings and project overrides.
@@ -104,7 +104,7 @@ When `maxRuntimeMode` is set, users cannot modify provider launch settings (`bin
 
 `clients` allows any subset of `desktop`, `local-browser`, and `remote` (keep `desktop` on desktop machines).
 
-- Omitting `remote` restricts the server to loopback, revokes paired devices, disables LAN/Tailscale Serve/Remote access, and refuses startup if a Tailscale Serve route still forwards to Astrolabe (or if a legacy service has LAN enabled—run `astrolabe up --no-lan`).
+- Omitting `remote` restricts the server to loopback, revokes paired devices, disables LAN/Tailscale Serve/Remote access, and refuses startup if a Tailscale Serve route still forwards to Almagist (or if a legacy service has LAN enabled—run `almagist up --no-lan`).
 - Set `"connect": false` to disable Remote access while allowing LAN/Tailscale remote access.
 
 ### Other capabilities
@@ -112,8 +112,8 @@ When `maxRuntimeMode` is set, users cannot modify provider launch settings (`bin
 - `webhookTasks: false`: Disables scheduled-task and workflow webhooks.
 - `browserCookieImport: false`: Disables importing cookies from other browsers.
 - `previewTunnel: false`: Disables remote `localhost` tunneling and port forwarding (streams tabs instead).
-- `worktreeLayoutCommands: false`: Disables `t3.json` `worktreeLayout` `create`/`remove` commands.
-- `telemetry: false`: Disables product usage data and relay tracing for the server, desktop app, and server-opened browsers (does not control `app.astrolabe.sh` or mobile).
+- `worktreeLayoutCommands: false`: Disables `almagist.json` `worktreeLayout` `create`/`remove` commands.
+- `telemetry: false`: Disables product usage data and relay tracing for the server, desktop app, and server-opened browsers (does not control `web.almagist.app` or mobile).
 
 ### Providers
 
@@ -129,5 +129,5 @@ When `maxRuntimeMode` is set, users cannot modify provider launch settings (`bin
 ## What a policy does not cover
 
 - **Provider CLIs**: Restrict underlying CLIs with their own managed settings (e.g., Claude Code managed settings).
-- **WSL**: Managed Windows desktop disables its WSL environment; a server started manually inside WSL reads `/etc/astrolabe/policy.json` in that distro.
-- **Local admins / port forwarding**: Administrators can modify policies or Astrolabe binaries, and users can still port-forward loopback sockets with external tools. Use OS/MDM controls for binary integrity and network isolation.
+- **WSL**: Managed Windows desktop disables its WSL environment; a server started manually inside WSL reads `/etc/almagist/policy.json` in that distro.
+- **Local admins / port forwarding**: Administrators can modify policies or Almagist binaries, and users can still port-forward loopback sockets with external tools. Use OS/MDM controls for binary integrity and network isolation.

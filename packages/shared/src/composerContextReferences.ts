@@ -481,7 +481,7 @@ function formatComposerContextProviderPayload(record: KnownComposerContextRecord
         `threadId: ${record.threadId}`,
         `itemId: ${record.itemId}`,
         ...(record.comment === undefined ? [] : [`comment: ${record.comment}`]),
-        "The user means this board, drawn in that thread by astrolabe_canvas_show. The comment is theirs. To save it in the project, call astrolabe_canvas_keep with these ids; never redraw it by hand.",
+        "The user means this board, drawn in that thread by almagist_canvas_show. The comment is theirs. To save it in the project, call almagist_canvas_keep with these ids; never redraw it by hand.",
       ].join("\n");
     case "change-group":
       return [
@@ -489,7 +489,7 @@ function formatComposerContextProviderPayload(record: KnownComposerContextRecord
         `groupId: ${record.groupId}`,
         `environmentId: ${record.environmentId}`,
         "The user means this change group: pull requests across projects that are one effort, and the threads working on it. It changes as they do, so read it as it is now with " +
-          `astrolabe_change_groups(${JSON.stringify({ groupId: record.groupId, memberKeys: record.memberKeys })}) before acting on it.`,
+          `almagist_change_groups(${JSON.stringify({ groupId: record.groupId, memberKeys: record.memberKeys })}) before acting on it.`,
       ].join("\n");
   }
 }

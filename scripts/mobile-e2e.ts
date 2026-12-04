@@ -220,7 +220,7 @@ async function main() {
         "start",
         "--dev-client",
         "--scheme",
-        "astrolabe-dev",
+        "almagist-dev",
         "--lan",
         "--port",
         String(metroPort),

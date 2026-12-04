@@ -91,7 +91,7 @@ const makeLinuxCliArchiveFixture = Effect.fn("test.makeLinuxCliArchiveFixture")(
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const contentRoot = path.join(input.root, "content");
   const members = [
-    `${input.stem}/astrolabe`,
+    `${input.stem}/almagist`,
     `${input.stem}/client/index.html`,
     `${input.stem}/node_modules/node-pty/package.json`,
     `${input.stem}/node_modules/node-pty/build/Release/pty.node`,
@@ -184,7 +184,7 @@ const makeWindowsPayloadFixture = Effect.fn("test.makeWindowsPayloadFixture")(fu
         ? yield* makeLinuxCliArchiveFixture({
             root: path.join(tempDir, "wsl-runtime"),
             stem: "apps",
-            omitMembers: ["apps/astrolabe", "apps/client/index.html"],
+            omitMembers: ["apps/almagist", "apps/client/index.html"],
             extraMembers: ["apps/server/dist/bin.mjs", "node_modules/node-pty/package.json"],
           })
         : yield* makeLinuxCliArchiveFixture({
@@ -569,7 +569,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
       assert.nestedPropertyVal(
         linux,
         "linux.desktop.entry.StartupWMClass",
-        "com.mercurian.Astrolabe",
+        "com.mercurian.Almagist",
       );
     }),
   );
@@ -1600,11 +1600,11 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     });
 
     assert.deepStrictEqual(configuration, {
-      appId: "com.mercurian.astrolabe",
+      appId: "com.mercurian.almagist",
       teamId: "ABC1234567",
       provisioningProfilePath: "/tmp/t3code.provisionprofile",
     });
-    assert.include(entitlements, "<string>ABC1234567.com.mercurian.astrolabe</string>");
+    assert.include(entitlements, "<string>ABC1234567.com.mercurian.almagist</string>");
     assert.include(entitlements, "<key>com.apple.security.cs.allow-jit</key>");
     assert.match(
       entitlements,
@@ -1618,7 +1618,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
   });
 
   it("grants in-app browser passkey entitlements only when the provisioning profile does", () => {
-    const configuration = { appId: "com.mercurian.astrolabe", teamId: "ABC1234567" };
+    const configuration = { appId: "com.mercurian.almagist", teamId: "ABC1234567" };
     const profile = (entitlements: string, outside = "") =>
       `0\x82\x1f\x9a\x06\t*\x86H<?xml version="1.0"?><plist version="1.0"><dict>${outside}<key>Entitlements</key><dict>${entitlements}</dict></dict></plist>\x00\x01`;
     const teamWildcardGroups = `<key>keychain-access-groups</key>
@@ -1660,7 +1660,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
         configuration,
       ),
       {
-        touchIdKeychainAccessGroup: "ABC1234567.com.mercurian.astrolabe.webauthn",
+        touchIdKeychainAccessGroup: "ABC1234567.com.mercurian.almagist.webauthn",
         browserPasskeys: true,
       },
     );
@@ -1676,7 +1676,7 @@ it.layer(NodeServices.layer)("build-desktop-artifact", (it) => {
     );
     assert.match(
       entitlements,
-      /<key>keychain-access-groups<\/key>\s*<array>\s*<string>ABC1234567\.com\.mercurian\.astrolabe\.webauthn<\/string>\s*<\/array>/u,
+      /<key>keychain-access-groups<\/key>\s*<array>\s*<string>ABC1234567\.com\.mercurian\.almagist\.webauthn<\/string>\s*<\/array>/u,
     );
     assert.match(
       entitlements,

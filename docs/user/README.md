@@ -1,34 +1,34 @@
-# Astrolabe User Guide
+# Almagist User Guide
 
-Welcome to Astrolabe. This guide explains how Astrolabe works, what you need before starting, what to expect, and where to find documentation for every feature.
+Welcome to Almagist. This guide explains how Almagist works, what you need before starting, what to expect, and where to find documentation for every feature.
 
-## How Astrolabe works
+## How Almagist works
 
-Astrolabe is an open-source control plane for coding agents. It gives the coding agents already installed on your computer (or server) one fast, unified interface across **desktop**, **web** (`app.astrolabe.sh` or local), and **mobile** (iOS and Android).
+Almagist is an open-source control plane for coding agents. It gives the coding agents already installed on your computer (or server) one fast, unified interface across **desktop**, **web** (`web.almagist.app` or local), and **mobile** (iOS and Android).
 
 ### Core concepts
 
-- **Host (Environment) vs. Clients**: An Astrolabe **server** runs on the machine that holds your code and provider CLIs (your laptop, desktop, workstation, or VPS). Your desktop app, browser, and phone are **clients** connected to one or more environments.
-- **Astrolabe is not a harness**: It drives the agent harnesses you already have—Claude Code, Codex, Cursor, Grok Build, Google Antigravity, OpenCode, Kiro, Pi, Muse Code, fx, or any [ACP](./providers-acp.md) agent. You can switch providers or models mid-thread and even let one agent delegate tasks to another.
+- **Host (Environment) vs. Clients**: An Almagist **server** runs on the machine that holds your code and provider CLIs (your laptop, desktop, workstation, or VPS). Your desktop app, browser, and phone are **clients** connected to one or more environments.
+- **Almagist is not a harness**: It drives the agent harnesses you already have—Claude Code, Codex, Cursor, Grok Build, Google Antigravity, OpenCode, Kiro, Pi, Muse Code, fx, or any [ACP](./providers-acp.md) agent. You can switch providers or models mid-thread and even let one agent delegate tasks to another.
 - **Projects**: A project points to a folder on an environment (a single Git repo, a [multi-repo folder](./multi-repo-projects.md), or a plain folder). You can also start scratch threads [without a project](./thread-sidebar.md#start-without-a-project).
 - **Threads & Worktrees**: Each task gets its own **thread**. Run a thread in the project's main checkout, or choose **New worktree** to give it an isolated Git branch and working directory so multiple agents can work in parallel without stepping on each other.
 - **Permission modes**: Control per thread whether an agent asks before acting (**Supervised**), auto-approves file edits (**Auto-accept edits**), uses provider auto-review (**Auto**), or runs without prompts (**Full access**).
 
 ## Prerequisites and expectations
 
-- **Bring your own subscription or API keys**: Astrolabe is free and does not resell tokens. You need at least **one installed, authenticated provider** on the host machine before starting a thread (Codex via ChatGPT and Google Antigravity can install and sign in directly from Astrolabe).
-- **Code stays on your machine**: Your code and prompts go directly from your host machine to your chosen provider—never through Astrolabe servers.
-- **Your host must stay awake**: Your phone and `app.astrolabe.sh` are remote controls. If the host machine sleeps or shuts down, agents pause until it wakes. Use the [background service](./background-service.md) for always-on hosts.
+- **Bring your own subscription or API keys**: Almagist is free and does not resell tokens. You need at least **one installed, authenticated provider** on the host machine before starting a thread (Codex via ChatGPT and Google Antigravity can install and sign in directly from Almagist).
+- **Code stays on your machine**: Your code and prompts go directly from your host machine to your chosen provider—never through Almagist servers.
+- **Your host must stay awake**: Your phone and `web.almagist.app` are remote controls. If the host machine sleeps or shuts down, agents pause until it wakes. Use the [background service](./background-service.md) for always-on hosts.
 - **Git is optional but unlocks the best features**: Branching, isolated worktrees, turn diffs, and one-click PRs require a Git repository (and a signed-in host CLI or token for PRs/issues).
-- **No local-model focus**: Astrolabe is designed for frontier coding agents (though OpenAI-compatible local endpoints like Ollama can be used for lightweight [text generation](./text-generation.md) like thread titles).
+- **No local-model focus**: Almagist is designed for frontier coding agents (though OpenAI-compatible local endpoints like Ollama can be used for lightweight [text generation](./text-generation.md) like thread titles).
 - **Device vs. server settings**: Appearance, keybinding preferences, and saved PR views live per device; provider configs, thread rules, worktree cleanup, and scheduled tasks live on each server environment (with per-project overrides).
 
 ## Quickstart
 
-1. **Install Astrolabe** on the machine where your agents will run ([Install Astrolabe](./install.md)).
+1. **Install Almagist** on the machine where your agents will run ([Install Almagist](./install.md)).
 2. **Set up at least one agent** via the [Welcome page](./welcome-page.md) or **Settings → Providers** (for example, `claude auth login` or `codex login`).
 3. **Open or clone a project** and start a thread ([Working with threads](./thread-sidebar.md)).
-4. **Optional — connect your phone or another computer**: Run `astrolabe up` on the host or enable **Remote access** in **Settings → Sharing & access** ([Remote access](./remote-access.md)).
+4. **Optional — connect your phone or another computer**: Run `almagist up` on the host or enable **Remote access** in **Settings → Sharing & access** ([Remote access](./remote-access.md)).
 
 ---
 
@@ -36,9 +36,9 @@ Astrolabe is an open-source control plane for coding agents. It gives the coding
 
 ### Getting started
 
-- [Install Astrolabe](./install.md) — Desktop app, `astrolabe` CLI, mobile app, WSL, and provider setup.
+- [Install Almagist](./install.md) — Desktop app, `almagist` CLI, mobile app, WSL, and provider setup.
 - [Welcome page](./welcome-page.md) — First-run setup and importing existing Claude, Codex, and Pi sessions.
-- [Threads from older Astrolabe versions](./thread-migration.md) — V1 → V2 database migration and recovery backups.
+- [Threads from older Almagist versions](./thread-migration.md) — V1 → V2 database migration and recovery backups.
 
 ### Everyday workflow
 
@@ -48,7 +48,7 @@ Astrolabe is an open-source control plane for coding agents. It gives the coding
 - [Diffs and workspace files](./diffs.md) — Turn diffs, branch comparisons, commits view, file editor, and inline review comments.
 - [Source control](./source-control.md) — GitHub, GitLab, Forgejo/Gitea, Bitbucket, Azure DevOps, GitCafe, Cursor Origin, Linear issues, PR review guides, stacks, and PR watching.
 - [Activity log](./activity-log.md) — Inspecting tool calls, hiding work logs / Zen mode, and screen reader announcements.
-- [Subagents and delegation](./subagents.md) — Parallel Astrolabe-delegated and provider-native subagents.
+- [Subagents and delegation](./subagents.md) — Parallel Almagist-delegated and provider-native subagents.
 - [Context in portable handoffs](./portable-handoffs.md) — How conversation context transfers across provider switches and forks.
 - [Files in question answers](./question-attachments.md) — Attaching files and images when answering agent questions.
 - [Terminal](./terminal.md) — Integrated host terminals, scrollback limits, custom shells, and fish config.
@@ -57,7 +57,7 @@ Astrolabe is an open-source control plane for coding agents. It gives the coding
 
 - [Built-in browser](./browser.md) — Preview tabs, profiles, viewports, element picker, annotations, recordings, and agent browser access.
 - [Import browser sessions](./browser-import.md) — Copying cookies from Chrome, Safari, Firefox, Zen, or Helium into the desktop preview browser.
-- [Use Astrolabe as your default browser](./default-browser.md) — Opening links and HTML files in Astrolabe on macOS.
+- [Use Almagist as your default browser](./default-browser.md) — Opening links and HTML files in Almagist on macOS.
 - [Devices](./devices.md) — Live iOS Simulators, Android Emulators, physical Android devices, SSH device hosts, and Simlock pools.
 - [Visual replies and MCP apps](./html-renders.md) — Inline HTML charts/diagrams/mockups and interactive MCP Apps.
 - [SnapShots](./snap-shot.md) — Desktop window capture with accessibility text attached to drafts.
@@ -99,18 +99,18 @@ Astrolabe is an open-source control plane for coding agents. It gives the coding
 - [Workspaces and teams](./workspaces.md) — Shared workspaces and team collaboration.
 - [Mobile notifications](./mobile-notifications.md) — Push alerts, iOS Live Activities/widgets, and Android Live Updates.
 - [Guest links](./guest-links.md) — Sharing a live thread with a teammate in their browser (no account needed).
-- [Outside agents](./outside-agents.md) — Connecting Claude Code, Codex, ChatGPT, or bots to Astrolabe over MCP, plus `astrolabe thread` host scripting.
+- [Outside agents](./outside-agents.md) — Connecting Claude Code, Codex, ChatGPT, or bots to Almagist over MCP, plus `almagist thread` host scripting.
 - [Secrets](./secrets.md) — 1Password CLI references and private in-thread agent secret cards.
 - [1Password service account](./secrets-1password-service-account.md) — Headless 1Password setup with a service account token.
 - [1Password Connect](./secrets-1password-connect.md) — Headless 1Password setup with a Connect server.
 
 ### Operations, monitoring & admin
 
-- [Running Astrolabe in the background](./background-service.md) — Background user service, `service.env`, Linux OOM protection, and `astrolabe doctor`.
-- [Updating Astrolabe](./updating.md) — Updating desktop, servers, providers, Stable/Nightly tracks, and restart continuation.
+- [Running Almagist in the background](./background-service.md) — Background user service, `service.env`, Linux OOM protection, and `almagist doctor`.
+- [Updating Almagist](./updating.md) — Updating desktop, servers, providers, Stable/Nightly tracks, and restart continuation.
 - [Usage and limits](./usage.md) — Token/cost tracking, custom model pricing, pooled subscription quotas, CLIProxyAPI hubs, and HTTP quota sources.
-- [Maintenance, power, and diagnostics](./diagnostics.md) — Background activity profiles, keep awake, Diagnostics UI, and `astrolabe trace`.
-- [CLI reference (`astrolabe`)](./cli.md) — Complete overview of `astrolabe` subcommands.
+- [Maintenance, power, and diagnostics](./diagnostics.md) — Background activity profiles, keep awake, Diagnostics UI, and `almagist trace`.
+- [CLI reference (`almagist`)](./cli.md) — Complete overview of `almagist` subcommands.
 - [Product usage data and diagnostics](./telemetry.md) — Product telemetry policy and OTLP export.
 - [Managed policy](./managed-policy.md) — Machine-wide enterprise configuration via JSON, macOS profiles, and Windows GPO/registry.
 - [Open source licenses](./open-source-licenses.md) — Viewing third-party license notices in the app.

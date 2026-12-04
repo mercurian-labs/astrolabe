@@ -51,7 +51,7 @@ export function foldWorktrees<
 }
 
 const MAKERS: ReadonlyArray<{ readonly maker: ProjectWorktreeMaker; readonly label: string }> = [
-  { maker: "astrolabe", label: "Astrolabe" },
+  { maker: "astrolabe", label: "Almagist" },
   { maker: "claude-code", label: "Claude Code" },
   { maker: "t3-code", label: "T3 Code" },
   { maker: "codex", label: "Codex" },

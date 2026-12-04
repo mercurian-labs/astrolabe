@@ -86,7 +86,7 @@ describe("the clipboard", () => {
   it("takes drawings with what they're on, and frees an end on a card left behind", () => {
     const drawn = {
       ...DOCUMENT,
-      astrolabe: {
+      almagist: {
         drawings: [
           { id: "inside", type: "stroke", x: 30, y: 200, points: [0, 0, 20, 20] },
           { id: "on-a", type: "arrow", from: { node: "a", side: "top" }, to: { x: 600, y: 0 } },

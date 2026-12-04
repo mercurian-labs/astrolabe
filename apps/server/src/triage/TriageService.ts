@@ -27,7 +27,7 @@ const GIT_ENV = {
   LANGUAGE: "C",
 } satisfies NodeJS.ProcessEnv;
 
-/** Starts in-app triage sessions: the same files `astrolabe triage` writes, plus a source clone. */
+/** Starts in-app triage sessions: the same files `almagist triage` writes, plus a source clone. */
 export class TriageService extends Context.Service<
   TriageService,
   {
@@ -70,7 +70,7 @@ const make = Effect.fn("TriageService.make")(function* (repository: string | nul
     return TriageService.of({
       prepare: Effect.fn("TriageService.prepare")(function* () {
         return yield* new ServerPrepareTriageError({
-          cause: new Error("Triage is off until Astrolabe has a public repository."),
+          cause: new Error("Triage is off until Almagist has a public repository."),
         });
       }),
     });

@@ -189,7 +189,9 @@ export function worktreeMaker(
   context: { readonly managed: boolean; readonly home: string },
 ): ProjectWorktreeMaker {
   const under = (folder: string) => worktreePath.startsWith(`${context.home}/${folder}/`);
-  if (context.managed || under(".astrolabe/worktrees")) return "astrolabe";
+  if (context.managed || under(".almagist/worktrees") || under(".astrolabe/worktrees")) {
+    return "astrolabe";
+  }
   if (worktreePath.includes("/.claude/worktrees/")) return "claude-code";
   if (worktreePath.includes("/.codex/worktrees/")) return "codex";
   if (under(".t3/worktrees")) return "t3-code";
@@ -404,7 +406,7 @@ const make = Effect.gen(function* () {
     const holds: ProjectWorktreeHold[] = [];
     if (listed.isMain) holds.push({ kind: "main", label: "The repository's own checkout" });
     else if (!context.managed)
-      holds.push({ kind: "external", label: "Made outside Astrolabe's worktree folder" });
+      holds.push({ kind: "external", label: "Made outside Almagist's worktree folder" });
     if (context.kept) holds.push({ kind: "kept", label: "Kept" });
     for (const thread of context.threads) {
       if (thread.worktreePath === null || path.resolve(thread.worktreePath) !== listed.path)
@@ -745,7 +747,7 @@ const make = Effect.gen(function* () {
         warnings.push(`${hold.label}. Its next turn makes the worktree again from its branch.`);
       else if (hold.kind === "terminal") warnings.push("A terminal open here will stop working.");
       else if (hold.kind === "kept") warnings.push("You marked this worktree Keep.");
-      else if (hold.kind === "external") warnings.push("It was made outside Astrolabe.");
+      else if (hold.kind === "external") warnings.push("It was made outside Almagist.");
     }
     const { changedFiles } = yield* counted(worktree);
     if (changedFiles > 0) {

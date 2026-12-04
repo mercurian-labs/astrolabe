@@ -161,7 +161,7 @@ function CardShape({
         ? node.text
         : node.type === "file"
           ? node.file
-          : (node.astrolabe?.code?.path.split("/").at(-1) ?? node.url);
+          : (node.almagist?.code?.path.split("/").at(-1) ?? node.url);
   const shape = canvasOutline(node, paint);
   const sketch = canvasSketchBox(node, paint);
   const outline = {

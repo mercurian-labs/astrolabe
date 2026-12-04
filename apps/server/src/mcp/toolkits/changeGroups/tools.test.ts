@@ -21,8 +21,8 @@ it("tells the agent what each change group parameter is", () => {
     }),
   );
   expect(described).toEqual({
-    astrolabe_change_groups: { groupId: true, memberKeys: true },
-    astrolabe_change_group_suggest: { groupId: true, memberKey: true, note: true },
-    astrolabe_change_group_update: { groupId: true, action: true, memberKey: true, note: true },
+    almagist_change_groups: { groupId: true, memberKeys: true },
+    almagist_change_group_suggest: { groupId: true, memberKey: true, note: true },
+    almagist_change_group_update: { groupId: true, action: true, memberKey: true, note: true },
   });
 });

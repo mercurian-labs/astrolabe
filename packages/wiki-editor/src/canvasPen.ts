@@ -90,7 +90,7 @@ const penAppliesTo = (item: Item, part: CanvasPenPart) =>
 /** How `item` stands, part by part, with its defaults read as the values they draw as. */
 function penOf(item: Item): Required<{ readonly [Part in CanvasPenPart]: unknown }> {
   const paint = canvasPaint(item);
-  const style = item.astrolabe?.style;
+  const style = item.almagist?.style;
   return {
     color: item.color ?? null,
     fill: style?.fill ?? null,

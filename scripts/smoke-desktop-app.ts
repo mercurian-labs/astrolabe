@@ -37,10 +37,10 @@ const t3Home = NodePath.join(home, "t3");
 NodeFS.mkdirSync(NodePath.join(t3Home, "userdata"), { recursive: true });
 NodeFS.copyFileSync(FIXTURE_DB, NodePath.join(t3Home, "userdata/statev2.sqlite"));
 
-// The app's env mapping drops T3CODE_HOME and maps ASTROLABE_* onto T3CODE_*. An inherited
+// The app's env mapping drops T3CODE_HOME and maps ALMAGIST_* onto T3CODE_*. An inherited
 // applied mark would skip that mapping, so the app maps this environment itself.
 const launchEnv = { ...process.env };
-delete launchEnv.ASTROLABE_ENV_APPLIED;
+delete launchEnv.ALMAGIST_ENV_APPLIED;
 
 // Packaged builds turn off Electron's Node inspector fuse, so Playwright's `_electron.launch`
 // (which attaches through `--inspect`) never connects. Chromium's DevTools port still works.
@@ -89,9 +89,9 @@ try {
         ...launchEnv,
         XDG_CONFIG_HOME: NodePath.join(home, ".config"),
         XDG_DATA_HOME: NodePath.join(home, ".local/share"),
-        ASTROLABE_HOME: t3Home,
-        ASTROLABE_TELEMETRY_ENABLED: "false",
-        ASTROLABE_DISABLE_AUTO_UPDATE: "true",
+        ALMAGIST_HOME: t3Home,
+        ALMAGIST_TELEMETRY_ENABLED: "false",
+        ALMAGIST_DISABLE_AUTO_UPDATE: "true",
       },
     },
   );

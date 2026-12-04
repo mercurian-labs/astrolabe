@@ -1,4 +1,4 @@
-// Astrolabe · share cards · the frame every card shares, and the handshake with the renderer.
+// Almagist · share cards · the frame every card shares, and the handshake with the renderer.
 
 export const params = new URLSearchParams(location.search);
 

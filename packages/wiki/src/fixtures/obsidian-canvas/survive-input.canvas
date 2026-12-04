@@ -36,7 +36,7 @@
    "y": 300,
    "width": 300,
    "height": 200,
-   "astrolabe": {
+   "almagist": {
     "repository": "x",
     "commit": "y",
     "path": "a.ts",

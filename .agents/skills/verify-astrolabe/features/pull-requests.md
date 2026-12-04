@@ -39,7 +39,7 @@ thread's own Pull request tab. Shown only when a connected server reports
   breadcrumb']` reading `Changes / <title>`, the state as quiet status) whose icon buttons are
   exactly **Add a pull request** (a pull request glyph with a plus), **Add a thread** and
   **Open as a tab group**; below it the counts, Suggested rows
-  (✓ / ✕, threads too; only agents calling `astrolabe_change_group_suggest` fill it, nothing in
+  (✓ / ✕, threads too; only agents calling `almagist_change_group_suggest` fill it, nothing in
   the app asks), Code / Documentation rows (each opens beside) and a **Threads** section (each
   `button "Open <title>"` with its reason and Working / Settled / Idle; `workspace.openChat`:
   comes forward if open, else fills a focused empty tab, else a new tab after the chat in front)
@@ -79,7 +79,7 @@ thread's own Pull request tab. Shown only when a connected server reports
   a member's title or a pull request number lists up to three groups (the thread's own first),
   each option reading `<title> · Change group · <state>`; picking one inserts the chip and does
   **not** add the thread. The chip's popover lists the members and has **Open group**; a sent
-  chip tells the agent to call `astrolabe_change_groups({groupId, memberKeys})`. Tab groups
+  chip tells the agent to call `almagist_change_groups({groupId, memberKeys})`. Tab groups
   (`panes/tabGroups.tsx`, see panes.md): in any panes, a group's run of tabs (its chats, change
   requests, and project file, changes and graph tabs keyed by any branch its threads ever
   worked on, main/master/develop/trunk excepted; main-checkout tabs are keyed by folder and
@@ -89,9 +89,9 @@ thread's own Pull request tab. Shown only when a connected server reports
   of the run when it is not open; right-click (plain buttons on web): Expand the group /
   Collapse the group (only the pane's front tab stays beside the marker), Close the group's
   tabs.
-  MCP: `astrolabe_change_groups` (optional `groupId` and `memberKeys` read one group in full
-  as `{group}`; without them it lists every group), `astrolabe_change_group_suggest`,
-  `astrolabe_change_group_update`.
+  MCP: `almagist_change_groups` (optional `groupId` and `memberKeys` read one group in full
+  as `{group}`; without them it lists every group), `almagist_change_group_suggest`,
+  `almagist_change_group_update`.
   Mobile: the Changes tab leads with `Groups · N` and cards
   `button "<title>, change group, <state>"` (route `ChangeGroup`: its state,
   members and a Threads section as buttons, "Take … out of the group"); Settings → Changes

@@ -61,7 +61,7 @@ export function pinnedRuntimePaths(
   const versionDir = path.join(pinnedRuntimeVersionsDir(path, baseDir), version);
   return {
     versionDir,
-    entryPath: path.join(versionDir, platform === "win32" ? "astrolabe.exe" : "astrolabe"),
+    entryPath: path.join(versionDir, platform === "win32" ? "almagist.exe" : "almagist"),
     sentinelPath: path.join(versionDir, ".install-complete"),
   };
 }
@@ -347,7 +347,7 @@ const publishedArchive = Effect.fn("cloud.pinned_runtime.published_archive")(fun
   const archiveUrl = cliReleaseAssetUrl(input.version, fileName, input.releaseBaseUrl);
   if (checksumsUrl === null || archiveUrl === null) {
     return yield* new PinnedRuntimeInstallError({
-      step: `finding a release of astrolabe ${input.version} to download: Astrolabe publishes none yet. Set ASTROLABE_RELEASE_BASE_URL to a mirror of the release archives`,
+      step: `finding a release of almagist ${input.version} to download: Almagist publishes none yet. Set ALMAGIST_RELEASE_BASE_URL to a mirror of the release archives`,
     });
   }
   const checksums = parseChecksums(
@@ -588,15 +588,15 @@ export const recordPinnedRuntimeLauncher = Effect.fn("cloud.pinned_runtime.recor
   },
 );
 
-/** Whether `candidate` is a version's own executable, `<versionsDir>/<version>/astrolabe[.exe]`. */
+/** Whether `candidate` is a version's own executable, `<versionsDir>/<version>/almagist[.exe]`. */
 export function isVersionExecutable(
   path: Path.Path,
   versionsDir: string,
   candidate: string,
 ): boolean {
   const relative = path.relative(versionsDir, path.resolve(candidate));
-  // On another Windows drive, relative() returns the absolute path, like `D:\astrolabe.exe`.
-  return !path.isAbsolute(relative) && /^(?!\.\.)[^\\/]+[\\/]astrolabe(?:\.exe)?$/i.test(relative);
+  // On another Windows drive, relative() returns the absolute path, like `D:\almagist.exe`.
+  return !path.isAbsolute(relative) && /^(?!\.\.)[^\\/]+[\\/]almagist(?:\.exe)?$/i.test(relative);
 }
 
 /** The executable a `t3.cmd` shim written by the install script or `t3 update` runs. */
@@ -664,12 +664,12 @@ export const findPosixLauncher = Effect.fn("cloud.pinned_runtime.find_posix_laun
       // PATH first, resolved like the shell does: it decides which t3 the user runs. An empty
       // entry of a nonempty PATH is the working directory; an empty PATH searches nothing.
       ...(searchPath.length === 0 ? [] : searchPath.split(":")).map((directory) =>
-        path.resolve(cwd, directory || ".", "astrolabe"),
+        path.resolve(cwd, directory || ".", "almagist"),
       ),
       path.join(
         environment["T3CODE_INSTALL_BIN_DIR"] ||
           path.join(yield* HostProcess.HomeDirectory, ".local", "bin"),
-        "astrolabe",
+        "almagist",
       ),
       ...recorded.split(/\r?\n/),
     ].filter((candidate) => path.isAbsolute(candidate));
@@ -717,7 +717,7 @@ const shellLauncherTargets = Effect.fn("cloud.pinned_runtime.shell_launcher_targ
   const platform = yield* HostProcess.Platform;
   const environment = yield* HostProcess.Environment;
   const home = yield* HostProcess.HomeDirectory;
-  const launcherName = platform === "win32" ? "astrolabe.cmd" : "astrolabe";
+  const launcherName = platform === "win32" ? "almagist.cmd" : "almagist";
   const launchersFile = path.join(baseDir, PINNED_RUNTIME_DIR, PINNED_RUNTIME_LAUNCHERS_FILE);
   const recorded = (yield* fs.readFileString(launchersFile).pipe(Effect.orElseSucceed(() => "")))
     .split(/\r?\n/)

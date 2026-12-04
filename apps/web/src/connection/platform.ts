@@ -276,7 +276,7 @@ export const provisionDesktopSshEnvironment = Effect.fn(
         reason: "configuration",
         detail: m(
           msg(
-            "{label} runs Astrolabe {serverVersion}, but this desktop is {appVersion}, and that server could not accept its pairing. Restart the Astrolabe server on {label} so it runs {appVersion}, then retry.",
+            "{label} runs Almagist {serverVersion}, but this desktop is {appVersion}, and that server could not accept its pairing. Restart the Almagist server on {label} so it runs {appVersion}, then retry.",
             {
               label: descriptor.label,
               serverVersion: descriptor.serverVersion,
@@ -393,7 +393,7 @@ const layerCapabilities = Layer.effectContext(
         if (token === null) {
           return yield* new ConnectionBlockedError({
             reason: "authentication",
-            detail: m(msg("Your Astrolabe session is unavailable.")),
+            detail: m(msg("Your Almagist session is unavailable.")),
           });
         }
         return token;

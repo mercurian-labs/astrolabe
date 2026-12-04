@@ -54,7 +54,7 @@ export const MCP_APPS: readonly McpApp[] = [
     logo: pokeLogo,
     handoff: {
       kind: "open",
-      link: (url) => `https://poke.com/integrations/new?name=Astrolabe&url=${encoded(url)}`,
+      link: (url) => `https://poke.com/integrations/new?name=Almagist&url=${encoded(url)}`,
     },
     steps: [msg("Open poke.com/integrations/new."), msg("Paste the URL and add the integration.")],
     docs: "https://poke.com/docs/mcp-servers",
@@ -66,7 +66,7 @@ export const MCP_APPS: readonly McpApp[] = [
     handoff: {
       kind: "open",
       link: (url) =>
-        `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Astrolabe&connectorUrl=${encoded(url)}`,
+        `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Almagist&connectorUrl=${encoded(url)}`,
     },
     steps: [
       msg("In Claude, open Customize, then Connectors."),
@@ -147,8 +147,8 @@ export const MCP_APPS: readonly McpApp[] = [
       commands: (url) => [
         // Its MCP commands refuse to write while the Gateway runs.
         "openclaw gateway stop",
-        `openclaw mcp add astrolabe --url ${url} --transport streamable-http --auth oauth`,
-        "openclaw mcp login astrolabe",
+        `openclaw mcp add almagist --url ${url} --transport streamable-http --auth oauth`,
+        "openclaw mcp login almagist",
         "openclaw gateway start",
       ],
     },
@@ -168,14 +168,12 @@ export const MCP_APPS: readonly McpApp[] = [
       commands: (url) => [
         // `add` signs in on its first connection (30 s by default, too short to get a code);
         // `login` would clear that sign-in and need a second code.
-        `hermes mcp add astrolabe --url ${url} --auth oauth --connect-timeout 315`,
+        `hermes mcp add almagist --url ${url} --auth oauth --connect-timeout 315`,
       ],
     },
     steps: [
-      msg(
-        "Add astrolabe under mcp_servers in ~/.hermes/config.yaml, with the URL and auth: oauth.",
-      ),
-      msg("Run hermes mcp login astrolabe."),
+      msg("Add almagist under mcp_servers in ~/.hermes/config.yaml, with the URL and auth: oauth."),
+      msg("Run hermes mcp login almagist."),
     ],
     note: msg("On a remote host, paste the final URL back when asked."),
     docs: "https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp",

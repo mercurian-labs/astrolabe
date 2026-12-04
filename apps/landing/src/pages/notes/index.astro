@@ -1,0 +1,21 @@
+---
+import Audience from "../../components/Audience.astro";
+import Footer from "../../components/Footer.astro";
+import Header from "../../components/Header.astro";
+import ProductBase from "../../components/ProductBase.astro";
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout
+  title="Notes · Almagist"
+  description="Every part of Almagist as linked Markdown notes with properties, browsed as a live base."
+>
+  <Header />
+
+  <main id="main">
+    <ProductBase standalone />
+    <Audience embedded />
+  </main>
+
+  <Footer />
+</Layout>

@@ -62,7 +62,7 @@ export class ThreadServerNotRunningError extends Schema.TaggedError<ThreadServer
 ) {
   override readonly [Runtime.errorReported] = false;
   override get message(): string {
-    return `No running Astrolabe server uses ${this.baseDir}. Start Astrolabe, then retry.`;
+    return `No running Almagist server uses ${this.baseDir}. Start Almagist, then retry.`;
   }
 }
 
@@ -73,7 +73,7 @@ export class ThreadServerUnreachableError extends Schema.TaggedError<ThreadServe
   override readonly [Runtime.errorReported] = false;
   override get message(): string {
     const reason = this.cause instanceof Error ? ` ${this.cause.message}` : "";
-    return `Could not reach the Astrolabe server at ${this.origin}.${reason}`;
+    return `Could not reach the Almagist server at ${this.origin}.${reason}`;
   }
 }
 
@@ -94,7 +94,7 @@ class ThreadToolMissingError extends Schema.TaggedError<ThreadToolMissingError>(
 ) {
   override readonly [Runtime.errorReported] = false;
   override get message(): string {
-    return `This Astrolabe server has no ${this.tool} tool. Update Astrolabe, then retry.`;
+    return `This Almagist server has no ${this.tool} tool. Update Almagist, then retry.`;
   }
 }
 
@@ -113,7 +113,7 @@ export class ThreadProjectNotFoundError extends Schema.TaggedError<ThreadProject
 ) {
   override readonly [Runtime.errorReported] = false;
   override get message(): string {
-    return `No Astrolabe project matches '${this.identifier}'. Pass a project id or a path inside a project.`;
+    return `No Almagist project matches '${this.identifier}'. Pass a project id or a path inside a project.`;
   }
 }
 
@@ -126,7 +126,7 @@ export class ThreadNeedsInputError extends Schema.TaggedError<ThreadNeedsInputEr
   override readonly [Runtime.errorExitCode] = 2;
 
   override get message(): string {
-    return `Thread ${this.threadId} is waiting for an answer. Open it in Astrolabe to respond.`;
+    return `Thread ${this.threadId} is waiting for an answer. Open it in Almagist to respond.`;
   }
 }
 
@@ -212,7 +212,7 @@ const makeThreadTools = (session: McpToolSession, origin: string) => {
   const unexpected = (tool: string) =>
     new ThreadToolFailedError({
       tool,
-      detail: `The server sent an unexpected ${tool} result. Update the astrolabe CLI to match the server.`,
+      detail: `The server sent an unexpected ${tool} result. Update the almagist CLI to match the server.`,
     });
   return {
     call: Effect.fn("cli.thread.callTool")(function* <S extends Schema.Decoder<unknown>>(
@@ -270,7 +270,7 @@ export const withThreadTools = Effect.fn("cli.thread.withThreadTools")(function*
     const environmentAuth = yield* EnvironmentAuth.EnvironmentAuth;
     const issued = yield* Effect.acquireRelease(
       environmentAuth.issueMcpClientSession({
-        label: flags.clientLabel ?? "astrolabe thread cli",
+        label: flags.clientLabel ?? "almagist thread cli",
         // The CLI runs as the machine's owner. New threads still start at
         // the project's default mode, never at this ceiling by default.
         access: "full-access",

@@ -11,11 +11,11 @@ import { PATHS } from "../paths";
  * packages/shared/src/mercurianAccount.ts and the CLI's CliTokenManager.
  */
 export function describeClient(clientId: string | null): string {
-  if (clientId === "astrolabe-cli") return "Astrolabe's command line";
-  if (clientId === "astrolabe-desktop") return "Astrolabe for desktop";
-  if (clientId === "astrolabe-mobile") return "Astrolabe on a phone";
-  if (clientId?.startsWith("astrolabe-web:")) {
-    return `Astrolabe at ${clientId.slice("astrolabe-web:".length)}`;
+  if (clientId === "almagist-cli") return "Almagist's command line";
+  if (clientId === "almagist-desktop") return "Almagist for desktop";
+  if (clientId === "almagist-mobile") return "Almagist on a phone";
+  if (clientId?.startsWith("almagist-web:")) {
+    return `Almagist at ${clientId.slice("almagist-web:".length)}`;
   }
   return "An app";
 }
@@ -118,7 +118,7 @@ export function Device(props: { readonly userCode: string | null }) {
   return (
     <>
       <Heading title={`Sign in to ${app}?`}>
-        {app} wants to use your Astrolabe account. Approve only if you started this sign-in yourself
+        {app} wants to use your Almagist account. Approve only if you started this sign-in yourself
         and see the same code there.
       </Heading>
       <p

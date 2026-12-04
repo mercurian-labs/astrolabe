@@ -45,7 +45,7 @@ function makeClient(initialToken: string | null = null, sessionCookie = false) {
   const client = createCloudAccountClient({
     authUrl: "https://auth.example.test",
     sessionCookie,
-    deviceClientId: "astrolabe-desktop",
+    deviceClientId: "almagist-desktop",
     storage: {
       read: async () => token,
       write: async (next) => {
@@ -103,7 +103,7 @@ describe("device-code sign-in", () => {
     await signIn;
 
     expect(calls.find((call) => call.path === "/device/code")?.body).toEqual({
-      client_id: "astrolabe-desktop",
+      client_id: "almagist-desktop",
     });
     expect(calls.filter((call) => call.path === "/device/token")).toHaveLength(2);
     expect(storedToken()).toBe("session-1");
@@ -194,7 +194,7 @@ describe("account deletion", () => {
 
 describe("normalizeAuthOrigin", () => {
   it("accepts HTTPS origins, and plain HTTP only for a local cloud stack", () => {
-    expect(normalizeAuthOrigin(" https://app.astrolabe.sh/ ")).toBe("https://app.astrolabe.sh");
+    expect(normalizeAuthOrigin(" https://web.almagist.app/ ")).toBe("https://web.almagist.app");
     expect(normalizeAuthOrigin("http://localhost:4310")).toBe("http://localhost:4310");
     expect(normalizeAuthOrigin("http://api.elb.localhost.localstack.cloud:4566")).toBe(
       "http://api.elb.localhost.localstack.cloud:4566",
@@ -203,11 +203,11 @@ describe("normalizeAuthOrigin", () => {
       "http://api.elb.localhost.floci.io",
     );
     for (const value of [
-      "http://app.astrolabe.sh",
+      "http://web.almagist.app",
       "http://notlocalhost.example.test",
-      "app.astrolabe.sh",
-      "https://app.astrolabe.sh/nested",
-      "https://app.astrolabe.sh?alias=true",
+      "web.almagist.app",
+      "https://web.almagist.app/nested",
+      "https://web.almagist.app?alias=true",
     ]) {
       expect(normalizeAuthOrigin(value), value).toBeNull();
     }

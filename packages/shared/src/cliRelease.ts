@@ -4,12 +4,12 @@ import * as Schema from "effect/Schema";
 import { compareSemverVersions } from "./semver.ts";
 
 /**
- * The `owner/name` repository whose releases carry Astrolabe's CLI archives, read by everything that
+ * The `owner/name` repository whose releases carry Almagist's CLI archives, read by everything that
  * downloads a runtime (null turns them all off). Never upstream's pingdotgg/t3code, whose archives
  * are T3 Code's builds. `T3CODE_RELEASE_BASE_URL` can point at a mirror; scripts/install.sh and
  * install.ps1 carry their own copy of this value.
  */
-export const CLI_RELEASE_REPOSITORY = "mercurian-labs/astrolabe" as string | null;
+export const CLI_RELEASE_REPOSITORY = "mercurian-labs/almagist" as string | null;
 
 export function cliReleasesPageUrl(repository = CLI_RELEASE_REPOSITORY): string | null {
   return repository === null ? null : `https://github.com/${repository}/releases`;

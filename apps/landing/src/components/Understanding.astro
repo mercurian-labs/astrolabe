@@ -1,4 +1,6 @@
 ---
+import WikiLink from "./WikiLink.astro";
+
 // A canvas an agent drew of its change and kept in the wiki, as the app's canvas tab shows one while
 // you edit it: the tool row, sections labelled above, cards, sharp, curved and elbow arrows, the
 // changed cards marked, one arrow selected with its bends. Drawn twice: wide, and stacked for a
@@ -40,8 +42,8 @@ const toolRow = tools.map((name) => {
               </div>
               <p class="body head__aside" data-reveal>
                 A diff shows which lines moved, not what happened. An agent can explain its work as an
-                interactive visual story on a canvas: step by step, showing how the parts fit, what moved
-                and what changes for the people who use it. Keep the board and it lands in the wiki beside
+                interactive <WikiLink to="visual-stories">visual story</WikiLink> on a canvas: step by step, showing how the parts fit, what moved
+                and what changes for the people who use it. Keep the board and it lands in the <WikiLink to="project-docs" rel="kept_in">project</WikiLink> beside
                 the change.
               </p>
             </div>
@@ -53,7 +55,7 @@ const toolRow = tools.map((name) => {
               </div>
               <div class="surface__ui">
           <figure class="window">
-            <div class="app app--poster app--doc app--canvas" role="img" aria-label="A canvas open for editing in the Wikis section of Astrolabe, kept from Claude’s thread in the pull request Add Apple Pay to checkout, with the Arrow tool picked in the tool row. Its System section shows Checkout calling Payment intents, which creates the intent with the payment provider and posts totals to the Ledger; a dashed arrow labelled rounds by runs from the Ledger to the wiki note Rounding. Checkout and Payment intents are marked as changed by #513 and #512. The Change section lists the two pull requests. An elbow arrow from #513 to the card form, selected, shows its two bends. The Effect section says a shopper with a card in Wallet pays in two taps, Apple Pay totals round once in the ledger, and the card form stays where Apple Pay can’t pay.">
+            <div class="app app--poster app--doc app--canvas" role="img" aria-label="A canvas open for editing in the Wikis section of Almagist, kept from Claude’s thread in the pull request Add Apple Pay to checkout, with the Arrow tool picked in the tool row. Its System section shows Checkout calling Payment intents, which creates the intent with the payment provider and posts totals to the Ledger; a dashed arrow labelled rounds by runs from the Ledger to the wiki note Rounding. Checkout and Payment intents are marked as changed by #513 and #512. The Change section lists the two pull requests. An elbow arrow from #513 to the card form, selected, shows its two bends. The Effect section says a shopper with a card in Wallet pays in two taps, Apple Pay totals round once in the ledger, and the card form stays where Apple Pay can’t pay.">
               <div class="tb">
                 <div class="tb__cap">
                   <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -251,19 +253,19 @@ const toolRow = tools.map((name) => {
                   requests moved and what a shopper sees.
                 </p>
                 <p>
-                  Every card is backed by evidence. While drawing, the agent queries the code index and
-                  language servers to cite exact files and lines. Click a card to open the code there; once
-                  kept in the wiki, any card whose cited file changes or disappears marks itself stale.
+                  Every card is backed by evidence. While drawing, the agent queries the <WikiLink to="code-index" rel="uses">code index</WikiLink> and
+                  <WikiLink to="language-servers" rel="uses">language servers</WikiLink> to cite exact files and lines. Click a card to open the code there; once
+                  kept in the <WikiLink to="project-docs" rel="kept_in">project</WikiLink>, <WikiLink to="staleness-markers" rel="guards">staleness markers</WikiLink> flag any card whose cited file changes or disappears.
                 </p>
                 <p>
                   Refine the board by hand on your computer or phone, then keep it in the wiki as a pull
                   request you merge alongside the code.
                 </p>
                 <p class="surface__note">
-                  Canvases are standard JSON Canvas files, so the same board opens in Obsidian. Verified with
+                  Canvases are standard <WikiLink to="json-canvas" rel="format">JSON Canvas</WikiLink> files, so the same board opens in Obsidian. Verified with
                   Claude Code today.
                 </p>
-                <a class="link" href="/download">Download Astrolabe<svg class="arw" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+                <a class="link" href="/download">Download Almagist<svg class="arw" aria-hidden="true"><use href="#i-arrow" /></svg></a>
               </div>
             </article>
           </section>

@@ -1,3 +1,6 @@
+---
+import WikiLink from "./WikiLink.astro";
+---
           <!-- ───────────────────────────────────────── [06] Skills -->
           <section class="surfaces" id="skills" aria-labelledby="skills-title">
             <div class="head">
@@ -6,9 +9,9 @@
                 <h2 id="skills-title" class="h2" data-reveal>Bring the skills you already have.</h2>
               </div>
               <p class="body head__aside" data-reveal>
-                Keep the skills your team already wrote, right where your agents load them. Inside Astrolabe,
-                a skill gets a live knowledge backend: it can query a Base to pull the exact wiki notes its
-                workflow needs, inspect the code index for evidence, and draw a visual story of what it
+                Keep the skills your team already wrote, right where your <WikiLink to="agents">agents</WikiLink> load them. Inside Almagist,
+                a skill gets a live knowledge backend: it can query <WikiLink to="bases" rel="queries">Bases</WikiLink> to pull the exact wiki notes its
+                workflow needs, inspect the <WikiLink to="code-index" rel="verifies-with">code index</WikiLink> for evidence, and draw a <WikiLink to="visual-stories" rel="outputs">visual story</WikiLink> of what it
                 verified.
               </p>
             </div>
@@ -16,11 +19,11 @@
             <article class="surface" aria-labelledby="surface-skills">
               <div class="surface__title">
                 <p class="tag">A worked example</p>
-                <h3 id="surface-skills" class="h3">The skill we use to check Astrolabe.</h3>
+                <h3 id="surface-skills" class="h3">The skill we use to check Almagist.</h3>
               </div>
               <div class="surface__ui">
           <figure class="window">
-            <div class="app app--poster app--doc app--skill" role="img" aria-label="A chat in Astrolabe on the astrolabe repository. You run the skill verify-astrolabe on the canvas Keep flow. Claude loads the skill, reads the wiki note Canvas, reads the code changes on the branch, starts a dev server, runs the canvas tests, drives the app in the Browser panel and draws a canvas of the walk, then reports that Keep works. Below, the composer's skill menu is open on a dollar sign, listing the four skills in the repository.">
+            <div class="app app--poster app--doc app--skill" role="img" aria-label="A chat in Almagist on the almagist repository. You run the skill verify-astrolabe on the canvas Keep flow. Claude loads the skill, reads the wiki note Canvas, reads the code changes on the branch, starts a dev server, runs the canvas tests, drives the app in the Browser panel and draws a canvas of the walk, then reports that Keep works. Below, the composer's skill menu is open on a dollar sign, listing the four skills in the repository.">
               <div class="tb">
                 <div class="tb__cap">
                   <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -57,12 +60,12 @@
                   </div>
                   <ul class="side__list">
                     <li class="card is-on">
-                      <div class="card__head"><span class="tile">AS</span><span class="card__repo">astrolabe</span><span class="card__meta">now</span></div>
+                      <div class="card__head"><span class="tile">AS</span><span class="card__repo">almagist</span><span class="card__meta">now</span></div>
                       <div class="card__title">Check Keep on this branch</div>
                       <div class="card__foot"><span><svg class="ico ico--xs"><use href="#i-branch" /></svg>canvas-keep</span><span>Claude</span></div>
                     </li>
                     <li class="card">
-                      <div class="card__head"><span class="tile">AS</span><span class="card__repo">astrolabe</span><span class="card__meta">2h</span></div>
+                      <div class="card__head"><span class="tile">AS</span><span class="card__repo">almagist</span><span class="card__meta">2h</span></div>
                       <div class="card__title">Elbow arrows route around cards</div>
                       <div class="card__foot"><span><svg class="ico ico--xs"><use href="#i-branch" /></svg>canvas-elbow</span><span>Codex</span></div>
                     </li>
@@ -89,7 +92,7 @@
                   <div class="composer skill__composer">
                     <div class="skmenu" aria-hidden="true">
                       <p class="skmenu__label">Skills</p>
-                      <p class="skmenu__row is-active"><b>verify-astrolabe</b><span>Verify what Astrolabe adds on top of T3 Code</span><em><svg class="ico ico--xs"><use href="#i-folder" /></svg>Project Skill</em></p>
+                      <p class="skmenu__row is-active"><b>verify-astrolabe</b><span>Verify what Almagist adds on top of T3 Code</span><em><svg class="ico ico--xs"><use href="#i-folder" /></svg>Project Skill</em></p>
                       <p class="skmenu__row"><b>test-t3-app</b><span>Test T3 Code's web and desktop UI through its built-in Browser panel</span><em><svg class="ico ico--xs"><use href="#i-folder" /></svg>Project Skill</em></p>
                       <p class="skmenu__row"><b>test-t3-mobile</b><span>Test T3 Code's native iOS and Android app through its Device panel</span><em><svg class="ico ico--xs"><use href="#i-folder" /></svg>Project Skill</em></p>
                       <p class="skmenu__row"><b>contribution-triage</b><span>Enforce T3 Code's PR contribution policy</span><em><svg class="ico ico--xs"><use href="#i-folder" /></svg>Project Skill</em></p>
@@ -109,20 +112,20 @@
               </div>
               <div class="surface__desc">
                 <p>
-                  Astrolabe builds on T3 Code, and <code>verify-astrolabe</code> is the real skill we run on
+                  Almagist builds on T3 Code, and <code>verify-astrolabe</code> is the real skill we run on
                   our own repository to check what we add on top. It names the tests that cover each feature,
                   starts a dev server on a clean home, and walks the feature in the app’s Browser panel.
                 </p>
                 <p>
                   Type <code>$</code> in the composer to list the skills your agent loads, each marked with
                   where it comes from. Pick one and send. The agent runs it as it would in its own command
-                  line, and Astrolabe’s wiki, canvas and code tools are there for it to call.
+                  line, and Almagist’s wiki, canvas and code tools are there for it to call.
                 </p>
                 <p class="surface__note">
                   Skills come from where each agent keeps them, such as <code>.claude/skills</code> for
-                  Claude Code, and Astrolabe lists them in the composer from there.
+                  Claude Code, and Almagist lists them in the composer from there.
                 </p>
-                <a class="link" href="/download">Download Astrolabe<svg class="arw" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+                <a class="link" href="/download">Download Almagist<svg class="arw" aria-hidden="true"><use href="#i-arrow" /></svg></a>
               </div>
             </article>
           </section>

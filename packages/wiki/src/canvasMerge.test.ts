@@ -95,13 +95,13 @@ describe("canvasMerge", () => {
   });
 
   it("merges an order on one side with a style or shape on the other, and keeps this change's order when both moved it", () => {
-    const shaped = { ...a, astrolabe: { shape: "ellipse" } };
+    const shaped = { ...a, almagist: { shape: "ellipse" } };
     const { document, resolved } = merged(
       board([shaped, b, c]),
-      board([{ ...a, astrolabe: { shape: "ellipse", z: "a3" } }, b, c]),
-      board([{ ...a, astrolabe: { shape: "diamond", style: { width: 4 } } }, b, c]),
+      board([{ ...a, almagist: { shape: "ellipse", z: "a3" } }, b, c]),
+      board([{ ...a, almagist: { shape: "diamond", style: { width: 4 } } }, b, c]),
     );
-    expect(document.nodes[0].astrolabe).toEqual({
+    expect(document.nodes[0].almagist).toEqual({
       shape: "diamond",
       style: { width: 4 },
       z: "a3",
@@ -109,10 +109,10 @@ describe("canvasMerge", () => {
     expect(resolved).toEqual([]);
     const both = merged(
       base,
-      board([{ ...a, astrolabe: { z: "a1" } }, b, c]),
-      board([{ ...a, astrolabe: { z: "a5" } }, b, c]),
+      board([{ ...a, almagist: { z: "a1" } }, b, c]),
+      board([{ ...a, almagist: { z: "a5" } }, b, c]),
     );
-    expect(both.document.nodes[0].astrolabe).toEqual({ z: "a5" });
+    expect(both.document.nodes[0].almagist).toEqual({ z: "a5" });
     expect(both.resolved).toMatchObject([
       { kind: "both-changed", message: expect.stringContaining("order") },
     ]);
@@ -274,7 +274,7 @@ describe("canvasMerge", () => {
 
   it("merges drawings by id, each on its own, and stories apart from them", () => {
     const drawn = (drawings: ReadonlyArray<unknown>, rest: Record<string, unknown> = {}) =>
-      serializeCanvas({ nodes: [a, b, c], edges: [], astrolabe: { drawings, ...rest } });
+      serializeCanvas({ nodes: [a, b, c], edges: [], almagist: { drawings, ...rest } });
     const stroke = (id: string, rest = {}) => ({
       id,
       type: "stroke",
@@ -308,31 +308,31 @@ describe("canvasMerge", () => {
           free("fc", "c", {
             from: { node: "c", side: "bottom", at: [0.2, 1] },
             toEnd: "none",
-            astrolabe: { style: { route: "elbow" } },
+            almagist: { style: { route: "elbow" } },
           }),
           stroke("yours"),
         ],
         { stories: [{ ...story, title: "Walk" }] },
       ),
     );
-    expect(document.astrolabe.drawings.map((ink: { id: string }) => ink.id)).toEqual([
+    expect(document.almagist.drawings.map((ink: { id: string }) => ink.id)).toEqual([
       "s",
       "fc",
       "yours",
       "mine",
     ]);
-    expect(document.astrolabe.drawings[0]).toMatchObject({ x: 40, color: "2" });
+    expect(document.almagist.drawings[0]).toMatchObject({ x: 40, color: "2" });
     // Bends, ends, heads and route are each their own look.
-    expect(document.astrolabe.drawings[1]).toEqual(
+    expect(document.almagist.drawings[1]).toEqual(
       free("fc", "c", {
         from: { node: "c", side: "bottom", at: [0.2, 1] },
         bends: [300, 100],
         toEnd: "none",
-        astrolabe: { style: { route: "elbow" } },
+        almagist: { style: { route: "elbow" } },
       }),
     );
-    expect(document.astrolabe.drawings[3]).toMatchObject({ id: "mine", pressure: [0.3, 0.7] });
-    expect(document.astrolabe.stories[0].title).toBe("Walk");
+    expect(document.almagist.drawings[3]).toMatchObject({ id: "mine", pressure: [0.3, 0.7] });
+    expect(document.almagist.stories[0].title).toBe("Walk");
     expect(resolved).toEqual([]);
 
     const clash = canvasMerge(
@@ -357,10 +357,10 @@ describe("canvasMerge", () => {
 
     const dropped = merged(
       start,
-      serializeCanvas({ nodes: [a, b], edges: [], astrolabe: { drawings: [stroke("s")] } }),
+      serializeCanvas({ nodes: [a, b], edges: [], almagist: { drawings: [stroke("s")] } }),
       drawn([stroke("s"), free("fc", "c"), free("new", "c")], { stories: [story] }),
     );
-    expect(dropped.document.astrolabe.drawings.map((ink: { id: string }) => ink.id)).toEqual(["s"]);
+    expect(dropped.document.almagist.drawings.map((ink: { id: string }) => ink.id)).toEqual(["s"]);
     expect(kinds(dropped.resolved)).toEqual(["arrow-dropped"]);
     expect(dropped.resolved[0]?.message).toContain("“Gamma”");
   });
@@ -379,5 +379,34 @@ describe("canvasMergeMessages", () => {
     const messages = canvasMergeMessages(notes);
     expect(messages).toHaveLength(21);
     expect(messages.at(-1)).toBe("…and 5 more.");
+  });
+});
+
+describe("canvasMerge across the almagist key", () => {
+  const legacy = (fill: string) =>
+    serializeCanvas({
+      nodes: [card("a", "A", { astrolabe: { style: { fill } } })],
+      edges: [],
+      astrolabe: { stories: [{ title: "Tour" }] },
+    });
+  const current = (fill: string) =>
+    serializeCanvas({
+      nodes: [card("a", "A", { almagist: { style: { fill } } })],
+      edges: [],
+      almagist: { stories: [{ title: "Tour" }] },
+    });
+
+  it("merges a side still under astrolabe with one under almagist, writing almagist alone", () => {
+    const outcome = canvasMerge(legacy("1"), current("1"), legacy("4"));
+    if (outcome.status !== "merged") throw new Error(outcome.status);
+    expect(outcome.text).not.toContain('"astrolabe"');
+    expect(JSON.parse(outcome.text)).toEqual(JSON.parse(current("4")));
+  });
+
+  it("takes an upgrade alone as no change", () => {
+    const outcome = canvasMerge(legacy("1"), legacy("1"), current("1"));
+    if (outcome.status !== "merged") throw new Error(outcome.status);
+    expect(JSON.parse(outcome.text)).toEqual(JSON.parse(current("1")));
+    expect(outcome.resolved).toEqual([]);
   });
 });

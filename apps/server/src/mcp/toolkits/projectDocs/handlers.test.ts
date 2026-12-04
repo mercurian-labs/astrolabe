@@ -248,10 +248,10 @@ const DOCS = {
 describe("ProjectDocsToolkit", () => {
   it("names the four project tools, and tells the agent what each parameter is", () => {
     expect(Object.keys(ProjectDocsToolkit.tools).toSorted()).toEqual([
-      "astrolabe_project_links",
-      "astrolabe_project_orient",
-      "astrolabe_project_query",
-      "astrolabe_project_transform",
+      "almagist_project_links",
+      "almagist_project_orient",
+      "almagist_project_query",
+      "almagist_project_transform",
     ]);
     for (const tool of Object.values(ProjectDocsToolkit.tools)) {
       const schema = advertisedJsonSchema(tool) as {
@@ -271,7 +271,7 @@ describe("ProjectDocsToolkit", () => {
           yield* harness.repository("docs", DOCS),
         );
 
-        const guide = yield* succeeded("astrolabe_project_links", { name: "docs:Guide" });
+        const guide = yield* succeeded("almagist_project_links", { name: "docs:Guide" });
         expect(guide).toMatchObject({
           repository: "docs",
           name: "docs:Guide.md",
@@ -282,7 +282,7 @@ describe("ProjectDocsToolkit", () => {
           backlinks: ["app:Alpha.md"],
         });
 
-        const alpha = yield* succeeded("astrolabe_project_links", { name: "Alpha" });
+        const alpha = yield* succeeded("almagist_project_links", { name: "Alpha" });
         expect(alpha.outgoing).toEqual([
           { target: "docs:Guide", to: "docs:Guide.md", unresolved: false, types: [] },
           { target: "Plan", to: "docs:Plan.md", unresolved: false, types: [] },
@@ -292,9 +292,9 @@ describe("ProjectDocsToolkit", () => {
         expect(alpha.typedBacklinks).toEqual([{ source: "docs:Guide.md", types: ["depends_on"] }]);
         expect(alpha.unresolved).toEqual([{ name: "Missing", sources: ["app:Alpha.md"] }]);
 
-        const ambiguous = yield* failedWith("astrolabe_project_links", { name: "Notes" });
+        const ambiguous = yield* failedWith("almagist_project_links", { name: "Notes" });
         expect(ambiguous.message).toContain("app:Notes.md, docs:Notes.md");
-        const named = yield* succeeded("astrolabe_project_links", {
+        const named = yield* succeeded("almagist_project_links", {
           name: "Notes",
           repository: "docs",
         });
@@ -309,21 +309,21 @@ describe("ProjectDocsToolkit", () => {
         const docs = yield* harness.repository("docs", DOCS);
         yield* createProject(yield* harness.repository("app", APP), docs);
 
-        const open = yield* succeeded("astrolabe_project_query", { base: "Open" });
+        const open = yield* succeeded("almagist_project_query", { base: "Open" });
         expect(open.repository).toBe("docs");
         expect((open.rows as ReadonlyArray<{ name: string }>).map((row) => row.name)).toEqual([
           "Plan",
         ]);
         expect(open).not.toHaveProperty("properties");
-        const byPath = yield* succeeded("astrolabe_project_query", { base: `${docs}/Open.base` });
+        const byPath = yield* succeeded("almagist_project_query", { base: `${docs}/Open.base` });
         expect(byPath.repository).toBe("docs");
 
-        const elsewhere = yield* failedWith("astrolabe_project_query", {
+        const elsewhere = yield* failedWith("almagist_project_query", {
           base: "Open",
           repository: "app",
         });
         expect(elsewhere.message).toBe("No base or note is named Open.");
-        const missing = yield* failedWith("astrolabe_project_query", { base: "Nowhere" });
+        const missing = yield* failedWith("almagist_project_query", { base: "Nowhere" });
         expect(missing.message).toBe("No folder of the project has Nowhere.");
       }),
     ),
@@ -342,7 +342,7 @@ describe("ProjectDocsToolkit", () => {
           yield* git(app, ["worktree", "add", "--quiet", "-b", "thread", worktree]);
           harness.thread.worktreePath = worktree;
 
-          const moved = yield* succeeded("astrolabe_project_transform", {
+          const moved = yield* succeeded("almagist_project_transform", {
             transform: { kind: "rename", from: "Alpha", to: "ops/Start" },
           });
           expect(moved).toMatchObject({
@@ -355,14 +355,14 @@ describe("ProjectDocsToolkit", () => {
           expect(yield* exists(app, "Alpha.md")).toBe(true);
           expect(yield* read(docs, "Guide.md")).toBe(DOCS["Guide.md"]);
 
-          const refused = yield* failedWith("astrolabe_project_transform", {
+          const refused = yield* failedWith("almagist_project_transform", {
             transform: { kind: "rename", from: "Plan", to: "archive/Plan" },
             repository: "docs",
           });
           expect(refused.message).toBe(
             "Your thread can't write docs. Folders your thread can write: app.",
           );
-          const across = yield* failedWith("astrolabe_project_transform", {
+          const across = yield* failedWith("almagist_project_transform", {
             transform: { kind: "rename", from: "app:Notes", to: "docs:Notes" },
           });
           expect(across.message).toContain("A rename stays in its folder");
@@ -377,7 +377,7 @@ describe("ProjectDocsToolkit", () => {
         const docs = yield* harness.repository("docs", DOCS);
         yield* createProject(app, docs);
 
-        const moved = yield* succeeded("astrolabe_project_transform", {
+        const moved = yield* succeeded("almagist_project_transform", {
           transform: { kind: "rename", from: "docs:Plan", to: "archive/Plan" },
         });
         expect(moved).toMatchObject({

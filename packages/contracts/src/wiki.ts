@@ -856,7 +856,7 @@ export const WikiKeepCanvasInput = Schema.Struct({
   /** The folder it goes in: a root key or a folder's path. Omit for `name`'s prefix or the only one. */
   repository: Schema.optional(TrimmedNonEmptyString),
   threadId: ThreadId,
-  /** The `astrolabe_canvas_show` call that drew it. */
+  /** The `almagist_canvas_show` call that drew it. */
   itemId: TurnItemId,
   /** Its path from the folder, with or without `.canvas`; `key:path` names the folder too. */
   name: TrimmedNonEmptyString,

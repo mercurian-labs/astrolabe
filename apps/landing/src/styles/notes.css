@@ -1,0 +1,364 @@
+/* Almagist · drafting · concept note pages
+   Atomic Markdown notes on the same ruled paper: reading trail, local link graph SVG, backlinks,
+   rendered prose and raw Markdown view. Every colour is a page token, following twilight mode. */
+
+.note {
+  padding-top: var(--head);
+}
+
+.note__head {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: clamp(2rem, 4.2vw, 4.75rem) var(--pad) clamp(1.5rem, 2.4vw, 2.5rem);
+}
+
+.note__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+}
+
+.note__trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.45rem;
+  font: 500 0.75rem/1.4 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.note__trail a {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.note__trail a:is(:hover, :focus-visible) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rust-text);
+  text-underline-offset: 0.2em;
+}
+.note__sep {
+  color: var(--ink-4);
+}
+.note__here {
+  color: var(--ink);
+}
+.note__trail-clear {
+  margin-left: 0.35rem;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--rule);
+  background: transparent;
+  font: 500 0.6875rem/1.3 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.note__trail-clear:is(:hover, :focus-visible) {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.note__pillar {
+  color: var(--rust-text);
+}
+
+.note__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+}
+
+.note__title {
+  font-family: var(--serif);
+  font-weight: 380;
+  font-size: clamp(2.25rem, 1.15rem + 2.5vw, 3.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.028em;
+  font-variation-settings:
+    "opsz" 96,
+    "SOFT" 30,
+    "WONK" 0;
+}
+
+.note__toggle {
+  display: inline-flex;
+  border: 1px solid var(--rule);
+  flex: none;
+}
+.note__toggle button {
+  padding: 0.42rem 0.8rem;
+  border: 0;
+  background: transparent;
+  font: 500 0.75rem/1.2 var(--mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition:
+    background-color 0.16s ease,
+    color 0.16s ease;
+}
+.note__toggle button + button {
+  border-left: 1px solid var(--rule);
+}
+.note__toggle button:is(:hover, :focus-visible) {
+  color: var(--ink);
+}
+.note__toggle button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.note__lead {
+  max-width: 44em;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* The note's frontmatter, as a properties block reads in Obsidian and Almagist. */
+.note__props {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.35rem 1.5rem;
+  max-width: 44em;
+  margin: 1.25rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--rule);
+  font-size: 0.875rem;
+}
+.note__props > div {
+  display: contents;
+}
+.note__props dt {
+  font: 500 0.75rem/1.6 var(--mono);
+  color: var(--ink-3);
+}
+.note__props dd {
+  margin: 0;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.note__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.note__chip {
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--rule);
+  font: 500 0.75rem/1.45 var(--mono);
+  color: var(--ink-2);
+}
+.note__chip--link {
+  color: var(--rust-text);
+  text-decoration: none;
+}
+.note__chip--link:is(:hover, :focus-visible) {
+  border-color: var(--rust-text);
+}
+
+/* 12-column plate layout: sticky graph + connections on left (4), prose on right (8). */
+
+.note__body {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  border-top: 1px solid var(--rule);
+}
+
+.note__rail {
+  grid-column: span 4;
+  align-self: start;
+  position: sticky;
+  top: calc(var(--head) + var(--inset));
+  max-height: calc(100vh - var(--head) - 2 * var(--inset));
+  overflow-y: auto;
+  padding: var(--pad);
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.note__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.note__panel + .note__panel {
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule-soft);
+}
+.note__panel .tag {
+  color: var(--ink-3);
+}
+
+/* Local link graph SVG: deterministic hairline diagram. */
+
+.note__graph {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+}
+.ng__col {
+  font: 500 8px/1 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  fill: var(--ink-3);
+}
+.ng__edge {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1.15;
+}
+.ng__edge--in {
+  stroke-dasharray: 3 3;
+}
+.ng__edge--out {
+  stroke: var(--ink-3);
+}
+.ng__node rect {
+  fill: var(--paper);
+  stroke: var(--rule);
+  stroke-width: 1;
+  transition: stroke 0.16s ease;
+}
+.ng__node text {
+  font: 400 10px/1 var(--sans);
+  fill: var(--ink-2);
+  transition: fill 0.16s ease;
+}
+.ng__node:is(:hover, :focus-visible) rect {
+  stroke: var(--rust);
+}
+.ng__node:is(:hover, :focus-visible) text {
+  fill: var(--rust-text);
+}
+.ng__center rect {
+  fill: var(--paper);
+  stroke: var(--rust);
+  stroke-width: 1.5;
+}
+.ng__center text {
+  font: 600 10.5px/1 var(--sans);
+  fill: var(--ink);
+}
+
+/* Outgoing and incoming link lists. */
+
+.note__list {
+  display: grid;
+  gap: 0.55rem;
+}
+.note__list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+.note__rel {
+  font: 500 0.72rem/1.3 var(--mono);
+  color: var(--ink-3);
+}
+
+/* Main column: rendered Markdown prose and raw source view. */
+
+.note__main {
+  grid-column: span 8;
+  min-width: 0;
+  border-left: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+}
+
+.note__doc {
+  padding: var(--pad) var(--pad) var(--pad-lg);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+.note__doc[hidden] {
+  display: none;
+}
+.note__doc > * {
+  max-width: 40em;
+}
+.note__doc > * + * {
+  margin-top: 1.1em;
+}
+.note__doc strong {
+  font-weight: 600;
+}
+.note__doc code {
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--rule-soft);
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  font: 0.875em var(--mono);
+}
+.note__doc ul,
+.note__doc ol {
+  padding-left: 1.25em;
+}
+.note__doc ul {
+  list-style: disc;
+}
+.note__doc ol {
+  list-style: decimal;
+}
+
+.note__raw {
+  margin: 0;
+  padding: var(--pad);
+  overflow-x: auto;
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+  font: 400 0.875rem/1.65 var(--mono);
+  color: var(--ink-2);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.note__raw[hidden] {
+  display: none;
+}
+
+.note__plates {
+  position: relative;
+}
+
+.note__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: 1.5rem var(--pad);
+  border-top: 1px solid var(--rule);
+}
+
+@media (max-width: 960px) {
+  .note__rail,
+  .note__main {
+    grid-column: 1 / -1;
+  }
+  .note__rail {
+    position: static;
+    max-height: none;
+    border-top: 1px solid var(--rule);
+    order: 2;
+  }
+  .note__main {
+    border-left: 0;
+    order: 1;
+  }
+}

@@ -1,12 +1,18 @@
+---
+interface Props {
+  embedded?: boolean;
+}
+const { embedded = false } = Astro.props;
+---
           <!-- ───────────────────────────────────────── [08] Review -->
           <section class="changes" id="changes" aria-labelledby="changes-title">
             <div class="head">
               <div class="head__main">
-                <p class="tag">[08] Review</p>
+                <p class="tag">{embedded ? "Plate · Change group" : "[08] Review"}</p>
                 <h2 id="changes-title" class="h2" data-reveal>Many agents, one change.</h2>
               </div>
               <p class="body head__aside" data-reveal>
-                The pull requests and wiki changes from the threads on a task form one group, and the docs
+                The pull requests from the threads on a task, code and docs alike, form one group, and the docs
                 merge when the code does. The group says whether the docs have kept up.
               </p>
             </div>
@@ -14,7 +20,7 @@
             <div class="changes__body">
               <div class="changes__ui">
           <figure class="window">
-            <div class="app app--poster app--group" role="img" aria-label="The Changes section of Astrolabe, on the change group Ledger owns rounding, marked Docs behind. Merge with the code is on. Its members are the pull requests #482 and #483 in harbor/billing and the pull request Ledger owns rounding in the engineering wiki; three agents work on it: Claude, which started the group, and Codex and Claude, the agents it handed work to.">
+            <div class="app app--poster app--group" role="img" aria-label="The Changes section of Almagist, on the change group Ledger owns rounding, marked Docs behind. Its members are the pull requests #482 and #483 in harbor/billing and the docs pull request Ledger owns rounding in harbor/handbook; three agents work on it: Claude, which started the group, and Codex and Claude, the agents it handed work to.">
               <div class="tb">
                 <div class="tb__cap">
                   <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -61,7 +67,7 @@
                       <div class="card__title">Webhook retries charge twice</div>
                     </li>
                   </ul>
-                  <div class="shelf"><span>Wiki changes</span><i></i></div>
+                  <div class="shelf"><span>Documentation</span><i></i></div>
                   <ul class="side__list side__list--slim">
                     <li class="slim"><span class="tile">EN</span><span>Ledger owns rounding</span><em>now</em></li>
                   </ul>
@@ -78,10 +84,6 @@
                       <span class="state state--warn">Docs behind</span>
                     </div>
                     <p class="grp__sub">3 pull requests, reviewed and merged each in its own place. 3 threads work on it.</p>
-                    <div class="grp__arm">
-                      <span class="switch is-on" aria-hidden="true"><i></i></span>
-                      <span><b>Merge with the code</b><em>The documentation merges the moment the code has. A merge the wiki refuses stays open for you to finish.</em></span>
-                    </div>
                     <div class="grp__acts">
                       <span class="mini"><svg class="ico ico--xs"><use href="#i-layers" /></svg>Open as a tab group</span>
                       <span class="mini"><svg class="ico ico--xs"><use href="#i-book" /></svg>Ask to update the docs</span>
@@ -104,7 +106,7 @@
               <div class="changes__side">
                 <p class="body">
                   A group gathers what one task produced: the pull requests from every agent that worked on
-                  it, and the wiki change that documents them. Its tab lists each member and why it is
+                  it, and the pull request that documents them. Its tab lists each member and why it is
                   there. On your phone, groups lead the Changes tab.
                 </p>
                 <dl class="states">

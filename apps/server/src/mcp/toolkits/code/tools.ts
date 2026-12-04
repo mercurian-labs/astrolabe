@@ -37,7 +37,7 @@ const Text = Schema.NonEmptyString;
 const SCOPE =
   "Reads the repository's code index at your thread's checkout. Paths are relative to your working directory. Long lists are cut and say `truncated`.";
 
-const CodeOutlineTool = Tool.make("astrolabe_code_outline", {
+const CodeOutlineTool = Tool.make("almagist_code_outline", {
   ...shared,
   description: `A file's or folder's definitions with kind, signature, and line range, without reading the files. Use it to see the shape of unfamiliar code before reading it, and to pick the lines to read. ${SCOPE}`,
   parameters: Schema.Struct({
@@ -49,7 +49,7 @@ const CodeOutlineTool = Tool.make("astrolabe_code_outline", {
   .annotate(Tool.Destructive, false)
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
-const CodeFindTool = Tool.make("astrolabe_code_find", {
+const CodeFindTool = Tool.make("almagist_code_find", {
   ...shared,
   description: `Where a name is defined, and every use of it across the repository: file, line, the enclosing symbol, and how it is used (call, import, type, inheritance). Use it instead of grep to find who calls or uses a function, class, or type. Each use's \`resolution\` says how sure the link is: \`exact\`, or \`heuristic\` when several definitions share the name. ${SCOPE}`,
   parameters: Schema.Struct({
@@ -64,7 +64,7 @@ const CodeFindTool = Tool.make("astrolabe_code_find", {
   .annotate(Tool.Destructive, false)
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
-const CodeChangesTool = Tool.make("astrolabe_code_changes", {
+const CodeChangesTool = Tool.make("almagist_code_changes", {
   ...shared,
   dependencies: [...shared.dependencies, GitVcsDriver.GitVcsDriver, Digest.Digest],
   description: `What changed in the code's structure: files, definitions added, changed, or removed, and uses made or broken. By default it covers your last finished turn and any edits since; in a first turn, everything since the thread began. Use it to review or explain a turn's or a branch's changes instead of reading the whole diff. ${SCOPE}`,
@@ -85,7 +85,7 @@ const CodeChangesTool = Tool.make("astrolabe_code_changes", {
   .annotate(Tool.Destructive, false)
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
-const CodeMapTool = Tool.make("astrolabe_code_map", {
+const CodeMapTool = Tool.make("almagist_code_map", {
   ...shared,
   description: `How the files of a folder or slice import each other, with the names on each link, and which files outside the slice they use or are used by. Use it to explain or draw how part of the system fits together instead of opening every file. ${SCOPE}`,
   parameters: Schema.Struct({
@@ -99,7 +99,7 @@ const CodeMapTool = Tool.make("astrolabe_code_map", {
   .annotate(Tool.Destructive, false)
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
-const CodeDiagnosticsTool = Tool.make("astrolabe_code_diagnostics", {
+const CodeDiagnosticsTool = Tool.make("almagist_code_diagnostics", {
   ...shared,
   dependencies: [
     McpInvocationContext.McpInvocationContext,
@@ -146,7 +146,7 @@ const SYMBOL_AT = Schema.Struct({
 
 const LANGUAGE_SERVER_SCOPE = `Asks the file's language server at your thread's checkout, as the file is now, so it is exact where a name is shared, re-exported, or imported under another name. Lines and columns count from 1; each location has its line's text. The first call in a checkout can take a while as the project loads.`;
 
-const CodeDefinitionTool = Tool.make("astrolabe_code_definition", {
+const CodeDefinitionTool = Tool.make("almagist_code_definition", {
   ...shared,
   dependencies: languageServerDependencies,
   description: `Where the symbol written at a file's line is defined: follows imports and aliases to the declaration. Use it to jump from a use you are reading to the code behind it. ${LANGUAGE_SERVER_SCOPE}`,
@@ -157,7 +157,7 @@ const CodeDefinitionTool = Tool.make("astrolabe_code_definition", {
   .annotate(Tool.Destructive, false)
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
-const CodeReferencesTool = Tool.make("astrolabe_code_references", {
+const CodeReferencesTool = Tool.make("almagist_code_references", {
   ...shared,
   dependencies: languageServerDependencies,
   description: `Every place the symbol written at a file's line is used, its declaration included. Use it before changing or removing a function, type, or field you have open, to find each caller you must update. ${LANGUAGE_SERVER_SCOPE} Long lists are cut and say \`truncated\`.`,
@@ -168,9 +168,9 @@ const CodeReferencesTool = Tool.make("astrolabe_code_references", {
   .annotate(Tool.Destructive, false)
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.hiddenFromOutsideClients);
 
-const CodeGraphShowTool = Tool.make("astrolabe_code_graph_show", {
+const CodeGraphShowTool = Tool.make("almagist_code_graph_show", {
   ...shared,
-  description: `Show the user a picture of the code in the thread's Graph tab, or a story they step through: each step lights a few files, folders or definitions and the links between them, with a caption. Use it only when the user asks for an explanation, a diagram or a walkthrough of how code fits together, or when a skill tells you to; never during ordinary coding work. Name nodes by path, or definitions by the \`id\` astrolabe_code_outline and astrolabe_code_find return. The result lists any ids the checkout does not hold; the graph leaves them out. ${SCOPE}`,
+  description: `Show the user a picture of the code in the thread's Graph tab, or a story they step through: each step lights a few files, folders or definitions and the links between them, with a caption. Use it only when the user asks for an explanation, a diagram or a walkthrough of how code fits together, or when a skill tells you to; never during ordinary coding work. Name nodes by path, or definitions by the \`id\` almagist_code_outline and almagist_code_find return. The result lists any ids the checkout does not hold; the graph leaves them out. ${SCOPE}`,
   parameters: CodeGraphShowInput,
   success: CodeGraphShowResult,
 })

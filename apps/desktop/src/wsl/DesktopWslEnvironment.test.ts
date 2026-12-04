@@ -122,8 +122,8 @@ describe.skipIf(posixShellRunner === null)("WSL runtime install script (executed
         "work=$(mktemp -d)",
         'stage="$work/stage/t3-0.0.0-linux-x64"',
         'mkdir -p "$stage/node_modules/node-pty/build/Release" "$work/home"',
-        `printf '%s' ${sh(serverEntry)} > "$stage/astrolabe"`,
-        'chmod +x "$stage/astrolabe"',
+        `printf '%s' ${sh(serverEntry)} > "$stage/almagist"`,
+        'chmod +x "$stage/almagist"',
         `printf '%s' 'pty-native-payload' > "$stage/node_modules/node-pty/build/Release/pty.node"`,
         `tar -czf "$work/wsl-runtime.tar.gz" -C "$work/stage" t3-0.0.0-linux-x64`,
         `printf 'work:%s\\n' "$work"`,
@@ -149,9 +149,9 @@ describe.skipIf(posixShellRunner === null)("WSL runtime install script (executed
       archivePath,
       archiveSha,
       runtimeId,
-      runtimeParent: `${work}/home/.astrolabe/wsl-runtime`,
-      runtimeRoot: `${work}/home/.astrolabe/wsl-runtime/${runtimeId}`,
-      serverEntry: `${work}/home/.astrolabe/wsl-runtime/${runtimeId}/astrolabe`,
+      runtimeParent: `${work}/home/.almagist/wsl-runtime`,
+      runtimeRoot: `${work}/home/.almagist/wsl-runtime/${runtimeId}`,
+      serverEntry: `${work}/home/.almagist/wsl-runtime/${runtimeId}/almagist`,
       installScript,
       install: (archive?: string, sha?: string, t3Home?: string | null) =>
         runShell(installScript(archive, sha, t3Home)),
@@ -200,17 +200,17 @@ describe.skipIf(posixShellRunner === null)("WSL runtime install script (executed
     expect(provider.stdout).toBe("linux-node-provider\n");
   });
 
-  it("stages the runtime under the login shell's ASTROLABE_HOME and reports it to the launcher", () => {
+  it("stages the runtime under the login shell's ALMAGIST_HOME and reports it to the launcher", () => {
     const fixture = createFixture();
     const t3Home = `${fixture.work}/home/.config/t3 home`;
     const install = fixture.install(undefined, undefined, t3Home);
     expect(install.status, install.stderr).toBe(0);
     expect(parseWslRuntimeRoot(install.stdout)).toBe(`${t3Home}/wsl-runtime/${fixture.runtimeId}`);
-    expect(runShell(`test ! -e ${sh(`${fixture.work}/home/.astrolabe`)}`).status).toBe(0);
+    expect(runShell(`test ! -e ${sh(`${fixture.work}/home/.almagist`)}`).status).toBe(0);
 
     const probe = runShell(
       [
-        `bash() { ( export ASTROLABE_HOME=${sh(t3Home)}; eval "$2" ); }`,
+        `bash() { ( export ALMAGIST_HOME=${sh(t3Home)}; eval "$2" ); }`,
         buildWslRuntimeProbeScript(),
       ].join("\n"),
     );
@@ -505,7 +505,7 @@ describe.skipIf(posixShellRunner === null)("WSL runtime install script (executed
         "set -eu",
         "work=$(mktemp -d)",
         'home="$work/home"',
-        'runtime_parent="$home/.astrolabe/wsl-runtime"',
+        'runtime_parent="$home/.almagist/wsl-runtime"',
         'mkdir -p "$runtime_parent"',
         'make_ready() { mkdir -p "$runtime_parent/$1"; printf ready > "$runtime_parent/$1/.t3code-wsl-runtime-ready"; }',
         "make_ready sha256-current",
@@ -518,7 +518,7 @@ describe.skipIf(posixShellRunner === null)("WSL runtime install script (executed
         'touch -d "4 minutes ago" "$runtime_parent/sha256-active"',
         'touch -d "3 minutes ago" "$runtime_parent/sha256-old"',
         'touch -d "2 minutes ago" "$runtime_parent/sha256-locked"',
-        holdRuntimeBusy('"$runtime_parent/sha256-active/astrolabe"'),
+        holdRuntimeBusy('"$runtime_parent/sha256-active/almagist"'),
         holdInstallLock('"$runtime_parent/.sha256-locked.install.lock"'),
         `HOME="$home"`,
         "export HOME",

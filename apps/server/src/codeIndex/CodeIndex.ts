@@ -91,7 +91,7 @@ import { WorkerJob, WorkerOutput } from "./workerProtocol.ts";
 
 /**
  * Astrolabe: each repository's code index. People reach it through the WebSocket (status,
- * Settings, the Repositories local graph) and agents through the `astrolabe_code_*` MCP tools; both call
+ * Settings, the Repositories local graph) and agents through the `almagist_code_*` MCP tools; both call
  * these methods, so neither transport holds index logic.
  */
 export class CodeIndex extends Context.Service<
@@ -177,7 +177,7 @@ export interface WorkerCommand {
 }
 
 const NO_WORKER =
-  "This build of Astrolabe has no code index worker. Run the desktop app or the npm package to index repositories.";
+  "This build of Almagist has no code index worker. Run the desktop app or the npm package to index repositories.";
 
 /**
  * The worker beside this module: its source in a checkout, or the bundle's

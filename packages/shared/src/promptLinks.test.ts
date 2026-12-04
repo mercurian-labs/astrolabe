@@ -116,28 +116,28 @@ describe("link round trips", () => {
     const path = promptLinkAppPath(link);
     expect(path).toBe("/env-1/mcp%3A1");
     const deepLink = promptLinkDeepLink(path!);
-    expect(deepLink).toBe("astrolabe://threads/env-1/mcp%3A1");
+    expect(deepLink).toBe("almagist://threads/env-1/mcp%3A1");
     expect(promptLinkAppPath(deepLink)).toBe(path);
   });
 
   it("maps app scheme and hosted links to in-app paths, and nothing else", () => {
-    expect(promptLinkAppPath("astrolabe://new?prompt=hi")).toBe("/new?prompt=hi");
-    expect(promptLinkAppPath("astrolabe-dev://threads/env-1/thread-1")).toBe("/env-1/thread-1");
-    expect(promptLinkAppPath("https://app.astrolabe.sh/env-1/thread-1?prompt=go")).toBe(
+    expect(promptLinkAppPath("almagist://new?prompt=hi")).toBe("/new?prompt=hi");
+    expect(promptLinkAppPath("almagist-dev://threads/env-1/thread-1")).toBe("/env-1/thread-1");
+    expect(promptLinkAppPath("https://web.almagist.app/env-1/thread-1?prompt=go")).toBe(
       "/env-1/thread-1?prompt=go",
     );
-    expect(promptLinkAppPath("https://app.astrolabe.sh/threads/env-1/thread-1")).toBe(
+    expect(promptLinkAppPath("https://web.almagist.app/threads/env-1/thread-1")).toBe(
       "/env-1/thread-1",
     );
-    expect(promptLinkAppPath("https://app.astrolabe.sh/threads/env-1/thread-1?prompt=go")).toBe(
+    expect(promptLinkAppPath("https://web.almagist.app/threads/env-1/thread-1?prompt=go")).toBe(
       "/env-1/thread-1?prompt=go",
     );
     // The web app's own thread route, reloaded, is no link.
-    expect(promptLinkAppPath("https://app.astrolabe.sh/env-1/thread-1")).toBeNull();
-    expect(promptLinkAppPath("https://app.astrolabe.sh/threads/env-1")).toBeNull();
-    expect(promptLinkAppPath("https://app.astrolabe.sh/settings/general")).toBeNull();
+    expect(promptLinkAppPath("https://web.almagist.app/env-1/thread-1")).toBeNull();
+    expect(promptLinkAppPath("https://web.almagist.app/threads/env-1")).toBeNull();
+    expect(promptLinkAppPath("https://web.almagist.app/settings/general")).toBeNull();
     expect(promptLinkAppPath("https://evil.test/new?prompt=hi")).toBeNull();
-    expect(promptLinkAppPath("astrolabe://app/index.html")).toBeNull();
+    expect(promptLinkAppPath("almagist://app/index.html")).toBeNull();
     expect(promptLinkAppPath("t3code://new?prompt=hi")).toBeNull();
   });
 
@@ -145,8 +145,8 @@ describe("link round trips", () => {
     const canParse = URL.canParse;
     Reflect.deleteProperty(URL, "canParse");
     try {
-      expect(promptLinkAppPath("https://app.astrolabe.sh/new?prompt=hi")).toBe("/new?prompt=hi");
-      expect(promptLinkAppPath("https://app.astrolabe.sh/")).toBeNull();
+      expect(promptLinkAppPath("https://web.almagist.app/new?prompt=hi")).toBe("/new?prompt=hi");
+      expect(promptLinkAppPath("https://web.almagist.app/")).toBeNull();
       expect(promptLinkAppPath("not a url")).toBeNull();
     } finally {
       URL.canParse = canParse;

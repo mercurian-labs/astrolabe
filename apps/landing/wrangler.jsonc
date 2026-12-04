@@ -1,7 +1,7 @@
-// astrolabe.sh: an assets-only Worker serving `astro build`'s dist/, deployed by
+// almagist.app: an assets-only Worker serving `astro build`'s dist/, deployed by
 // .github/workflows/deploy-landing.yml. Response headers live in public/_headers.
 {
-  "name": "astrolabe-site",
+  "name": "almagist-site",
   "compatibility_date": "2026-10-20",
   "assets": {
     "directory": "./dist",
@@ -11,7 +11,7 @@
     // Serves dist/404.html once the site has one; until then a plain 404.
     "not_found_handling": "404-page",
   },
-  "routes": [{ "pattern": "astrolabe.sh", "custom_domain": true }],
+  "routes": [{ "pattern": "almagist.app", "custom_domain": true }],
   // The custom domain is the site's only address.
   "workers_dev": false,
   "preview_urls": false,

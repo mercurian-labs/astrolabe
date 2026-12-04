@@ -6,8 +6,8 @@ import {
   useId,
 } from "react";
 
-import astrolabeDots from "./assets/astrolabe-wordmark-dots.svg";
-import astrolabeInk from "./assets/astrolabe-wordmark-ink.svg";
+import almagistDots from "./assets/almagist-wordmark-dots.svg";
+import almagistInk from "./assets/almagist-wordmark-ink.svg";
 import mercurianDark from "./assets/mercurian-wordmark-dark.svg";
 import mercurian from "./assets/mercurian-wordmark.svg";
 import { navigate } from "./router";
@@ -24,36 +24,36 @@ const mask = (url: string) => ({
 });
 
 /**
- * The "Astrolabe." wordmark drawn like the app's (apps/web AstrolabeMarks):
- * the lettering in the text color, the full stop in brand rust.
+ * The "Almagist" wordmark drawn like the app's (apps/web AstrolabeMarks):
+ * the lettering in the text color, the pivot in brand rust.
  */
-function AstrolabeWordmark(props: { readonly className?: string; readonly style?: CSSProperties }) {
+function AlmagistWordmark(props: { readonly className?: string; readonly style?: CSSProperties }) {
   return (
     <span
       role="img"
-      aria-label="Astrolabe"
-      className={`relative inline-block aspect-[373.52/59.74] ${props.className ?? "h-8"}`}
+      aria-label="Almagist"
+      className={`relative inline-block aspect-[327.66/79.61] ${props.className ?? "h-8"}`}
       style={props.style}
     >
-      <span className="absolute inset-0 bg-text" style={mask(astrolabeInk)} />
-      <span className="absolute inset-0 bg-rust" style={mask(astrolabeDots)} />
+      <span className="absolute inset-0 bg-text" style={mask(almagistInk)} />
+      <span className="absolute inset-0 bg-rust" style={mask(almagistDots)} />
     </span>
   );
 }
 
 /**
- * "Welcome to Astrolabe." set as one line in the wordmarks' typeface, with the
+ * "Welcome to Almagist" set as one line in the wordmarks' typeface, with the
  * wordmark itself as its last word. The wordmark is drawn at 76 px per em
- * with its baseline 3.24 px above its bottom edge, so in ems it sits on the
+ * with its baseline 18.62 px above its bottom edge (the g's descender), so in ems it sits on the
  * text's baseline.
  */
 function WelcomeHeader() {
   return (
     <h1 className="text-center font-display text-[28px] font-semibold leading-tight text-text sm:text-[34px]">
       Welcome to{" "}
-      <AstrolabeWordmark
+      <AlmagistWordmark
         className=""
-        style={{ height: `${59.74 / 76}em`, verticalAlign: `${-3.24 / 76}em` }}
+        style={{ height: `${79.61 / 76}em`, verticalAlign: `${-18.62 / 76}em` }}
       />
     </h1>
   );
@@ -69,18 +69,18 @@ function MercurianWordmark(props: { readonly className: string }) {
 }
 
 /**
- * The page frame: every page leads with Astrolabe and is signed by Mercurian,
+ * The page frame: every page leads with Almagist and is signed by Mercurian,
  * its maker, at the bottom.
  */
 export function Page(props: {
   readonly children: ReactNode;
   readonly wide?: boolean;
-  /** Lead with "Welcome to Astrolabe." instead of the bare wordmark. */
+  /** Lead with "Welcome to Almagist" instead of the bare wordmark. */
   readonly welcome?: boolean;
 }) {
   return (
     <div className="flex min-h-dvh flex-col items-center bg-canvas px-5 py-10 sm:py-16">
-      <div className="mb-10">{props.welcome ? <WelcomeHeader /> : <AstrolabeWordmark />}</div>
+      <div className="mb-10">{props.welcome ? <WelcomeHeader /> : <AlmagistWordmark />}</div>
       <main className={`w-full ${props.wide ? "max-w-xl" : "max-w-sm"}`}>{props.children}</main>
       <footer
         className={`mt-auto flex w-full flex-col items-center gap-3 pt-12 text-center text-xs text-muted ${props.wide ? "max-w-xl" : "max-w-sm"}`}
@@ -88,10 +88,10 @@ export function Page(props: {
         <span className="mb-1 h-px w-full bg-line" />
         <MercurianWordmark className="h-4 w-auto" />
         <p className="flex gap-4">
-          <a className="hover:text-text" href="https://astrolabe.sh/privacy-policy">
+          <a className="hover:text-text" href="https://almagist.app/privacy-policy">
             Privacy
           </a>
-          <a className="hover:text-text" href="https://astrolabe.sh/terms-of-service">
+          <a className="hover:text-text" href="https://almagist.app/terms-of-service">
             Terms
           </a>
         </p>

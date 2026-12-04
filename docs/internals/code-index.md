@@ -1,8 +1,8 @@
 # Code index
 
-Astrolabe indexes every git repository project with tree-sitter (`apps/server/src/codeIndex/`,
+Almagist indexes every git repository project with tree-sitter (`apps/server/src/codeIndex/`,
 parsing from `packages/code-graph`). One index serves the code graph (a thread's Graph tab
-and the Projects local graph), the `astrolabe_code_*` agent tools, and every branch, worktree
+and the Projects local graph), the `almagist_code_*` agent tools, and every branch, worktree
 and checkpoint of the repository.
 
 ## Facts, not edges
@@ -40,7 +40,7 @@ reached. Each expansion folds apart from the roots' rings, under the same 40-per
 
 ## A view an agent shows is its tool call
 
-`astrolabe_code_graph_show` stores nothing. Its input (roots, levels, expansions, captions) is
+`almagist_code_graph_show` stores nothing. Its input (roots, levels, expansions, captions) is
 kept in the thread like any tool call, and the client reads it back from the thread's turn items
 (`client-runtime/src/codeGraphViews.ts`) and draws it with the same query. A view therefore lives
 and dies with its thread, works over every connection, and needs no migration; a later change to

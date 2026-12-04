@@ -16,8 +16,8 @@ test(
     const environment = await runPromise(
       environmentId(`http://${MOBILE.host}:${MOBILE.serverPort}`),
     );
-    await device.openLink(`astrolabe-dev://threads/${environment}/${threadId}/terminal`, {
-      app: "com.mercurian.astrolabe.dev",
+    await device.openLink(`almagist-dev://threads/${environment}/${threadId}/terminal`, {
+      app: "com.mercurian.almagist.dev",
     });
     await device.alert("accept").catch(() => {});
 

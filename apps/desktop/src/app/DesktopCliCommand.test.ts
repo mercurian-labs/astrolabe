@@ -101,7 +101,7 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       const path = yield* Path.Path;
       const home = yield* fs.makeTempDirectoryScoped();
       const command = yield* commandIn({ home, env });
-      const link = path.join(home, ".local", "bin", "astrolabe");
+      const link = path.join(home, ".local", "bin", "almagist");
 
       expect(yield* command.state).toEqual({
         supported: true,
@@ -113,9 +113,9 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       expect((yield* command.state).installedPath).toBe(link);
       const installed = yield* command.install;
       expect(installed.installedPath).toBe(link);
-      expect(installed.launcherPath).toBe(path.join(home, ".t3", "bin", "astrolabe"));
+      expect(installed.launcherPath).toBe(path.join(home, ".t3", "bin", "almagist"));
       expect(installed.pathSetup).toEqual({ file: "~/.zshrc", added: false });
-      expect(yield* fs.readLink(link)).toBe(path.join(home, ".t3", "bin", "astrolabe"));
+      expect(yield* fs.readLink(link)).toBe(path.join(home, ".t3", "bin", "almagist"));
       expect((yield* command.install).installedPath).toBe(link);
 
       // Add to PATH appends one line, once, and keeps a final line with no newline intact.
@@ -129,12 +129,12 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       yield* Effect.all([command.addToPath, command.addToPath], { concurrency: "unbounded" });
       expect((yield* command.addToPath).pathSetup).toEqual({ file: "~/.zshrc", added: true });
       expect(yield* fs.readFileString(zshrc)).toBe(
-        '# mine\n# Added by Astrolabe\nexport PATH="$PATH:$HOME/.local/bin"\n',
+        '# mine\n# Added by Almagist\nexport PATH="$PATH:$HOME/.local/bin"\n',
       );
 
       expect((yield* command.uninstall).installedPath).toBeNull();
       expect(yield* fs.exists(link)).toBe(false);
-      expect(yield* fs.exists(path.join(home, ".t3", "bin", "astrolabe"))).toBe(true);
+      expect(yield* fs.exists(path.join(home, ".t3", "bin", "almagist"))).toBe(true);
       // Removed stays removed: first launch never installs again.
       yield* command.installOnFirstLaunch;
       expect(yield* fs.exists(link)).toBe(false);
@@ -145,63 +145,63 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       yield* later.install;
       yield* later.uninstall;
       yield* later.installOnFirstLaunch;
-      expect(yield* fs.exists(path.join(laterHome, ".local", "bin", "astrolabe"))).toBe(false);
+      expect(yield* fs.exists(path.join(laterHome, ".local", "bin", "almagist"))).toBe(false);
 
-      // An app that ran before left its settings or launcher. Its user may have removed astrolabe or
+      // An app that ran before left its settings or launcher. Its user may have removed almagist or
       // chosen another, so first launch leaves it to Settings, where Install still works.
-      for (const left of ["userdata/desktop-settings.json", "bin/astrolabe"]) {
+      for (const left of ["userdata/desktop-settings.json", "bin/almagist"]) {
         const upgradedHome = yield* fs.makeTempDirectoryScoped();
         const leftFile = path.join(upgradedHome, ".t3", left);
         yield* fs.makeDirectory(path.dirname(leftFile), { recursive: true });
         yield* fs.writeFileString(leftFile, `#!/bin/sh\n# ${DesktopCliShim.MARKER}\n`);
         const upgraded = yield* commandIn({ home: upgradedHome, env });
         yield* upgraded.installOnFirstLaunch;
-        const upgradedLink = path.join(upgradedHome, ".local", "bin", "astrolabe");
+        const upgradedLink = path.join(upgradedHome, ".local", "bin", "almagist");
         expect(yield* fs.exists(upgradedLink)).toBe(false);
         expect((yield* upgraded.install).installedPath).toBe(upgradedLink);
       }
     }),
   );
 
-  it.effect("never replaces or removes an astrolabe it did not create", () =>
+  it.effect("never replaces or removes an almagist it did not create", () =>
     Effect.gen(function* () {
       const env: NodeJS.ProcessEnv = { PATH: "", SHELL: "/bin/zsh" };
       const fs = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
       const home = yield* fs.makeTempDirectoryScoped();
       const command = yield* commandIn({ home, env });
-      const theirs = path.join(home, ".local", "bin", "astrolabe");
+      const theirs = path.join(home, ".local", "bin", "almagist");
       yield* fs.makeDirectory(path.dirname(theirs), { recursive: true });
-      yield* fs.writeFileString(theirs, "npm's astrolabe\n");
+      yield* fs.writeFileString(theirs, "npm's almagist\n");
       yield* fs.makeDirectory(path.join(home, "bin"), { recursive: true });
-      yield* fs.symlink(path.join(home, "gone"), path.join(home, "bin", "astrolabe"));
+      yield* fs.symlink(path.join(home, "gone"), path.join(home, "bin", "almagist"));
 
       const error = yield* Effect.flip(command.install);
-      expect(error.message).toContain("Another astrolabe command is already in");
+      expect(error.message).toContain("Another almagist command is already in");
       yield* command.uninstall;
-      expect(yield* fs.readFileString(theirs)).toBe("npm's astrolabe\n");
-      expect(yield* fs.readLink(path.join(home, "bin", "astrolabe"))).toBe(path.join(home, "gone"));
+      expect(yield* fs.readFileString(theirs)).toBe("npm's almagist\n");
+      expect(yield* fs.readLink(path.join(home, "bin", "almagist"))).toBe(path.join(home, "gone"));
 
-      // A fresh install beside someone else's astrolabe (even off PATH or a dangling link) adds no second
-      // astrolabe in ~/bin.
+      // A fresh install beside someone else's almagist (even off PATH or a dangling link) adds no second
+      // almagist in ~/bin.
       for (const dangling of [false, true]) {
         const besideHome = yield* fs.makeTempDirectoryScoped();
-        const other = path.join(besideHome, ".local", "bin", "astrolabe");
+        const other = path.join(besideHome, ".local", "bin", "almagist");
         yield* fs.makeDirectory(path.dirname(other), { recursive: true });
         yield* dangling
           ? fs.symlink(path.join(besideHome, "gone"), other)
-          : fs.writeFileString(other, "npm's astrolabe\n");
+          : fs.writeFileString(other, "npm's almagist\n");
         yield* (yield* commandIn({ home: besideHome })).installOnFirstLaunch;
-        expect(yield* fs.exists(path.join(besideHome, "bin", "astrolabe"))).toBe(false);
+        expect(yield* fs.exists(path.join(besideHome, "bin", "almagist"))).toBe(false);
       }
 
-      const launcher = path.join(home, ".t3", "bin", "astrolabe");
-      yield* fs.writeFileString(launcher, "npm's astrolabe\n");
+      const launcher = path.join(home, ".t3", "bin", "almagist");
+      yield* fs.writeFileString(launcher, "npm's almagist\n");
       env.PATH = path.dirname(launcher);
       expect(yield* command.state).toMatchObject({ onPath: false, shadowedBy: launcher });
       expect((yield* Effect.flip(command.install)).message).toContain("Could not set up");
       yield* command.uninstall;
-      expect(yield* fs.readFileString(launcher)).toBe("npm's astrolabe\n");
+      expect(yield* fs.readFileString(launcher)).toBe("npm's almagist\n");
     }),
   );
 
@@ -217,9 +217,9 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       const after = yield* commandIn({ home, baseDir: path.join(home, "new-t3"), env });
       // A first launch leaves another home's command alone; only Install takes it over.
       yield* after.installOnFirstLaunch;
-      expect(yield* fs.readLink(link!)).toBe(path.join(home, "old-t3", "bin", "astrolabe"));
+      expect(yield* fs.readLink(link!)).toBe(path.join(home, "old-t3", "bin", "almagist"));
       // On PATH, it runs the other home's launcher. Settings offers Install (not Remove, and not
-      // "another astrolabe runs first"), which updates that link in place.
+      // "another almagist runs first"), which updates that link in place.
       env.PATH = path.dirname(link!);
       expect(yield* after.state).toMatchObject({ installedPath: null, onPath: false });
       expect((yield* after.state).shadowedBy).toBeUndefined();
@@ -228,44 +228,44 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       expect((yield* after.state).pathSetup).toBeUndefined();
       yield* Effect.flip(after.addToPath);
       expect(yield* fs.exists(path.join(home, ".zshrc"))).toBe(false);
-      // Behind another astrolabe the install fails, and the old link still works.
+      // Behind another almagist the install fails, and the old link still works.
       const shadow = path.join(home, "shadow");
       yield* fs.makeDirectory(shadow);
-      yield* fs.writeFileString(path.join(shadow, "astrolabe"), "#!/bin/sh\n", { mode: 0o755 });
+      yield* fs.writeFileString(path.join(shadow, "almagist"), "#!/bin/sh\n", { mode: 0o755 });
       env.PATH = shadow;
       yield* Effect.flip(after.install);
-      expect(yield* fs.readLink(link!)).toBe(path.join(home, "old-t3", "bin", "astrolabe"));
+      expect(yield* fs.readLink(link!)).toBe(path.join(home, "old-t3", "bin", "almagist"));
       // Install takes it over, also with its folder first on PATH.
       env.PATH = path.dirname(link!);
       expect((yield* after.install).installedPath).toBe(link);
-      expect(yield* fs.readLink(link!)).toBe(path.join(home, "new-t3", "bin", "astrolabe"));
+      expect(yield* fs.readLink(link!)).toBe(path.join(home, "new-t3", "bin", "almagist"));
       env.PATH = "";
       yield* after.uninstall;
-      expect(yield* fs.exists(path.join(home, ".local", "bin", "astrolabe"))).toBe(false);
-      expect(yield* fs.exists(path.join(home, "bin", "astrolabe"))).toBe(false);
+      expect(yield* fs.exists(path.join(home, ".local", "bin", "almagist"))).toBe(false);
+      expect(yield* fs.exists(path.join(home, "bin", "almagist"))).toBe(false);
 
       // A folder already on PATH wins, even written with a trailing slash.
       env.PATH = `${path.join(home, "bin")}/`;
-      expect((yield* after.install).installedPath).toBe(path.join(home, "bin", "astrolabe"));
+      expect((yield* after.install).installedPath).toBe(path.join(home, "bin", "almagist"));
 
       // An old link of ours is updated where it is, not moved to a folder that may be off PATH.
-      yield* fs.writeFileString(path.join(home, "bin", "astrolabe.staging"), "mine");
-      yield* fs.remove(path.join(home, "bin", "astrolabe"));
+      yield* fs.writeFileString(path.join(home, "bin", "almagist.staging"), "mine");
+      yield* fs.remove(path.join(home, "bin", "almagist"));
       yield* fs.symlink(
-        path.join(home, "old-t3", "bin", "astrolabe"),
-        path.join(home, "bin", "astrolabe"),
+        path.join(home, "old-t3", "bin", "almagist"),
+        path.join(home, "bin", "almagist"),
       );
       env.PATH = "";
-      expect((yield* after.install).installedPath).toBe(path.join(home, "bin", "astrolabe"));
-      expect(yield* fs.readLink(path.join(home, "bin", "astrolabe"))).toBe(
-        path.join(home, "new-t3", "bin", "astrolabe"),
+      expect((yield* after.install).installedPath).toBe(path.join(home, "bin", "almagist"));
+      expect(yield* fs.readLink(path.join(home, "bin", "almagist"))).toBe(
+        path.join(home, "new-t3", "bin", "almagist"),
       );
-      expect(yield* fs.exists(path.join(home, ".local", "bin", "astrolabe"))).toBe(false);
-      expect(yield* fs.readFileString(path.join(home, "bin", "astrolabe.staging"))).toBe("mine");
+      expect(yield* fs.exists(path.join(home, ".local", "bin", "almagist"))).toBe(false);
+      expect(yield* fs.readFileString(path.join(home, "bin", "almagist.staging"))).toBe("mine");
     }),
   );
 
-  it.effect("refuses to install behind another astrolabe that runs first", () =>
+  it.effect("refuses to install behind another almagist that runs first", () =>
     Effect.gen(function* () {
       const env: NodeJS.ProcessEnv = { PATH: "", SHELL: "/bin/zsh" };
       const fs = yield* FileSystem.FileSystem;
@@ -273,26 +273,26 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       const home = yield* fs.makeTempDirectoryScoped();
       const shadow = path.join(home, "shadow");
       yield* fs.makeDirectory(shadow);
-      yield* fs.writeFileString(path.join(shadow, "astrolabe"), "#!/bin/sh\n", { mode: 0o755 });
+      yield* fs.writeFileString(path.join(shadow, "almagist"), "#!/bin/sh\n", { mode: 0o755 });
       env.PATH = [shadow, `${path.join(home, ".local", "bin")}/`].join(":");
 
       const command = yield* commandIn({ home, env });
-      const theirs = path.join(shadow, "astrolabe");
+      const theirs = path.join(shadow, "almagist");
       expect((yield* command.state).shadowedBy).toBe(theirs);
       const error = yield* Effect.flip(command.install);
       expect(error.message).toContain(theirs);
       yield* command.installOnFirstLaunch;
-      expect(yield* fs.exists(path.join(home, ".local", "bin", "astrolabe"))).toBe(false);
+      expect(yield* fs.exists(path.join(home, ".local", "bin", "almagist"))).toBe(false);
       expect(yield* fs.readFileString(theirs)).toBe("#!/bin/sh\n");
 
-      // Its folder is already on PATH behind theirs; adding it again would change which astrolabe runs.
+      // Its folder is already on PATH behind theirs; adding it again would change which almagist runs.
       yield* fs.makeDirectory(path.join(home, ".local", "bin"), { recursive: true });
       yield* fs.symlink(
-        path.join(home, ".t3", "bin", "astrolabe"),
-        path.join(home, ".local", "bin", "astrolabe"),
+        path.join(home, ".t3", "bin", "almagist"),
+        path.join(home, ".local", "bin", "almagist"),
       );
       const behind = yield* command.state;
-      expect(behind.installedPath).toBe(path.join(home, ".local", "bin", "astrolabe"));
+      expect(behind.installedPath).toBe(path.join(home, ".local", "bin", "almagist"));
       expect(behind.pathSetup).toBeUndefined();
       // Off PATH behind theirs, adding the folder would still put ours first.
       env.PATH = shadow;
@@ -300,23 +300,23 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       yield* Effect.flip(command.addToPath);
       expect(yield* fs.exists(path.join(home, ".zshrc"))).toBe(false);
       env.PATH = [shadow, `${path.join(home, ".local", "bin")}/`].join(":");
-      yield* fs.remove(path.join(home, ".local", "bin", "astrolabe"));
+      yield* fs.remove(path.join(home, ".local", "bin", "almagist"));
 
       // A first-launch install that failed is not retried behind the user's back.
       yield* fs.remove(theirs);
       yield* command.installOnFirstLaunch;
-      expect(yield* fs.exists(path.join(home, ".local", "bin", "astrolabe"))).toBe(false);
+      expect(yield* fs.exists(path.join(home, ".local", "bin", "almagist"))).toBe(false);
       const installed = yield* command.install;
       expect(installed).toMatchObject({
         onPath: true,
-        installedPath: path.join(home, ".local", "bin", "astrolabe"),
+        installedPath: path.join(home, ".local", "bin", "almagist"),
       });
       expect(installed.shadowedBy).toBeUndefined();
     }),
   );
 
   it.effect.skipIf(HostProcess.Platform.defaultValue() === "win32")(
-    "skips an astrolabe directory or a file this user cannot execute",
+    "skips an almagist directory or a file this user cannot execute",
     () =>
       Effect.gen(function* () {
         const env: NodeJS.ProcessEnv = { PATH: "", SHELL: "/bin/zsh" };
@@ -326,38 +326,38 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
         const folder = path.join(home, "folder");
         const plain = path.join(home, "plain");
         const shadow = path.join(home, "shadow");
-        yield* fs.makeDirectory(path.join(folder, "astrolabe"), { recursive: true });
+        yield* fs.makeDirectory(path.join(folder, "almagist"), { recursive: true });
         yield* fs.makeDirectory(plain);
-        yield* fs.writeFileString(path.join(plain, "astrolabe"), "notes\n");
+        yield* fs.writeFileString(path.join(plain, "almagist"), "notes\n");
         // Root can execute mode 0o601; other users must honor the owner permissions.
-        yield* fs.chmod(path.join(plain, "astrolabe"), process.getuid?.() === 0 ? 0o600 : 0o601);
+        yield* fs.chmod(path.join(plain, "almagist"), process.getuid?.() === 0 ? 0o600 : 0o601);
         yield* fs.makeDirectory(shadow);
-        yield* fs.writeFileString(path.join(shadow, "astrolabe"), "#!/bin/sh\n", { mode: 0o755 });
+        yield* fs.writeFileString(path.join(shadow, "almagist"), "#!/bin/sh\n", { mode: 0o755 });
         env.PATH = [folder, plain, shadow, path.join(home, ".local", "bin")].join(":");
 
         const command = yield* commandIn({ home, env });
-        expect((yield* command.state).shadowedBy).toBe(path.join(shadow, "astrolabe"));
+        expect((yield* command.state).shadowedBy).toBe(path.join(shadow, "almagist"));
 
         const error = yield* Effect.flip(command.install);
-        expect(error.message).toContain(path.join(shadow, "astrolabe"));
+        expect(error.message).toContain(path.join(shadow, "almagist"));
 
         yield* fs.remove(shadow, { recursive: true });
         expect(yield* command.install).toMatchObject({
           onPath: true,
-          installedPath: path.join(home, ".local", "bin", "astrolabe"),
+          installedPath: path.join(home, ".local", "bin", "almagist"),
         });
       }),
   );
 
   it.effect(
-    "does not treat its own launcher as another astrolabe when its folder is first on PATH",
+    "does not treat its own launcher as another almagist when its folder is first on PATH",
     () =>
       Effect.gen(function* () {
         const env: NodeJS.ProcessEnv = { PATH: "", SHELL: "/bin/zsh" };
         const fs = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
         const home = yield* fs.makeTempDirectoryScoped();
-        const launcher = path.join(home, ".t3", "bin", "astrolabe");
+        const launcher = path.join(home, ".t3", "bin", "almagist");
         env.PATH = [path.dirname(launcher), path.join(home, ".local", "bin")].join(":");
 
         const command = yield* commandIn({ home, env });
@@ -366,7 +366,7 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
         expect(yield* fs.exists(launcher)).toBe(true);
         expect(installed).toMatchObject({
           onPath: true,
-          installedPath: path.join(home, ".local", "bin", "astrolabe"),
+          installedPath: path.join(home, ".local", "bin", "almagist"),
         });
         expect(installed.shadowedBy).toBeUndefined();
         expect(yield* command.state).toEqual(installed);
@@ -396,7 +396,7 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       registry.failReads = false;
       const launcherDir = DesktopCliShim.launcherPath(
         environmentFor(yield* Path.Path, { home, baseDir: `${home}/.t3`, platform: "win32" }),
-      ).replace(/[\\/]astrolabe\.cmd$/, "");
+      ).replace(/[\\/]almagist\.cmd$/, "");
       yield* command.install;
       expect(registry.path).toBe(`${userPath};${launcherDir}`);
       yield* command.uninstall;
@@ -437,12 +437,12 @@ it.layer(NodeServices.layer)("DesktopCliCommand", (it) => {
       yield* command.uninstall;
       expect(registry.path).toBe(userPath);
 
-      // A fresh install beside a standalone astrolabe.cmd (from `astrolabe install`), even off PATH, leaves
+      // A fresh install beside a standalone almagist.cmd (from `almagist install`), even off PATH, leaves
       // PATH alone.
       const besideHome = yield* fs.makeTempDirectoryScoped();
       yield* fs.makeDirectory(path.join(besideHome, ".local", "bin"), { recursive: true });
       yield* fs.writeFileString(
-        path.join(besideHome, ".local", "bin", "astrolabe.cmd"),
+        path.join(besideHome, ".local", "bin", "almagist.cmd"),
         "@echo off\r\n",
       );
       const beside = fakePowerShell("C:\\Tools");

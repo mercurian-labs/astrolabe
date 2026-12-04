@@ -126,7 +126,7 @@ export const reconcileService = Effect.fn("cli.service.reconcile")(function* (op
     return { changed: false, status } satisfies ServiceReconcileResult;
   }
   if (status.supported && !status.installed) {
-    // A new service listens on this machine only, until `astrolabe up` opens the local network.
+    // A new service listens on this machine only, until `almagist up` opens the local network.
     const { entries } = yield* readServiceEnv(baseDir);
     if (entries.T3CODE_LAN === undefined && entries.T3CODE_HOST === undefined) {
       yield* writeServiceEnv(baseDir, { T3CODE_LAN: "false" });
@@ -183,15 +183,15 @@ function formatServiceStatus(
   protection?: ServiceProtection.ServiceProtectionState,
 ): string {
   if (!status.supported) {
-    return "Astrolabe service\n  Status: unavailable on this machine\n  Supported on: Linux with systemd, macOS with launchd, Windows with Task Scheduler";
+    return "Almagist service\n  Status: unavailable on this machine\n  Supported on: Linux with systemd, macOS with launchd, Windows with Task Scheduler";
   }
   if (!status.installed) {
-    return `Astrolabe service\n  Status: not installed\n  Next: Run \`${commands.install}\`.`;
+    return `Almagist service\n  Status: not installed\n  Next: Run \`${commands.install}\`.`;
   }
   if (status.otherBaseDir !== undefined) {
     return [
-      "Astrolabe service",
-      "  Status: installed for another Astrolabe home",
+      "Almagist service",
+      "  Status: installed for another Almagist home",
       `  Base dir: ${status.otherBaseDir}`,
       `  Next: Pass \`${BootService.formatBootServiceBaseDirOption(status.otherBaseDir)}\` to manage it.`,
     ].join("\n");
@@ -206,8 +206,8 @@ function formatServiceStatus(
     compareExactServiceVersions(status.installedVersion, cliVersion) > 0
   ) {
     return [
-      "Astrolabe service",
-      `  Status: installed · astrolabe@${installedVersion} (newer than this astrolabe@${cliVersion} CLI)`,
+      "Almagist service",
+      `  Status: installed · almagist@${installedVersion} (newer than this almagist@${cliVersion} CLI)`,
       `  Unit: ${status.unitPath}`,
       `  Logs: ${status.logPath}`,
       ...formatProtection(protection),
@@ -216,8 +216,8 @@ function formatServiceStatus(
     ].join("\n");
   }
   return [
-    "Astrolabe service",
-    `  Status: ${status.current ? `installed · astrolabe@${installedVersion}` : "needs an update or repair"}`,
+    "Almagist service",
+    `  Status: ${status.current ? `installed · almagist@${installedVersion}` : "needs an update or repair"}`,
     `  Unit: ${status.unitPath}`,
     `  Logs: ${status.logPath}`,
     ...formatProtection(protection),
@@ -245,7 +245,7 @@ const serviceReconcileFlags = {
 
 const serviceInstallCommand = Command.make("install", serviceReconcileFlags).pipe(
   Command.withDescription(
-    `Install Astrolabe as a background service for this user. \`${CLI_COMMAND} up\` also chooses how your other devices reach it.`,
+    `Install Almagist as a background service for this user. \`${CLI_COMMAND} up\` also chooses how your other devices reach it.`,
   ),
   Command.withHandler((flags) =>
     runServiceCommand(
@@ -254,7 +254,7 @@ const serviceInstallCommand = Command.make("install", serviceReconcileFlags).pip
         const result = yield* reconcileService({ allowDowngrade: flags.allowDowngrade });
         if (!result.changed) {
           yield* Console.log(
-            `Astrolabe service is already installed with astrolabe@${packageJson.version} (${yield* resolveEntryPath}).`,
+            `Almagist service is already installed with almagist@${packageJson.version} (${yield* resolveEntryPath}).`,
           );
           return;
         }
@@ -269,19 +269,19 @@ const serviceInstallCommand = Command.make("install", serviceReconcileFlags).pip
 );
 
 const serviceUpdateCommand = Command.make("update", serviceReconcileFlags).pipe(
-  Command.withDescription("Deprecated. Run `astrolabe update` to move to a newer release."),
+  Command.withDescription("Deprecated. Run `almagist update` to move to a newer release."),
   Command.unlisted,
   Command.withHandler((flags) =>
     runServiceCommand(
       flags,
       Effect.gen(function* () {
         yield* Console.log(
-          "`astrolabe service update` is deprecated: run `astrolabe update` to move to a newer release, or `astrolabe service install` to repair the service. Repairing now.",
+          "`almagist service update` is deprecated: run `almagist update` to move to a newer release, or `almagist service install` to repair the service. Repairing now.",
         );
         const result = yield* reconcileService({ allowDowngrade: flags.allowDowngrade });
         if (!result.changed) {
           yield* Console.log(
-            `Astrolabe service is already using astrolabe@${packageJson.version} (${yield* resolveEntryPath}).`,
+            `Almagist service is already using almagist@${packageJson.version} (${yield* resolveEntryPath}).`,
           );
           return;
         }
@@ -293,7 +293,7 @@ const serviceUpdateCommand = Command.make("update", serviceReconcileFlags).pipe(
 
 const serviceRestartCommand = Command.make("restart", projectLocationFlags).pipe(
   Command.withDescription(
-    "Restart the background service. Picks up a version installed by `astrolabe update` that was not restarted at the time.",
+    "Restart the background service. Picks up a version installed by `almagist update` that was not restarted at the time.",
   ),
   Command.withHandler((flags) =>
     runServiceCommand(
@@ -303,15 +303,15 @@ const serviceRestartCommand = Command.make("restart", projectLocationFlags).pipe
         const status = yield* service.status;
         const outcome = yield* service.restart;
         const onVersion =
-          status.installedVersion === undefined ? "" : ` on astrolabe@${status.installedVersion}`;
+          status.installedVersion === undefined ? "" : ` on almagist@${status.installedVersion}`;
         yield* Console.log(
           outcome === "restarted"
-            ? `Restarted the Astrolabe service${onVersion}.`
+            ? `Restarted the Almagist service${onVersion}.`
             : outcome === "queued"
-              ? `Queued a restart of the Astrolabe service${onVersion}. This session runs inside the service and disconnects when it goes down.\nLogs: ${status.logPath}`
+              ? `Queued a restart of the Almagist service${onVersion}. This session runs inside the service and disconnects when it goes down.\nLogs: ${status.logPath}`
               : status.otherBaseDir !== undefined
-                ? `The Astrolabe service serves ${status.otherBaseDir}, so it was not restarted. Pass \`${BootService.formatBootServiceBaseDirOption(status.otherBaseDir)}\` to restart it.`
-                : "Astrolabe service is not installed.",
+                ? `The Almagist service serves ${status.otherBaseDir}, so it was not restarted. Pass \`${BootService.formatBootServiceBaseDirOption(status.otherBaseDir)}\` to restart it.`
+                : "Almagist service is not installed.",
         );
       }),
     ),
@@ -319,7 +319,7 @@ const serviceRestartCommand = Command.make("restart", projectLocationFlags).pipe
 );
 
 const serviceUninstallCommand = Command.make("uninstall", projectLocationFlags).pipe(
-  Command.withDescription("Stop and remove the Astrolabe background service."),
+  Command.withDescription("Stop and remove the Almagist background service."),
   Command.withHandler((flags) =>
     runServiceCommand(
       flags,
@@ -332,13 +332,13 @@ const serviceUninstallCommand = Command.make("uninstall", projectLocationFlags).
         );
         if (otherBaseDir !== undefined) {
           yield* Console.log(
-            `The Astrolabe service serves ${otherBaseDir}, so it was not removed. Pass \`${BootService.formatBootServiceBaseDirOption(otherBaseDir)}\` to remove it.`,
+            `The Almagist service serves ${otherBaseDir}, so it was not removed. Pass \`${BootService.formatBootServiceBaseDirOption(otherBaseDir)}\` to remove it.`,
           );
           return;
         }
         const removed = yield* service.uninstall;
         yield* Console.log(
-          removed ? "Removed the Astrolabe service." : "Astrolabe service is not installed.",
+          removed ? "Removed the Almagist service." : "Almagist service is not installed.",
         );
       }),
     ),
@@ -346,7 +346,7 @@ const serviceUninstallCommand = Command.make("uninstall", projectLocationFlags).
 );
 
 const serviceStatusCommand = Command.make("status", projectLocationFlags).pipe(
-  Command.withDescription("Show whether the Astrolabe background service is installed."),
+  Command.withDescription("Show whether the Almagist background service is installed."),
   Command.withHandler((flags) =>
     runServiceCommand(
       flags,
@@ -393,7 +393,7 @@ const serviceProtectCommand = Command.make("protect", {
   ),
 }).pipe(
   Command.withDescription(
-    "Protect the Astrolabe server from agents under memory pressure (Linux with systemd). Asks for sudo.",
+    "Protect the Almagist server from agents under memory pressure (Linux with systemd). Asks for sudo.",
   ),
   Command.withHandler((flags) =>
     Effect.gen(function* () {
@@ -402,7 +402,7 @@ const serviceProtectCommand = Command.make("protect", {
       // Before resolving config, which creates Astrolabe directories that root would then own.
       if ((yield* HostProcess.UserId) === 0) {
         return yield* Console.log(
-          `Run \`${CLI_COMMAND} service protect\` as the user that runs Astrolabe, without sudo. It asks for sudo when it needs root.`,
+          `Run \`${CLI_COMMAND} service protect\` as the user that runs Almagist, without sudo. It asks for sudo when it needs root.`,
         );
       }
       return yield* runServiceCommand(
@@ -425,7 +425,7 @@ const serviceProtectCommand = Command.make("protect", {
               }),
             );
             if (installed === undefined) {
-              return yield* Console.log("Astrolabe service protection is not set up.");
+              return yield* Console.log("Almagist service protection is not set up.");
             }
             yield* Console.log(
               [
@@ -436,17 +436,17 @@ const serviceProtectCommand = Command.make("protect", {
                 ),
               ].join("\n"),
             );
-            if (!(yield* confirm(flags.yes, "Remove Astrolabe service protection?"))) return;
+            if (!(yield* confirm(flags.yes, "Remove Almagist service protection?"))) return;
             yield* ServiceProtection.removeProtection(installed);
             return yield* Console.log(
-              `Removed Astrolabe service protection. The server's OOM score returns to normal after \`${CLI_COMMAND} service restart\`.`,
+              `Removed Almagist service protection. The server's OOM score returns to normal after \`${CLI_COMMAND} service restart\`.`,
             );
           }
 
           yield* Console.log(
             [
-              "Keeps Astrolabe running when agents fill this machine's memory:",
-              "  - reserves memory for the Astrolabe server, so the kernel takes memory from agents first",
+              "Keeps Almagist running when agents fill this machine's memory:",
+              "  - reserves memory for the Almagist server, so the kernel takes memory from agents first",
               "  - makes the out-of-memory killer pick agents before the server",
               `It adds systemd drop-in files and changes nothing else. Undo with \`${CLI_COMMAND} service protect --undo\`.`,
             ].join("\n"),
@@ -479,8 +479,8 @@ const serviceProtectCommand = Command.make("protect", {
           yield* ServiceProtection.applyProtection(plan);
           yield* Console.log(
             memoryController
-              ? `Protected Astrolabe. Memory protection applies now; the server takes its OOM score after \`${CLI_COMMAND} service restart\`. Undo with \`${CLI_COMMAND} service protect --undo\`.`
-              : `Protected Astrolabe's OOM score; the server takes it after \`${CLI_COMMAND} service restart\`. Memory protection applies once the kernel's memory controller is enabled. Undo with \`${CLI_COMMAND} service protect --undo\`.`,
+              ? `Protected Almagist. Memory protection applies now; the server takes its OOM score after \`${CLI_COMMAND} service restart\`. Undo with \`${CLI_COMMAND} service protect --undo\`.`
+              : `Protected Almagist's OOM score; the server takes it after \`${CLI_COMMAND} service restart\`. Memory protection applies once the kernel's memory controller is enabled. Undo with \`${CLI_COMMAND} service protect --undo\`.`,
           );
         }).pipe(Effect.provide(ProcessRunner.layer)),
       );
@@ -489,7 +489,7 @@ const serviceProtectCommand = Command.make("protect", {
 );
 
 export const serviceCommand = Command.make("service").pipe(
-  Command.withDescription("Manage the Astrolabe background service."),
+  Command.withDescription("Manage the Almagist background service."),
   Command.withSubcommands([
     serviceInstallCommand,
     serviceRestartCommand,

@@ -187,6 +187,7 @@ describe("worktreeMaker", () => {
     expect(worktreeMaker("/data/worktrees/app/t3-1", { ...context, managed: true })).toBe(
       "astrolabe",
     );
+    expect(worktreeMaker("/Users/me/.almagist/worktrees/app/t3-2", context)).toBe("astrolabe");
     expect(worktreeMaker("/Users/me/.astrolabe/worktrees/app/t3-2", context)).toBe("astrolabe");
     expect(worktreeMaker("/Users/me/dev/app/.claude/worktrees/fix", context)).toBe("claude-code");
     expect(worktreeMaker("/Users/me/.codex/worktrees/10ee/app", context)).toBe("codex");

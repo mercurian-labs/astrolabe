@@ -1,19 +1,24 @@
 ---
 import Frontispiece from "./Frontispiece.astro";
 import plate from "../data/sphinx-plate.json";
+
+interface Props {
+  embedded?: boolean;
+}
+const { embedded = false } = Astro.props;
 ---
           <!-- ───────────────────────────────────────── [10] The blocks together -->
           <section class="story" id="how" aria-labelledby="story-title" data-story>
             <div class="head head--plate">
               <div class="head__main">
-                <p class="tag">[10] End to end</p>
+                <p class="tag">{embedded ? "Plate · End to end" : "[10] End to end"}</p>
                 <h2 id="story-title" class="h2" data-reveal>One task, from prompt to merge.</h2>
               </div>
               <p class="body head__aside" data-reveal>
                 A question starts a thread. Agents take parts of it, the work comes back as one change, and a
                 canvas shows what it did. What the agents learned lands in the wiki, ready for the next task.
               </p>
-              <Frontispiece plate={plate} />
+              <Frontispiece plate={plate} staticPrint={embedded} />
             </div>
             <div class="story__runway">
               <div class="story__stage">

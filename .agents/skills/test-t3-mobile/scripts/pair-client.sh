@@ -40,11 +40,11 @@ const query = new URLSearchParams({
   pairingUrl: process.env.PAIRING_URL,
   autoConnect: "1",
 });
-process.stdout.write(`astrolabe-dev://connections/new?${query}`);
+process.stdout.write(`almagist-dev://connections/new?${query}`);
 NODE
 )"
 
-if ! "$agent_device_command" open com.mercurian.astrolabe.dev "$deep_link" "$@" \
+if ! "$agent_device_command" open com.mercurian.almagist.dev "$deep_link" "$@" \
   >/dev/null 2>&1; then
   echo "AgentDevice could not open the pairing route. Check the Device panel and retry with a fresh credential." >&2
   exit 1

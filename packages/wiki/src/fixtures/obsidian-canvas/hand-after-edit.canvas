@@ -5,7 +5,7 @@
 			"id":"n2",
 			"type":"link",
 			"url":"https://example.com",
-			"astrolabe":{
+			"almagist":{
 				"repository":"x",
 				"commit":"y",
 				"path":"a.ts",

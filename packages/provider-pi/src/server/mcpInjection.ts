@@ -112,7 +112,7 @@ export function resolvePiLaunchArgs(launchArgs: string): PiLaunchArgsResolution 
     if (reserved !== undefined) {
       return {
         ok: false,
-        message: `Pi launch argument '${reserved}' is controlled by Astrolabe and cannot be overridden.`,
+        message: `Pi launch argument '${reserved}' is controlled by Almagist and cannot be overridden.`,
       };
     }
     if (arg === "--") {
@@ -146,7 +146,7 @@ export function resolvePiLaunchArgs(launchArgs: string): PiLaunchArgsResolution 
       continue;
     }
     if (arg.startsWith("-")) {
-      return { ok: false, message: `Pi launch argument '${arg}' is not supported by Astrolabe.` };
+      return { ok: false, message: `Pi launch argument '${arg}' is not supported by Almagist.` };
     }
     return {
       ok: false,

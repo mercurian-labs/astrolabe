@@ -251,7 +251,7 @@ export const renderTerminalQrCode = (value: string, margin = 2): string => {
 
 const formatHeadlessServeOutput = (accessInfo: HeadlessServeAccessInfo): string =>
   [
-    "Astrolabe server is ready.",
+    "Almagist server is ready.",
     `Connection string: ${accessInfo.connectionString}`,
     `Token: ${accessInfo.token}`,
     `Pairing URL: ${accessInfo.pairingUrl}`,
@@ -302,7 +302,7 @@ export const headlessServeOutput = Effect.fn("headlessServeOutput")(function* (o
     return formatHeadlessServeOutput(yield* issueHeadlessServeAccessInfo());
   }
   return [
-    "Astrolabe server is ready.",
+    "Almagist server is ready.",
     `Connection string: ${yield* resolveServeConnectionString}`,
     "Run `astrolabe pair` on this machine to connect a device.",
     "",

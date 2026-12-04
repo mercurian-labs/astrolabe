@@ -4,11 +4,11 @@
 import type { ComponentProps } from "astro/types";
 import Plate from "./Plate.astro";
 
-type Props = { plate: ComponentProps<typeof Plate>["plate"] };
-const { plate } = Astro.props;
+type Props = { plate: ComponentProps<typeof Plate>["plate"]; staticPrint?: boolean };
+const { plate, staticPrint = false } = Astro.props;
 ---
               <div class="head__plate">
-                <Plate plate={plate} />
+                <Plate plate={plate} staticPrint={staticPrint} />
                 <span class="cross cross--tl" aria-hidden="true"></span>
                 <span class="cross cross--br" aria-hidden="true"></span>
               </div>

@@ -1,25 +1,32 @@
+---
+import Frontispiece from "./Frontispiece.astro";
+import WikiLink from "./WikiLink.astro";
+import plate from "../data/gemini-plate.json";
+---
           <!-- ───────────────────────────────────────── [05] Knowledge -->
           <section class="surfaces" id="wikis" aria-labelledby="wikis-title">
-            <div class="head">
+            <div class="head head--plate">
               <div class="head__main">
                 <p class="tag">[05] Knowledge</p>
                 <h2 id="wikis-title" class="h2" data-reveal>Linked knowledge that scales with your agents.</h2>
               </div>
               <p class="body head__aside" data-reveal>
-                Giant prompt files rot fast. In Astrolabe, your team’s decisions, invariants and plans live
-                as small, linked Markdown notes in git, modeled on Obsidian. Agents read the links before
-                they start, write down what they worked out as pull requests, and never merge without you.
+                Giant prompt files rot fast. In Almagist, your team’s decisions, invariants and plans live
+                as small, linked Markdown <WikiLink to="project-docs">notes beside the code</WikiLink>, in any folder of a
+                project, in Obsidian’s formats. Agents read the links before they start, and what they work out
+                reaches review with the code it describes.
               </p>
+              <Frontispiece plate={plate} />
             </div>
 
             <article class="surface" aria-labelledby="surface-wikis">
               <div class="surface__title">
-                <p class="tag">Live edits</p>
-                <h3 id="surface-wikis" class="h3">Every edit is an amendment.</h3>
+                <p class="tag">Agent edits</p>
+                <h3 id="surface-wikis" class="h3">Docs are reviewed with the code.</h3>
               </div>
               <div class="surface__ui">
           <figure class="window">
-            <div class="app app--poster app--doc" role="img" aria-label="The Wikis section of Astrolabe. The sidebar lists an engineering wiki's documents under a row for one open change; the document Rounding is open, and Claude is replacing a sentence in it with its own cursor, above a bar to accept or revert its changes.">
+            <div class="app app--poster app--doc" role="img" aria-label="The Wikis section of Almagist. The sidebar lists an engineering wiki's documents under a row for one open change; the document Rounding is open, and Claude is replacing a sentence in it with its own cursor, above a bar to accept or revert its changes.">
               <div class="tb">
                 <div class="tb__cap">
                   <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -107,19 +114,20 @@
               </div>
               <div class="surface__desc">
                 <p>
-                  Ask Claude to bring a page up to date and you watch it edit: its words tinted, what it
-                  removes ghosted, its cursor named. Your own edits wait until its turn finishes, so neither
-                  overwrites the other.
+                  Ask Claude to bring a page up to date and it edits the note like code, with its own file
+                  tools, on the thread’s branch. If a turn leaves a base broken or a link ambiguous, Almagist
+                  tells the agent, and it fixes them in its next turn.
                 </p>
                 <p>
-                  Each edit lands as an amendment in a pull request, and you can revert any one on its own.
-                  The wiki changes only when a person merges.
+                  Those edits reach review in the thread’s pull request, beside the code they describe. Your own
+                  edits on a hosted main branch wait in a <WikiLink to="drafts" rel="governs">draft</WikiLink> until you open one, and docs and code
+                  that make one effort travel together in <WikiLink to="change-groups" rel="reviewed_in">change groups</WikiLink>.
                 </p>
                 <p class="surface__note">
-                  Agents edit through the app’s wiki tools, none of which can merge. Verified with Claude Code
-                  today; any agent that calls Astrolabe’s wiki tools can use them.
+                  Agents use their own file tools in the folders their thread has, so any agent that can edit
+                  files can keep docs current.
                 </p>
-                <a class="link" href="/download">Download Astrolabe<svg class="arw" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+                <a class="link" href="/download">Download Almagist<svg class="arw" aria-hidden="true"><use href="#i-arrow" /></svg></a>
               </div>
             </article>
 
@@ -130,7 +138,7 @@
               </div>
               <div class="surface__ui">
           <figure class="window">
-            <div class="app app--poster app--doc app--base" role="img" aria-label="A base open in the Wikis section of Astrolabe, named What depends on Rounding. It lists the seven notes that link to Rounding as depends-on or decided-in, with each link type and when the note last changed: Payments, Ledger, Invoices, Refunds, Reconciliation, Webhooks and the decision Round in the ledger. A preview of Ledger shows the link written as Rounding, rounding, at depends-on.">
+            <div class="app app--poster app--doc app--base" role="img" aria-label="A base open in the Wikis section of Almagist, named What depends on Rounding. It lists the seven notes that link to Rounding as depends-on or decided-in, with each link type and when the note last changed: Payments, Ledger, Invoices, Refunds, Reconciliation, Webhooks and the decision Round in the ledger. A preview of Ledger shows the link written as Rounding, rounding, at depends-on.">
               <div class="tb">
                 <div class="tb__cap">
                   <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -221,9 +229,9 @@
                   The type reads as a mark beside the words and stays in the Markdown.
                 </p>
                 <p>
-                  A base is a live filter over the wiki that reads those typed links. This one lists every
+                  <WikiLink to="bases" rel="queries">Bases</WikiLink> are live filters over the wiki that read those <WikiLink to="typed-links" rel="structures">typed links</WikiLink>. This one lists every
                   note that links to Rounding as depends-on or decided-in. People run it before changing a
-                  core invariant, and agent skills query it at runtime to pull only the knowledge a specific
+                  core invariant, and agent <WikiLink to="skills">skills</WikiLink> query it at runtime to pull only the knowledge a specific
                   workflow needs.
                 </p>
                 <p class="surface__note">

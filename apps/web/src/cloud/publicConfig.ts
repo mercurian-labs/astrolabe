@@ -4,7 +4,7 @@ import { normalizeSecureRelayUrl } from "@t3tools/shared/relayUrl";
 import { isHostedStaticApp } from "../hostedPairing";
 
 export interface CloudPublicConfig {
-  /** The sign-in pages' origin, e.g. https://app.astrolabe.sh. */
+  /** The sign-in pages' origin, e.g. https://web.almagist.app. */
   readonly authUrl: string | null;
   readonly relayUrl: string | null;
   readonly relayTracing: {

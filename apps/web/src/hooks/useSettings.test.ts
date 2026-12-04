@@ -287,7 +287,7 @@ describe("persistClientSettingsUpdate", () => {
 });
 
 describe("resolveEnvironmentIdentificationMode", () => {
-  it("shows the pill for artwork, which Astrolabe does not draw", () => {
+  it("shows the pill for artwork, which Almagist does not draw", () => {
     expect(
       resolveEnvironmentIdentificationMode({
         mode: "artwork",

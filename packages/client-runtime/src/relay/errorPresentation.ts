@@ -37,7 +37,7 @@ export function relayProtectedErrorText(error: RelayProtectedError): MarkedText 
       switch (error.reason) {
         case "missing_bearer":
         case "invalid_bearer":
-          return [msg("Remote access rejected your Astrolabe session.")];
+          return [msg("Remote access rejected your Almagist session.")];
         case "invalid_dpop":
           return dpopFailureText(
             msg("Remote access rejected the request signature."),
@@ -171,7 +171,7 @@ export function relayOfflineReasonMessage(
     case "tunnel_released":
       return resolve(
         msg(
-          "Offline for a while, so its remote access tunnel was removed. Start Astrolabe on that computer and update it to the latest version to reconnect.",
+          "Offline for a while, so its remote access tunnel was removed. Start Almagist on that computer and update it to the latest version to reconnect.",
         ),
       );
     case undefined:

@@ -47,7 +47,7 @@ const documentName = Schema.NonEmptyString.annotate({
 const ProseLocation = Schema.Struct({ note: Schema.String, line: Schema.Number });
 const inRepository = { repository: Schema.String };
 
-const ProjectOrientTool = Tool.make("astrolabe_project_orient", {
+const ProjectOrientTool = Tool.make("almagist_project_orient", {
   ...shared,
   description:
     "Orient yourself with a skill map before working in its area: its purpose, its teaching, the walk of its notes, and the prose that holds up each edge. Read the notes you need from there rather than every note. Reads your thread's checkout of the map's folder as it stands.",
@@ -91,7 +91,7 @@ const ProjectOrientTool = Tool.make("astrolabe_project_orient", {
   .annotate(Tool.Readonly, true)
   .annotate(Tool.Destructive, false);
 
-const ProjectLinksTool = Tool.make("astrolabe_project_links", {
+const ProjectLinksTool = Tool.make("almagist_project_links", {
   ...shared,
   description:
     "A note's or canvas's outgoing links with their link types (marking red links to notes not written yet, and bare links that several folders could mean), its backlinks from every folder of the project, those backlinks that carry types, and the project's whole frontier of red links. Documents are named folder:path. Reads your thread's checkout of each folder as it stands.",
@@ -122,7 +122,7 @@ const ProjectLinksTool = Tool.make("astrolabe_project_links", {
   .annotate(Tool.Destructive, false);
 
 // Plain strings: a description on a trimming schema never reaches the agent.
-const ProjectQueryTool = Tool.make("astrolabe_project_query", {
+const ProjectQueryTool = Tool.make("almagist_project_query", {
   ...shared,
   description:
     "Run a base, a saved question over every file in every folder of the project in Obsidian's Bases format: one view's matching files as rows of that view's properties (frontmatter values and formulas; links read [[Name]]), with its summaries. Another folder's files read as root:path, and file.root is the key of the folder a file is in. Name a .base file, or a note to run its first ```base block. Beyond Obsidian's language, file.linksOfType(\"depends_on\") and file.backlinksOfType(\"depends_on\") list a file's links by @ type; a filter using them shows nothing in Obsidian. In a Git repository holding indexed code, each code file has code.language, code.lines, code.package, code.isTest, code.exports and code.definitions (\"function name\"), read through a link as value.asFile().code, and its imports are its links, typed imports, plus calls, extends and implements where an import binds the name. Reads your thread's checkout as it stands, unsaved edits included.",
@@ -143,7 +143,7 @@ const ProjectQueryTool = Tool.make("astrolabe_project_query", {
   .annotate(Tool.Readonly, true)
   .annotate(Tool.Destructive, false);
 
-const ProjectTransformTool = Tool.make("astrolabe_project_transform", {
+const ProjectTransformTool = Tool.make("almagist_project_transform", {
   ...shared,
   description: `Make a docs change files can't: rename or move a note, canvas or folder with kind "rename", rewriting every link to it in the project's notes and bases (never move one with mv or a delete and a write), add or remove a skill-map edge, fill a red link with a new note placed on a map, resolve a map warning, or change a canvas with kind "canvas". For a canvas, send what changes, never coordinates or its JSON: new cards are placed for you, in and near steer them, and nothing on the board moves; its ids are in its .canvas file. ${RULES} The change is written uncommitted into your thread's checkout of the folder, which must be one your thread can write, and returns the files written and removed as folder:path with the folder's index errors. A rename also rewrites links in the project's other folders, and lists those your thread can't write, whose links still name the old path.`,
   parameters: Schema.Struct({ transform: WikiAgentTransform, repository }),

@@ -495,7 +495,7 @@ describe("provider projection", () => {
       records: [record],
     });
     expect(projected).toContain("threadId: thread-1\nitemId: item-1\ncomment: the agreed version");
-    expect(projected).toContain("astrolabe_canvas_keep");
+    expect(projected).toContain("almagist_canvas_keep");
   });
 
   it("projects a change group as its identity and how to read it live, never its members", () => {
@@ -516,7 +516,7 @@ describe("provider projection", () => {
     expect(projected).toContain(`[Change group: Refunds v2; ref=${record.contextId}]`);
     expect(projected).toContain("groupId: thread-root\nenvironmentId: env-1");
     expect(projected).toContain(
-      'astrolabe_change_groups({"groupId":"thread-root","memberKeys":["pr:github.com/acme/app#12","wiki:w1/cr1"]})',
+      'almagist_change_groups({"groupId":"thread-root","memberKeys":["pr:github.com/acme/app#12","wiki:w1/cr1"]})',
     );
   });
 
@@ -698,9 +698,9 @@ describe("threadLinkContextReferences", () => {
   it("makes a chip of a copied link, a v2 link, and a labeled link, titled here", () => {
     const pasted = threadLinkContextReferences(
       [
-        "https://app.astrolabe.sh/threads/env-1/t1",
+        "https://web.almagist.app/threads/env-1/t1",
         "<t3-thread://v2/env-1/t2>",
-        "[Written](https://app.astrolabe.sh/threads/env-2/t3)",
+        "[Written](https://web.almagist.app/threads/env-2/t3)",
       ].join(" "),
       [],
       ({ threadId }) => (threadId === "t3" ? undefined : `Title ${threadId}`),
@@ -722,13 +722,13 @@ describe("threadLinkContextReferences", () => {
   it("prefers the record the copy carried, and names an unknown thread plainly", () => {
     const copied = threadContextRecord(thread("env-1", "t1"), "Copied title");
     const pasted = threadLinkContextReferences(
-      "https://app.astrolabe.sh/threads/env-1/t1 https://app.astrolabe.sh/threads/env-9/t9",
+      "https://web.almagist.app/threads/env-1/t1 https://web.almagist.app/threads/env-9/t9",
       [copied],
       () => "Here",
     );
     expect(pasted.records).toEqual([copied, threadContextRecord(thread("env-9", "t9"), "Here")]);
     expect(
-      threadLinkContextReferences("https://app.astrolabe.sh/threads/env-9/t9", [], () => undefined)
+      threadLinkContextReferences("https://web.almagist.app/threads/env-9/t9", [], () => undefined)
         .records,
     ).toEqual([threadContextRecord(thread("env-9", "t9"), "Thread")]);
   });
@@ -754,9 +754,9 @@ describe("threadLinkContextReferences", () => {
 
   it("keeps links it may not chip, v1 links, and links in code as written", () => {
     const text = [
-      "https://app.astrolabe.sh/threads/elsewhere/t1",
+      "https://web.almagist.app/threads/elsewhere/t1",
       "[Old](t3-thread://v1/t2)",
-      "`https://app.astrolabe.sh/threads/env-1/t3`",
+      "`https://web.almagist.app/threads/env-1/t3`",
     ].join(" ");
     const pasted = threadLinkContextReferences(
       text,

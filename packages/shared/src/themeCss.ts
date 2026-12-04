@@ -154,7 +154,7 @@ export const THEME_CSS_HOOKS = [
 
 /** What an agent needs to restyle the app. `t3_theme_read` returns it. */
 export const THEME_GUIDE = [
-  "Themes restyle Astrolabe on web and desktop. Mobile does not use them.",
+  "Themes restyle Almagist on web and desktop. Mobile does not use them.",
   "",
   "Colors: `canvas` and `accent` (hex) derive a full palette. `colors` overrides single roles, and `variants.light` or `variants.dark` does that for the other appearance. Prefer colors over CSS.",
   `Roles: ${THEME_COLOR_ROLES.join(", ")}.`,
@@ -171,5 +171,5 @@ export const THEME_GUIDE = [
   ...THEME_CSS_HOOKS.map((hook) => `- ${hook.selector}: ${hook.styles}`),
   "",
   "You cannot see the result. Make small changes, then ask the user how it looks.",
-  "To undo, set `mercurian`, the stock Astrolabe theme, or another built-in theme. An empty `current` means the stock theme or no environment theme.",
+  "To undo, set `mercurian`, the stock Almagist theme, or another built-in theme. An empty `current` means the stock theme or no environment theme.",
 ].join("\n");

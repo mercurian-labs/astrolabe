@@ -10,7 +10,7 @@ export const browserApiCorsAllowedHeaders = [
   ORCHESTRATION_PROTOCOL_HEADER,
 ] as const;
 
-export const DESKTOP_RENDERER_ORIGINS = ["astrolabe://app", "astrolabe-dev://app"] as const;
+export const DESKTOP_RENDERER_ORIGINS = ["almagist://app", "almagist-dev://app"] as const;
 
 /** MCP refuses every browser Origin with 403, so the browser CORS layer must not answer for it. */
 export const MCP_HTTP_PATH = "/mcp";

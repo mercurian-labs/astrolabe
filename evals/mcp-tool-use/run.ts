@@ -1889,7 +1889,7 @@ export const t3Default = (
         htmlRender: { attachmentId: "att-1", title: input.title ?? "Visual", height: 560 },
         message: HTML_RENDERED,
       };
-    case "astrolabe_canvas_show": {
+    case "almagist_canvas_show": {
       // T3's own result, from the same helpers: only the layout engine differs.
       const updateTarget = typeof input.update === "string" ? input.update.trim() : "";
       const updated = updateTarget.length > 0;

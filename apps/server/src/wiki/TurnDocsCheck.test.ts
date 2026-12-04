@@ -98,7 +98,7 @@ it.effect("flags the bases and ambiguous links in the documents a turn changed",
     const message = TurnDocsCheck.turnDocsMessage(problems);
     assert.isTrue(
       message.startsWith(
-        "Astrolabe checked the documents your last turn changed, and one base doesn't work as written and one link is ambiguous.",
+        "Almagist checked the documents your last turn changed, and one base doesn't work as written and one link is ambiguous.",
       ),
     );
     assert.include(

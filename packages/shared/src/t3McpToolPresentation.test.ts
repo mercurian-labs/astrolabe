@@ -4,6 +4,7 @@ import {
   T3_MCP_TOOL_NAMES,
   resolveT3McpSummaryAction,
   resolveT3McpToolDefinition,
+  resolveT3McpToolId,
   resolveT3McpToolPresentation,
 } from "./t3McpToolPresentation.ts";
 
@@ -33,10 +34,10 @@ describe("resolveT3McpToolPresentation", () => {
     }
   });
 
-  it("reads Astrolabe's wiki and change-group tools by the t3_ names older threads recorded", () => {
+  it("reads Almagist's wiki and change-group tools by the t3_ names older threads recorded", () => {
     for (const [legacy, current] of [
-      ["t3_wiki_amend", "astrolabe_wiki_amend"],
-      ["t3_change_group_suggest", "astrolabe_change_group_suggest"],
+      ["t3_wiki_amend", "almagist_wiki_amend"],
+      ["t3_change_group_suggest", "almagist_change_group_suggest"],
     ]) {
       expect(resolveT3McpToolPresentation(`mcp__t3-code__${legacy}`)).toEqual(
         resolveT3McpToolPresentation(`mcp__t3-code__${current}`),
@@ -45,11 +46,19 @@ describe("resolveT3McpToolPresentation", () => {
     expect(resolveT3McpToolPresentation("mcp__t3-code__t3_code_find")).toBeNull();
   });
 
+  it("reads the astrolabe_ names older threads recorded as the almagist_ tools", () => {
+    expect(resolveT3McpToolId("mcp__t3-code__astrolabe_canvas_show")).toBe("almagist_canvas_show");
+    expect(resolveT3McpToolId("t3_wiki_transform")).toBe("almagist_wiki_transform");
+    expect(resolveT3McpToolPresentation("mcp__t3-code__astrolabe_code_find")).toEqual(
+      resolveT3McpToolPresentation("mcp__t3-code__almagist_code_find"),
+    );
+  });
+
   it("names the project docs tools, and still the wiki tools past turns called", () => {
-    expect(resolveT3McpToolPresentation("mcp__t3-code__astrolabe_project_links")?.displayName).toBe(
+    expect(resolveT3McpToolPresentation("mcp__t3-code__almagist_project_links")?.displayName).toBe(
       "Read project links",
     );
-    expect(resolveT3McpSummaryAction("mcp__t3-code__astrolabe_project_transform", {})).toBe(
+    expect(resolveT3McpSummaryAction("mcp__t3-code__almagist_project_transform", {})).toBe(
       "wiki-amend",
     );
     for (const retired of ["astrolabe_wiki_read", "astrolabe_wiki_write", "t3_wiki_search"]) {
