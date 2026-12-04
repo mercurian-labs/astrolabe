@@ -1,0 +1,3 @@
+[submodule "native/loupe"]
+	path = native/loupe
+	url = git@github.com:mercurian-labs/loupe.git
