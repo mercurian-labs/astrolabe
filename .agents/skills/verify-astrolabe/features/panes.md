@@ -76,14 +76,19 @@ ChatView's panel props and renders the live surface into the pane showing its ta
   visibility with `getClientRects()`) and showing a 6th chat unmounts the oldest. Every way
   of showing a chat (sidebar click, Option/middle-click, **Open in new tab**, Search, the
   palette, `:b`, a fork, New thread or a draft, a thread link, Lineage, a change group's
-  member row, a deep link, Back/Forward to a thread route) goes through `workspace.ts` `openChat`,
+  member row, a deep link, Back/Forward to a thread route) goes through `workspace.ts` `openChat`
+  (Option/middle-click, **Open in new tab**, Lineage and a reopened closed tab with `newTab`),
   except a change group's **Add a thread** picks and draft rows, which go through
   `SectionTabContent.tsx` `showBeside` (the chat in a pane right of the group's, the group left
   in front of its own; pull-requests.md): a chat open
   anywhere comes forward and its pane takes focus (never a second tab); else a focused
-  unowned New tab takes it in place; else it opens in a new tab right after the chat in
-  front, in that chat's pane, in front (after the focused pane's tab with no chat in front).
-  No chat replaces another: the one that was in front stays open, its linked tabs parked.
+  unowned New tab takes it in place; else, asked for a new tab, it opens after the chat in
+  front, in that chat's pane, in front; else it takes the chat in front's place, which joins
+  that tab's back history with its linked tabs parked (`setAside`, `chatsSetAside`). With no
+  chat open it opens after the focused pane's tab. Proof of the parked tabs: open a document
+  linked to chat A, click thread C in the sidebar (A's tab now shows C, the document gone), then
+  Back in C's header: A returns with the document where it stood. Closing that tab instead
+  closes A's parked tabs (the terminal still waits aside).
   Threads dragged from the sidebar onto a pane open there. In Agents, focusing another chat's pane
   navigates to it, and focusing a tab that is no chat's navigates to `/`. A chat deleted or a draft discarded closes its tab.
 - **Linked tabs** (`panes/linkedTabs.ts`, `localStorage['astrolabe:workspace:v1']`'s `owners`,
@@ -235,13 +240,13 @@ ChatView's panel props and renders the live surface into the pane showing its ta
   From a results tab (search, problems, places, language-server logs, runs; `keepsPlace` in
   `panes/workspace.ts`) or one with unsaved edits a step
   opens the entry as a new tab after it in the same pane, and the results tab stays.
-  A chat's header and a thread surface's (the Graph tab, a thread's pull request) have none,
-  and `step`/`canStep` refuse them (`navigatesInPlace`): a chat never shows anything else in its
-  place, so its linked tabs are never left without their chat. Tabs with no header row have
-  none either: the New tab launcher and the thread's other surfaces (terminal, preview, diff,
+  A chat's header has them too (`PaneChatHeader`): a chat steps back to the chat it took the
+  place of, whose linked tabs waited aside for it. A thread surface's header (the Graph tab, a
+  thread's pull request) has none, and `step`/`canStep` refuse them (`navigatesInPlace`), so a
+  surface is never left without its chat. Tabs with no header row have none either: the New tab launcher and the thread's other surfaces (terminal, preview, diff,
   files, pull requests, device, lineage). `mod+[`/`mod+]`, Space `t h`/`t l`, the palette's
   Back/Forward and upstream's two-finger trackpad swipe (`HistorySwipeNavigation.tsx` through
-  `navigationHistory.ts`) still act on the focused pane's tab in front, and do nothing on a chat.
+  `navigationHistory.ts`) still act on the focused pane's tab in front.
   The swipe falls back to browser history only with no tab history slot registered, and skips
   canvases, code editors and anything that scrolls sideways. Proof: two panes, click Back in the unfocused one's header; only its tab
   changes. What scrolls beneath a header fades out under it (`topbar-scroll-fade`, static).

@@ -61,6 +61,11 @@ export interface LinkContext {
   /** Whether the front owner shows its linked tabs at all (its right panel is open). */
   readonly open: (front: string) => boolean;
   /**
+   * An owner out of the panes but not closed, as a chat another took the place of, a step back
+   * away: its tabs wait aside for it rather than close with it.
+   */
+  readonly setAside?: (owner: string) => boolean;
+  /**
    * Tabs the front owner has that no pane holds yet (its thread's surfaces new to the panes), in
    * order: they join it where its tabs come back, so they take the pane the last owner's left.
    */
@@ -300,11 +305,16 @@ export function settleLinks(state: LinkedArrangement, context: LinkContext): Lin
   let changed = false;
 
   // An owner closed takes its tabs with it, but for one that stands alone, whose sessions outlive
-  // the chat: it waits aside for the chat to come back. A tab neither open nor set aside forgets
-  // its owner.
+  // the chat: it waits aside for the chat to come back, as all of a set-aside owner's tabs do. A
+  // tab neither open nor set aside forgets its owner.
   const closing = new Set<string>();
   for (const [key, owner] of Object.entries(owners)) {
-    if (context.isOwner(owner) && !open.has(owner) && context.standsAlone?.(key) !== true) {
+    if (
+      context.isOwner(owner) &&
+      !open.has(owner) &&
+      context.standsAlone?.(key) !== true &&
+      context.setAside?.(owner) !== true
+    ) {
       closing.add(key);
       delete owners[key];
       delete parked[key];
