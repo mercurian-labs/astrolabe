@@ -1,7 +1,9 @@
 import {
+  CommandId,
   EnvironmentAuthorizationError,
   ORCHESTRATION_V2_WS_METHODS,
   OrchestrationV2DispatchCommandError,
+  ProjectMutationError,
   WS_METHODS,
 } from "@t3tools/contracts";
 import * as Cause from "effect/Cause";
@@ -82,6 +84,446 @@ const createThread = {
   createdBy: "user",
   creationSource: "web",
 };
+
+const lifecycle = (id: number, name: string, description: string, command: object) =>
+  client(
+    `request.dispatchCommand.${name}`,
+    O.dispatchCommand,
+    description,
+    requestFrame(id, O.dispatchCommand, {
+      commandId: F.commandId(name),
+      threadId: F.threadId,
+      ...command,
+    }),
+  );
+
+const imageAttachment = {
+  type: "image",
+  id: F.pendingAttachmentId,
+  name: "reducer.png",
+  mimeType: "image/png",
+  sizeBytes: 48213,
+};
+
+const message = (name: string, text: string, fields: object) => ({
+  type: "message.dispatch",
+  commandId: F.commandId(name),
+  threadId: F.threadId,
+  messageId: F.queuedMessageId,
+  text,
+  attachments: [],
+  createdBy: "user",
+  creationSource: "web",
+  ...fields,
+});
+
+/** Phase 1 sidebar lifecycle: every command a thread row's menu sends. */
+function threadLifecycleFrames(): ReadonlyArray<GoldenFrame> {
+  return [
+    lifecycle(14, "renameThread", "Rename a thread.", {
+      type: "thread.metadata.update",
+      title: "Port the shell reducer",
+    }),
+    lifecycle(15, "pinThread", "Pin a thread to the top of the sidebar.", { type: "thread.pin" }),
+    lifecycle(16, "unpinThread", "Unpin a thread.", { type: "thread.unpin" }),
+    lifecycle(17, "snoozeThread", "Hide a thread until a time.", {
+      type: "thread.snooze",
+      snoozedUntil: "2026-12-02T09:00:00.000Z",
+    }),
+    lifecycle(18, "unsnoozeThread", "Bring a snoozed thread back now.", {
+      type: "thread.unsnooze",
+      reason: "user",
+    }),
+    lifecycle(19, "settleThread", "Mark a thread done.", { type: "thread.settle" }),
+    lifecycle(20, "unsettleThread", "Move a settled thread back to Active.", {
+      type: "thread.unsettle",
+      reason: "user",
+    }),
+    lifecycle(21, "archiveThread", "Archive a thread.", { type: "thread.archive" }),
+    lifecycle(22, "unarchiveThread", "Restore an archived thread.", { type: "thread.unarchive" }),
+    lifecycle(23, "markUnread", "Mark a thread unread.", { type: "thread.mark-unread" }),
+    lifecycle(24, "visitThread", "Record that the user opened a thread; clears unread.", {
+      type: "thread.visit",
+      visitedAt: "2026-12-01T12:00:10.000Z",
+      opened: true,
+    }),
+    lifecycle(25, "deleteThread", "Delete a thread and its content.", { type: "thread.delete" }),
+  ];
+}
+
+function projectFrames(): ReadonlyArray<GoldenFrame> {
+  const mutation = (id: number, name: string, description: string, payload: object) =>
+    client(
+      `request.projects.mutate.${name}`,
+      WS_METHODS.projectsMutate,
+      description,
+      requestFrame(id, WS_METHODS.projectsMutate, {
+        commandId: F.commandId(name),
+        projectId: F.projectId,
+        ...payload,
+      }),
+    );
+  const project = {
+    id: F.projectId,
+    title: "Almagist",
+    workspaceRoot: "/workspace/almagist",
+    defaultModelSelection: null,
+    scripts: [],
+    pinnedAt: "2026-12-01T12:00:05.000Z",
+    archivedAt: null,
+    createdAt: "2026-12-01T12:00:00.000Z",
+    updatedAt: "2026-12-01T12:00:05.000Z",
+    deletedAt: null,
+  };
+  return [
+    mutation(26, "createProject", "Add an existing folder as a project.", {
+      type: "project.create",
+      title: "Almagist",
+      workspaceRoot: "/workspace/almagist",
+    }),
+    mutation(27, "pinProject", "Pin a project.", { type: "project.update", pinned: true }),
+    mutation(28, "archiveProject", "Archive a project; its threads and files stay.", {
+      type: "project.update",
+      archived: true,
+    }),
+    client(
+      "request.projects.createNew",
+      WS_METHODS.projectsCreateNew,
+      "Create a new, empty project folder on the server.",
+      requestFrame(29, WS_METHODS.projectsCreateNew, { name: "Almagist scratch" }),
+    ),
+    server(
+      "exit.projects.mutate.success",
+      WS_METHODS.projectsMutate,
+      "The project as the server now has it.",
+      exitFrame(27, WS_METHODS.projectsMutate, Exit.succeed(project)),
+    ),
+    server(
+      "exit.projects.mutate.failure",
+      WS_METHODS.projectsMutate,
+      "A typed project mutation failure.",
+      exitFrame(
+        26,
+        WS_METHODS.projectsMutate,
+        Exit.fail(
+          new ProjectMutationError({
+            commandId: CommandId.make("command-createProject"),
+            message: "Folder /workspace/almagist does not exist.",
+          }),
+        ),
+      ),
+    ),
+    server(
+      "exit.projects.createNew.success",
+      WS_METHODS.projectsCreateNew,
+      "The new project's id and folder.",
+      exitFrame(
+        29,
+        WS_METHODS.projectsCreateNew,
+        Exit.succeed({ projectId: F.projectId, workspaceRoot: "/workspace/almagist-scratch" }),
+      ),
+    ),
+  ];
+}
+
+/** Questions, plan mode, approvals, queue and steer, and per-thread configuration. */
+function agentTurnFrames(): ReadonlyArray<GoldenFrame> {
+  return [
+    client(
+      "request.launchThread",
+      O.launchThread,
+      "Create a thread and send its first message in one call, the way the composer starts a new thread.",
+      requestFrame(30, O.launchThread, {
+        commandId: F.commandId("launch-1"),
+        creationSource: "web",
+        threadId: F.threadId,
+        projectId: F.projectId,
+        title: "Port the reducer",
+        generateTitle: true,
+        modelSelection: { instanceId: "codex", model: "gpt-5.4" },
+        runtimeMode: "full-access",
+        interactionMode: "default",
+        workspaceStrategy: { type: "root" },
+        initialMessage: {
+          messageId: F.userMessageId,
+          text: "Port the shell reducer to OCaml and prove parity.",
+          attachments: [],
+        },
+      }),
+    ),
+    server(
+      "exit.launchThread.success",
+      O.launchThread,
+      "The new thread's projection; subscribe to the thread for what follows.",
+      exitFrame(
+        30,
+        O.launchThread,
+        Exit.succeed({
+          threadId: F.threadId,
+          projection: F.startedProjection,
+          resumed: false,
+          sequence: 3,
+        }),
+      ),
+    ),
+    lifecycle(31, "respondQuestion", "Answer an `ask_question` user-input request.", {
+      type: "runtime-request.respond",
+      requestId: F.questionRequestId,
+      answers: { scope: "Shell" },
+    }),
+    lifecycle(32, "dismissQuestion", "Dismiss a user-input request without answering.", {
+      type: "thread.user-input.dismiss",
+      requestId: F.questionRequestId,
+    }),
+    lifecycle(33, "respondApproval.acceptForSession", "Approve for the rest of the session.", {
+      type: "runtime-request.respond",
+      requestId: F.approvalRequestId,
+      decision: "acceptForSession",
+    }),
+    lifecycle(34, "respondApproval.decline", "Decline an approval and tell the agent why.", {
+      type: "runtime-request.respond",
+      requestId: F.approvalRequestId,
+      decision: "decline",
+      feedback: "Run the unit tests only.",
+    }),
+    lifecycle(35, "setInteractionMode.plan", "Switch the thread to plan mode.", {
+      type: "thread.interaction-mode.set",
+      interactionMode: "plan",
+    }),
+    lifecycle(36, "setInteractionMode.default", "Leave plan mode before implementing.", {
+      type: "thread.interaction-mode.set",
+      interactionMode: "default",
+    }),
+    client(
+      "request.dispatchCommand.implementPlan",
+      O.dispatchCommand,
+      "Proceed with a proposed plan: a message that names the plan it implements.",
+      requestFrame(
+        37,
+        O.dispatchCommand,
+        message("implementPlan", "Implement the plan.", {
+          sourcePlanRef: { threadId: F.threadId, planId: F.planId },
+          dispatchMode: { type: "start_immediately" },
+        }),
+      ),
+    ),
+    lifecycle(38, "setModelSelection", "Change the thread's model.", {
+      type: "thread.model-selection.set",
+      modelSelection: {
+        instanceId: "codex",
+        model: "gpt-5.4-mini",
+        options: [{ id: "reasoningEffort", value: "high" }],
+      },
+    }),
+    lifecycle(39, "setRuntimeMode", "Change what the agent may do without asking.", {
+      type: "thread.runtime-mode.set",
+      runtimeMode: "approval-required",
+    }),
+    client(
+      "request.dispatchCommand.queueMessage",
+      O.dispatchCommand,
+      "Composer mode `queue`: run after the active run.",
+      requestFrame(
+        40,
+        O.dispatchCommand,
+        message("queue-1", "Then port the thread reducer.", {
+          dispatchMode: { type: "queue_after_active" },
+        }),
+      ),
+    ),
+    client(
+      "request.dispatchCommand.steerMessage",
+      O.dispatchCommand,
+      "Composer mode `steer`: add to the active run.",
+      requestFrame(
+        41,
+        O.dispatchCommand,
+        message("steer-1", "Keep the OCaml module names short.", {
+          deliveryIntent: "steer",
+          dispatchMode: { type: "start_immediately" },
+        }),
+      ),
+    ),
+    client(
+      "request.dispatchCommand.restartMessage",
+      O.dispatchCommand,
+      "Composer mode `restart`: stop the active run and start over with this message.",
+      requestFrame(
+        42,
+        O.dispatchCommand,
+        message("restart-1", "Start again with the thread reducer.", {
+          deliveryIntent: "restart",
+          dispatchMode: { type: "start_immediately" },
+        }),
+      ),
+    ),
+    lifecycle(43, "queuedRunEdit", "Edit a queued message before it runs.", {
+      type: "queued-run.edit",
+      runId: F.queuedRunId,
+      text: "Then port the thread reducer and its tests.",
+    }),
+    lifecycle(44, "queuedRunReorder", "Move a queued message to the front of the queue.", {
+      type: "queued-run.reorder",
+      runId: F.queuedRunId,
+      beforeRunId: null,
+    }),
+    lifecycle(45, "queuedRunCancel", "Remove a queued message.", {
+      type: "queued-run.cancel",
+      runId: F.queuedRunId,
+    }),
+    lifecycle(46, "promoteToSteer", "Send a queued message into the active run now.", {
+      type: "queued-message.promote-to-steer",
+      queuedRunId: F.queuedRunId,
+      targetRunId: F.runId,
+    }),
+    client(
+      "request.server.getConfig",
+      WS_METHODS.serverGetConfig,
+      "One read of the server config: providers, their models and options.",
+      requestFrame(47, WS_METHODS.serverGetConfig, {}),
+    ),
+  ];
+}
+
+/** Attachment upload, send and discard; signed asset URLs for previews and downloads. */
+function attachmentFrames(): ReadonlyArray<GoldenFrame> {
+  const uploadUrl = `/api/attachments/upload/eyJ2ZXJzaW9uIjoxfQ.c2lnbmF0dXJl`;
+  return [
+    client(
+      "request.attachments.createUploadUrl",
+      WS_METHODS.attachmentsCreateUploadUrl,
+      "Prepare an upload; POST the bytes to the returned URL.",
+      requestFrame(48, WS_METHODS.attachmentsCreateUploadUrl, {
+        type: "image",
+        name: "reducer.png",
+        mimeType: "image/png",
+        sizeBytes: 48213,
+      }),
+    ),
+    server(
+      "exit.attachments.createUploadUrl.success",
+      WS_METHODS.attachmentsCreateUploadUrl,
+      "A pending attachment id and its signed, single-file upload URL.",
+      exitFrame(
+        48,
+        WS_METHODS.attachmentsCreateUploadUrl,
+        Exit.succeed({
+          attachmentId: F.pendingAttachmentId,
+          relativeUrl: uploadUrl,
+          expiresAt: 1764590400000,
+        }),
+      ),
+    ),
+    client(
+      "request.dispatchCommand.sendWithAttachment",
+      O.dispatchCommand,
+      "Send a message carrying the uploaded attachment by its pending id.",
+      requestFrame(
+        49,
+        O.dispatchCommand,
+        message("send-attachment-1", "What does this diagram show?", {
+          attachments: [imageAttachment],
+          dispatchMode: { type: "start_immediately" },
+        }),
+      ),
+    ),
+    client(
+      "request.attachments.delete",
+      WS_METHODS.attachmentsDelete,
+      "Discard an uploaded attachment the user removed before sending.",
+      requestFrame(50, WS_METHODS.attachmentsDelete, { attachmentId: F.pendingAttachmentId }),
+    ),
+    server(
+      "exit.attachments.delete.success",
+      WS_METHODS.attachmentsDelete,
+      "Discarding succeeds with no value, also for an id that is gone.",
+      exitFrame(50, WS_METHODS.attachmentsDelete, Exit.void),
+    ),
+    client(
+      "request.assets.createUrl",
+      WS_METHODS.assetsCreateUrl,
+      "Mint a signed URL to show a sent attachment inline.",
+      requestFrame(51, WS_METHODS.assetsCreateUrl, {
+        resource: {
+          _tag: "attachment",
+          attachmentId: F.pendingAttachmentId,
+          mimeType: "image/png",
+          disposition: "inline",
+        },
+      }),
+    ),
+    server(
+      "exit.assets.createUrl.success",
+      WS_METHODS.assetsCreateUrl,
+      "A signed URL: GET it with no Authorization header until `expiresAt`.",
+      exitFrame(
+        51,
+        WS_METHODS.assetsCreateUrl,
+        Exit.succeed({
+          relativeUrl: "/api/assets/eyJ2ZXJzaW9uIjoxfQ.c2lnbmF0dXJl/reducer.png",
+          expiresAt: 1764590400000,
+          imageDimensions: { width: 1280, height: 720 },
+        }),
+      ),
+    ),
+  ];
+}
+
+/** Server pushes the sidebar and timeline show for the Phase 1 loop. */
+function phaseOneServerFrames(): ReadonlyArray<GoldenFrame> {
+  return [
+    server(
+      "chunk.subscribeShell.lifecycleDeltas",
+      O.subscribeShell,
+      "A pinned thread, and a settled thread that was archived and so leaves the active rows.",
+      chunkFrame(3, O.subscribeShell, [
+        {
+          kind: "thread.updated",
+          sequence: 13,
+          location: "active",
+          thread: F.threadShell({
+            pinnedAt: F.at(10),
+            pinOrderKey: "a0",
+            updatedAt: F.at(10),
+          }),
+        },
+        {
+          kind: "thread.updated",
+          sequence: 14,
+          location: "archive",
+          thread: F.threadShell({
+            id: F.otherThreadId,
+            lineage: {
+              rootThreadId: F.otherThreadId,
+              parentThreadId: null,
+              relationshipToParent: null,
+            },
+            settledOverride: "settled",
+            settledAt: F.at(11),
+            archivedAt: F.at(12),
+          }),
+        },
+      ]),
+    ),
+    server(
+      "chunk.subscribeThread.userInputRequest",
+      O.subscribeThread,
+      "An `ask_question` request: the runtime request and its timeline row.",
+      chunkFrame(5, O.subscribeThread, [
+        {
+          kind: "event",
+          sequence: 24,
+          event: F.domainEvent("runtime-request.updated", F.questionRequest("pending", 4), 4),
+        },
+        {
+          kind: "event",
+          sequence: 25,
+          event: F.domainEvent("turn-item.updated", F.questionItem("running", 4), 4),
+        },
+      ]),
+    ),
+  ];
+}
 
 export function buildGoldenFrames(): ReadonlyArray<GoldenFrame> {
   F.resetEventIds();
@@ -360,5 +802,12 @@ export function buildGoldenFrames(): ReadonlyArray<GoldenFrame> {
         { _tag: "Exit", requestId: 1, exit: encodeExit(WS_METHODS.serverProbe, Exit.succeed({})) },
       ]),
     ),
+
+    // Phase 1 daily-agent-loop frames; request ids continue from 14.
+    ...threadLifecycleFrames(),
+    ...projectFrames(),
+    ...agentTurnFrames(),
+    ...attachmentFrames(),
+    ...phaseOneServerFrames(),
   ];
 }

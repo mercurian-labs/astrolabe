@@ -1,13 +1,19 @@
 import {
+  MessageId,
   ORCHESTRATION_PROTOCOL_HEADER,
   ORCHESTRATION_PROTOCOL_VERSION_TEXT,
   ORCHESTRATION_V2_WS_METHODS,
   OrchestrationV2ShellHttpSnapshot,
   OrchestrationV2ShellSnapshot,
   OrchestrationV2ThreadProjection,
+  RunId,
+  TurnItemId,
+  WS_METHODS,
   type OrchestrationV2ShellStreamItem,
+  type OrchestrationV2ThreadShell,
   type OrchestrationV2ThreadStreamItem,
 } from "@t3tools/contracts";
+import * as DateTime from "effect/DateTime";
 import * as Exit from "effect/Exit";
 
 import {
@@ -411,6 +417,279 @@ const threadScenarios = (): ReadonlyArray<OracleScenario> => [
       ]);
     },
   ),
+  threadScenario(
+    "thread-user-input-question",
+    "An `ask_question` user-input request arrives as a pending runtime request and its timeline row; the client answers with runtime-request.respond and both clear.",
+    (s) => {
+      s.subscribe("subscribe");
+      s.server("snapshot", [snapshot(110), synchronized]);
+      s.server("question pending and its row", [
+        event(111, F.domainEvent("runtime-request.updated", F.questionRequest("pending", 4), 4)),
+        event(112, F.domainEvent("turn-item.updated", F.questionItem("running", 4), 4)),
+      ]);
+      s.dispatch(
+        "client answers the question",
+        {
+          type: "runtime-request.respond",
+          commandId: F.commandId("answer-question-1"),
+          threadId: F.threadId,
+          requestId: F.questionRequestId,
+          answers: { scope: "Shell" },
+        },
+        113,
+      );
+      s.server("request resolved with the answer and the row completes", [
+        event(113, F.domainEvent("runtime-request.updated", F.questionRequest("resolved", 5), 5)),
+        event(114, F.domainEvent("turn-item.updated", F.questionItem("completed", 5), 5)),
+      ]);
+    },
+  ),
+  threadScenario(
+    "thread-queued-message-steer-drain",
+    "Two messages queue behind the active run; the first is promoted to steer (its run cancels and the text joins the active run); when the active run completes the second starts and the queue is empty.",
+    (s) => {
+      const secondRunId = RunId.make("run-almagist-3");
+      const secondMessageId = MessageId.make("message-user-3");
+      const secondText = "Then write the OCaml tests.";
+      s.subscribe("subscribe");
+      s.server("snapshot with run 1 running", [snapshot(120), synchronized]);
+      s.server("assistant streaming", [
+        event(121, F.domainEvent("turn-item.updated", F.assistantItem("Porting", true, 6), 6)),
+      ]);
+      s.dispatch(
+        "client queues a message (composer mode queue)",
+        {
+          type: "message.dispatch",
+          commandId: F.commandId("queue-1"),
+          threadId: F.threadId,
+          messageId: F.queuedMessageId,
+          text: "Keep module names short.",
+          attachments: [],
+          createdBy: "user",
+          creationSource: "web",
+          dispatchMode: { type: "queue_after_active" },
+        },
+        122,
+      );
+      s.server("queued run, its message and its row appear", [
+        event(122, F.domainEvent("run.created", F.queuedRun("queued"), 3, F.queuedRunId)),
+        event(
+          123,
+          F.domainEvent(
+            "message.updated",
+            F.queuedMessage("Keep module names short.", 3),
+            3,
+            F.queuedRunId,
+          ),
+        ),
+        event(
+          124,
+          F.domainEvent(
+            "turn-item.updated",
+            F.queuedUserItem("Keep module names short.", "queued_turn", 3),
+            3,
+            F.queuedRunId,
+          ),
+        ),
+      ]);
+      s.dispatch(
+        "client queues a second message",
+        {
+          type: "message.dispatch",
+          commandId: F.commandId("queue-2"),
+          threadId: F.threadId,
+          messageId: secondMessageId,
+          text: secondText,
+          attachments: [],
+          createdBy: "user",
+          creationSource: "web",
+          dispatchMode: { type: "queue_after_active" },
+        },
+        125,
+      );
+      s.server("second queued run and its message", [
+        event(
+          125,
+          F.domainEvent(
+            "run.created",
+            F.queuedRun("queued", {
+              id: secondRunId,
+              ordinal: 3,
+              userMessageId: secondMessageId,
+              queuePosition: 2,
+            }),
+            4,
+            secondRunId,
+          ),
+        ),
+        event(
+          126,
+          F.domainEvent(
+            "message.updated",
+            { ...F.queuedMessage(secondText, 4), id: secondMessageId, runId: secondRunId },
+            4,
+            secondRunId,
+          ),
+        ),
+      ]);
+      s.dispatch(
+        "client promotes the first queued message to steer",
+        {
+          type: "queued-message.promote-to-steer",
+          commandId: F.commandId("promote-1"),
+          threadId: F.threadId,
+          queuedRunId: F.queuedRunId,
+          targetRunId: F.runId,
+        },
+        127,
+      );
+      s.server("the queued run cancels; its message steers run 1", [
+        event(
+          127,
+          F.domainEvent(
+            "run.updated",
+            F.queuedRun("cancelled", { queuePosition: null, completedAt: F.at(5) }),
+            5,
+            F.queuedRunId,
+          ),
+        ),
+        event(
+          128,
+          F.domainEvent(
+            "message.updated",
+            { ...F.queuedMessage("Keep module names short.", 5), runId: F.runId },
+            5,
+          ),
+        ),
+        event(
+          129,
+          F.domainEvent(
+            "turn-item.updated",
+            {
+              ...F.queuedUserItem("Keep module names short.", "promoted_queued_to_steer", 5),
+              id: TurnItemId.make("item-user-2-steer"),
+            },
+            5,
+          ),
+        ),
+      ]);
+      s.server("run 1 finishes", [
+        event(
+          130,
+          F.domainEvent("turn-item.updated", F.assistantItem("Ported, short names.", false, 8), 8),
+        ),
+        event(131, F.domainEvent("run.updated", F.run("completed", F.at(8)), 8)),
+      ]);
+      s.server("the queue drains: the second run starts", [
+        event(
+          132,
+          F.domainEvent(
+            "run.updated",
+            F.queuedRun("running", {
+              id: secondRunId,
+              ordinal: 3,
+              userMessageId: secondMessageId,
+              queuePosition: null,
+              startedAt: F.at(9),
+              completedAt: null,
+            }),
+            9,
+            secondRunId,
+          ),
+        ),
+      ]);
+    },
+  ),
+  threadScenario(
+    "thread-plan-mode-proceed",
+    "The client switches to plan mode, the agent proposes a plan, the client leaves plan mode and proceeds with a message that names the plan.",
+    (s) => {
+      const thread = F.threadProjection().thread;
+      const implementRunId = RunId.make("run-almagist-plan");
+      const implementMessageId = MessageId.make("message-user-plan");
+      s.subscribe("subscribe");
+      s.server("snapshot", [snapshot(140), synchronized]);
+      s.dispatch(
+        "client switches to plan mode",
+        {
+          type: "thread.interaction-mode.set",
+          commandId: F.commandId("plan-on"),
+          threadId: F.threadId,
+          interactionMode: "plan",
+        },
+        141,
+      );
+      s.server("thread now in plan mode", [
+        event(
+          141,
+          F.domainEvent(
+            "thread.interaction-mode-updated",
+            { ...thread, interactionMode: "plan", updatedAt: F.at(2) },
+            2,
+          ),
+        ),
+      ]);
+      s.server("plan streams, completes, and the run ends", [
+        event(142, F.domainEvent("turn-item.updated", F.proposedPlanItem(true, 6), 6)),
+        event(143, F.domainEvent("turn-item.updated", F.proposedPlanItem(false, 7), 7)),
+        event(144, F.domainEvent("run.updated", F.run("completed", F.at(7)), 7)),
+      ]);
+      s.dispatch(
+        "client leaves plan mode",
+        {
+          type: "thread.interaction-mode.set",
+          commandId: F.commandId("plan-off"),
+          threadId: F.threadId,
+          interactionMode: "default",
+        },
+        145,
+      );
+      s.server("thread back in default mode", [
+        event(
+          145,
+          F.domainEvent(
+            "thread.interaction-mode-updated",
+            { ...thread, interactionMode: "default", updatedAt: F.at(8) },
+            8,
+          ),
+        ),
+      ]);
+      s.dispatch(
+        "client proceeds with the plan",
+        {
+          type: "message.dispatch",
+          commandId: F.commandId("implement-plan"),
+          threadId: F.threadId,
+          messageId: implementMessageId,
+          text: "Implement the plan.",
+          attachments: [],
+          createdBy: "user",
+          creationSource: "web",
+          sourcePlanRef: { threadId: F.threadId, planId: F.planId },
+          dispatchMode: { type: "start_immediately" },
+        },
+        146,
+      );
+      s.server("the implementing run starts, naming the plan", [
+        event(
+          146,
+          F.domainEvent(
+            "run.created",
+            F.run("running", null, {
+              id: implementRunId,
+              ordinal: 2,
+              userMessageId: implementMessageId,
+              requestedAt: F.at(9),
+              startedAt: F.at(9),
+              sourcePlanRef: { threadId: F.threadId, planId: F.planId },
+            }),
+            9,
+            implementRunId,
+          ),
+        ),
+      ]);
+    },
+  ),
 ];
 
 export interface ShellOracleState {
@@ -496,6 +775,13 @@ class ShellScenario {
       receivedItems(frame, SUBSCRIBE_SHELL) as ReadonlyArray<OrchestrationV2ShellStreamItem>,
     );
     this.push("server", "ws", note, frame);
+  }
+
+  /** A unary call on the same socket; only the stream's later deltas change the rows. */
+  call(note: string, tag: string, payload: Record<string, unknown>, success: unknown) {
+    const id = 100 + this.steps.length;
+    this.push("client", "ws", note, requestFrame(id, tag, payload));
+    this.push("server", "ws", `${tag} succeeded`, exitFrame(id, tag, Exit.succeed(success)));
   }
 
   /** The gzip HTTP fallback: an authoritative snapshot, applied like one from the socket. */
@@ -685,6 +971,134 @@ const shellScenarios = (): ReadonlyArray<OracleScenario> => [
         { kind: "thread.removed", sequence: 56, location: "active", threadId: F.otherThreadId },
         { kind: "synchronized" },
       ]);
+    },
+  ),
+  shellScenario(
+    "shell-thread-and-project-lifecycle",
+    "Each sidebar action is a unary call; the row changes only when the stream's delta arrives: rename, pin, unpin, snooze, unsnooze, settle, unsettle, mark unread, visit, archive, unarchive, delete, then project pin and archive.",
+    (s) => {
+      let row: OrchestrationV2ThreadShell = F.threadShell({
+        status: "completed",
+        latestRunId: F.runId,
+        latestRunCompletedAt: F.at(8),
+        lastVisitedAt: F.at(9),
+        updatedAt: F.at(8),
+      });
+      let project = F.project;
+      let sequence = 100;
+      const dispatch = (name: string, command: Record<string, unknown>) =>
+        s.call(
+          `client sends ${command.type}`,
+          ORCHESTRATION_V2_WS_METHODS.dispatchCommand,
+          { commandId: F.commandId(name), threadId: F.threadId, ...command },
+          { sequence: sequence + 1 },
+        );
+      const delta = (
+        note: string,
+        changes: Partial<OrchestrationV2ThreadShell>,
+        location: "active" | "archive" = "active",
+      ) => {
+        sequence += 1;
+        row = { ...row, ...changes };
+        s.server(note, [{ kind: "thread.updated", sequence, location, thread: row }]);
+      };
+      const mutateProject = (
+        name: string,
+        payload: Record<string, unknown>,
+        changes: Partial<typeof project>,
+      ) => {
+        project = { ...project, ...changes };
+        s.call(
+          `client sends projects.mutate ${name}`,
+          WS_METHODS.projectsMutate,
+          {
+            type: "project.update",
+            commandId: F.commandId(name),
+            projectId: F.projectId,
+            ...payload,
+          },
+          { ...project, deletedAt: null },
+        );
+        sequence += 1;
+        s.server(`project ${name}`, [{ kind: "project.updated", sequence, project }]);
+      };
+
+      s.subscribe("subscribe with the completion marker", { requestCompletionMarker: true });
+      s.server("snapshot with a finished thread and another thread", [
+        {
+          kind: "snapshot",
+          snapshot: F.shellSnapshot({ snapshotSequence: sequence, threads: [row, otherThread] }),
+        },
+        { kind: "synchronized" },
+      ]);
+      dispatch("rename", { type: "thread.metadata.update", title: "Port the shell reducer" });
+      delta("renamed", { title: "Port the shell reducer", updatedAt: F.at(10) });
+      dispatch("pin", { type: "thread.pin" });
+      delta("pinned", { pinnedAt: F.at(11), updatedAt: F.at(11) });
+      dispatch("unpin", { type: "thread.unpin" });
+      delta("unpinned", { pinnedAt: null, pinOrderKey: null, updatedAt: F.at(12) });
+      dispatch("snooze", { type: "thread.snooze", snoozedUntil: "2026-12-02T09:00:00.000Z" });
+      delta("snoozed", {
+        snoozedUntil: DateTime.makeUnsafe("2026-12-02T09:00:00.000Z"),
+        snoozedAt: F.at(13),
+        updatedAt: F.at(13),
+      });
+      dispatch("unsnooze", { type: "thread.unsnooze", reason: "user" });
+      delta("woken", { snoozedUntil: null, snoozedAt: null, updatedAt: F.at(14) });
+      dispatch("settle", { type: "thread.settle" });
+      delta("settled", {
+        settledOverride: "settled",
+        settledAt: F.at(15),
+        unsettledAt: null,
+        updatedAt: F.at(15),
+      });
+      dispatch("unsettle", { type: "thread.unsettle", reason: "user" });
+      delta("back in Active", {
+        settledOverride: "active",
+        settledAt: null,
+        unsettledAt: F.at(16),
+        updatedAt: F.at(16),
+      });
+      dispatch("mark-unread", { type: "thread.mark-unread" });
+      delta("unread: the visit mark moves to just before the latest run completed", {
+        lastVisitedAt: DateTime.subtract(F.at(8), { milliseconds: 1 }),
+      });
+      dispatch("visit", {
+        type: "thread.visit",
+        visitedAt: "2026-12-01T12:00:17.000Z",
+        opened: true,
+      });
+      delta("read again", { lastVisitedAt: F.at(17) });
+      dispatch("archive", { type: "thread.archive" });
+      delta("archived: the row leaves the active list", { archivedAt: F.at(18) }, "archive");
+      dispatch("unarchive", { type: "thread.unarchive" });
+      delta("unarchived: the row returns", { archivedAt: null, updatedAt: F.at(19) });
+      s.call(
+        "client deletes the other thread",
+        ORCHESTRATION_V2_WS_METHODS.dispatchCommand,
+        { type: "thread.delete", commandId: F.commandId("delete"), threadId: F.otherThreadId },
+        { sequence: sequence + 1 },
+      );
+      sequence += 1;
+      s.server("deleted", [
+        {
+          kind: "thread.removed",
+          sequence,
+          location: "active",
+          threadId: F.otherThreadId,
+          deleted: true,
+        },
+      ]);
+      mutateProject(
+        "pinned",
+        { pinned: true },
+        { pinnedAt: "2026-12-01T12:00:20.000Z", updatedAt: "2026-12-01T12:00:20.000Z" },
+      );
+      mutateProject(
+        "archived",
+        { archived: true },
+        { archivedAt: "2026-12-01T12:00:21.000Z", updatedAt: "2026-12-01T12:00:21.000Z" },
+      );
     },
   ),
 ];

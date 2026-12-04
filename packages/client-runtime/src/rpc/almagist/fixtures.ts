@@ -3,6 +3,7 @@ import {
   EventId,
   MessageId,
   NodeId,
+  PlanId,
   ProjectId,
   ProviderInstanceId,
   RunId,
@@ -10,6 +11,7 @@ import {
   ThreadId,
   TurnItemId,
   type OrchestrationProjectShell,
+  type OrchestrationV2ConversationMessage,
   type OrchestrationV2DomainEvent,
   type OrchestrationV2Run,
   type OrchestrationV2RuntimeRequest,
@@ -31,6 +33,11 @@ export const userMessageId = MessageId.make("message-user-1");
 const assistantMessageId = MessageId.make("message-assistant-1");
 const nodeId = NodeId.make("node-almagist-root");
 export const approvalRequestId = RuntimeRequestId.make("request-approval-1");
+export const questionRequestId = RuntimeRequestId.make("request-question-1");
+export const queuedRunId = RunId.make("run-almagist-2");
+export const queuedMessageId = MessageId.make("message-user-2");
+export const planId = PlanId.make("plan-almagist-1");
+export const pendingAttachmentId = "pending-0b7c2f1e-5d1a-4c55-9f0a-7e3b1d2c4a10";
 const providerInstanceId = ProviderInstanceId.make("codex");
 const modelSelection = { instanceId: providerInstanceId, model: "gpt-5.4" };
 
@@ -108,6 +115,7 @@ export function shellSnapshot(
 export const run = (
   status: OrchestrationV2Run["status"],
   completedAt: DateTime.Utc | null = null,
+  overrides: Partial<OrchestrationV2Run> = {},
 ): OrchestrationV2Run => ({
   id: runId,
   threadId,
@@ -124,6 +132,7 @@ export const run = (
   completedAt,
   checkpointId: null,
   contextHandoffId: null,
+  ...overrides,
 });
 
 const itemBase = (id: string, ordinal: number, second: number) => ({
@@ -240,6 +249,111 @@ export function approvalRequest(
   };
 }
 
+export function questionItem(status: "running" | "completed", second: number) {
+  return {
+    ...itemBase("item-question-1", 5, second),
+    status,
+    completedAt: status === "running" ? null : at(second),
+    type: "user_input_request",
+    requestId: questionRequestId,
+    questions: [
+      {
+        id: "scope",
+        header: "Scope",
+        question: "Which reducer should the port cover first?",
+        options: [
+          { label: "Shell", description: "Sidebar rows and project list." },
+          { label: "Thread", description: "Turn items, runs and requests." },
+        ],
+      },
+    ],
+  } satisfies OrchestrationV2TurnItem;
+}
+
+export function questionRequest(
+  status: "pending" | "resolved",
+  second: number,
+): OrchestrationV2RuntimeRequest {
+  return {
+    id: questionRequestId,
+    nodeId,
+    providerTurnId: null,
+    nativeRequestRef: null,
+    kind: "user_input",
+    status,
+    responseCapability: { type: "message" },
+    createdAt: at(4),
+    resolvedAt: status === "resolved" ? at(second) : null,
+    ...(status === "resolved" ? { answers: { scope: "Shell" } } : {}),
+  };
+}
+
+export function proposedPlanItem(streaming: boolean, second: number) {
+  return {
+    ...itemBase("item-plan-1", 6, second),
+    status: streaming ? "running" : "completed",
+    completedAt: streaming ? null : at(second),
+    type: "proposed_plan",
+    planId,
+    markdown: "1. Port the shell reducer.\n2. Replay the oracle.",
+    streaming,
+  } satisfies OrchestrationV2TurnItem;
+}
+
+/** A queued run waits for the active run; `queuePosition` orders the queue. */
+export const queuedRun = (
+  status: OrchestrationV2Run["status"],
+  overrides: Partial<OrchestrationV2Run> = {},
+): OrchestrationV2Run =>
+  run(status, status === "queued" ? null : at(9), {
+    id: queuedRunId,
+    ordinal: 2,
+    userMessageId: queuedMessageId,
+    requestedAt: at(3),
+    startedAt: null,
+    ...(status === "queued" ? { queuePosition: 1 } : {}),
+    ...overrides,
+  });
+
+export const queuedMessage = (
+  text: string,
+  second: number,
+): OrchestrationV2ConversationMessage => ({
+  id: queuedMessageId,
+  threadId,
+  runId: queuedRunId,
+  nodeId: null,
+  role: "user",
+  text,
+  attachments: [],
+  streaming: false,
+  createdBy: "user",
+  creationSource: "web",
+  createdAt: at(3),
+  updatedAt: at(second),
+});
+
+/** The user message a queued or steered run shows in the timeline. */
+export function queuedUserItem(
+  text: string,
+  inputIntent: "queued_turn" | "promoted_queued_to_steer",
+  second: number,
+) {
+  return {
+    ...itemBase("item-user-2", 7, second),
+    runId: inputIntent === "queued_turn" ? queuedRunId : runId,
+    status: "completed",
+    completedAt: at(second),
+    type: "user_message",
+    createdBy: "user",
+    creationSource: "web",
+    messageId: queuedMessageId,
+    inputIntent,
+    text,
+    attachments: [],
+  } satisfies OrchestrationV2TurnItem;
+}
+
 export function threadProjection(
   overrides: Partial<OrchestrationV2ThreadProjection> = {},
 ): OrchestrationV2ThreadProjection {
@@ -301,21 +415,27 @@ export function resetEventIds() {
   eventCounter = 0;
 }
 
-type EventOf<T extends OrchestrationV2DomainEvent["type"]> = Extract<
-  OrchestrationV2DomainEvent,
-  { readonly type: T }
->;
+// Thread lifecycle events share one member whose `type` is a union, so match by membership.
+type EventOf<T extends OrchestrationV2DomainEvent["type"]> =
+  OrchestrationV2DomainEvent extends infer E
+    ? E extends { readonly type: infer U }
+      ? T extends U
+        ? E
+        : never
+      : never
+    : never;
 
 export function domainEvent<T extends OrchestrationV2DomainEvent["type"]>(
   type: T,
   payload: EventOf<T>["payload"],
   second: number,
+  eventRunId: RunId = runId,
 ): OrchestrationV2DomainEvent {
   eventCounter += 1;
   return {
     id: EventId.make(`event-${String(eventCounter).padStart(3, "0")}`),
     threadId,
-    runId,
+    runId: eventRunId,
     occurredAt: at(second),
     type,
     payload,

@@ -1,5 +1,6 @@
 import {
   ORCHESTRATION_V2_WS_METHODS,
+  OrchestrationV2Command,
   OrchestrationV2ShellHttpSnapshot,
   type OrchestrationV2ShellStreamItem,
   type OrchestrationV2ThreadStreamItem,
@@ -7,7 +8,11 @@ import {
 import { describe, expect, it } from "vite-plus/test";
 
 import { applyThreadStreamItem, initialThreadStreamState } from "../../state/threadStream.ts";
-import { ALMAGIST_RPCS, buildContractManifest } from "./contractManifest.ts";
+import {
+  ALMAGIST_DISPATCH_COMMANDS,
+  ALMAGIST_RPCS,
+  buildContractManifest,
+} from "./contractManifest.ts";
 import { buildGoldenFrames } from "./goldenFrames.ts";
 import {
   applyShellItems,
@@ -106,6 +111,22 @@ describe("almagist golden frames", () => {
     }
   });
 
+  it("has a request frame for every RPC added for the Phase 1 loop", () => {
+    const requested = new Set(
+      frames.flatMap((frame) =>
+        (decodeFrame(frame.frame) as ReadonlyArray<Message>)
+          .filter((message) => message._tag === "Request")
+          .map((message) => message.tag),
+      ),
+    );
+    const added = [
+      ...ALMAGIST_RPCS.projects,
+      ...ALMAGIST_RPCS.agentLoop,
+      ...ALMAGIST_RPCS.attachments,
+    ];
+    expect(added.filter((tag) => !requested.has(tag))).toEqual([]);
+  });
+
   it("decodes an unknown thread event to a cursor-only item", () => {
     const frame = frames.find(
       (candidate) => candidate.name === "chunk.subscribeThread.unknownEvent",
@@ -160,6 +181,68 @@ describe("almagist replay oracle", () => {
     expect(steps.map((state) => state.sequence)).toEqual([0, 70, 72, 72, 65, 66]);
   });
 
+  it("shows a question pending until the answer resolves it", () => {
+    const requests = states("thread-user-input-question").map(
+      (state) =>
+        (state.projection as { runtimeRequests: ReadonlyArray<{ status: string }> } | null)
+          ?.runtimeRequests ?? [],
+    );
+    expect(requests.at(2)!.map((request) => request.status)).toEqual(["pending"]);
+    expect(requests.at(-1)!.map((request) => request.status)).toEqual(["resolved"]);
+  });
+
+  it("queues two messages, steers one and drains the other", () => {
+    type Projection = {
+      runs: ReadonlyArray<{ id: string; status: string }>;
+      turnItems: ReadonlyArray<{ type: string; inputIntent?: string }>;
+    };
+    const steps = states("thread-queued-message-steer-drain").map(
+      (state) => state.projection as Projection | null,
+    );
+    const queued = steps.map(
+      (projection) => projection?.runs.filter((run) => run.status === "queued").length ?? 0,
+    );
+    expect(Math.max(...queued)).toBe(2);
+    expect(queued.at(-1)).toBe(0);
+    const last = steps.at(-1)!;
+    expect(last.runs.map((run) => run.status)).toEqual(["completed", "cancelled", "running"]);
+    expect(last.turnItems.map((item) => item.inputIntent).filter(Boolean)).toContain(
+      "promoted_queued_to_steer",
+    );
+  });
+
+  it("moves a sidebar row through every lifecycle action", () => {
+    type Row = Record<string, unknown> & { id: string };
+    type Snapshot = {
+      threads: ReadonlyArray<Row>;
+      projects: ReadonlyArray<Record<string, unknown>>;
+    };
+    const steps = states("shell-thread-and-project-lifecycle").map(
+      (state) => state.snapshot as Snapshot | null,
+    );
+    const row = (snapshot: Snapshot | null) =>
+      snapshot?.threads.find((thread) => thread.id === "thread-almagist");
+    expect(steps.some((snapshot) => row(snapshot)?.pinnedAt === "2026-12-01T12:00:11.000Z")).toBe(
+      true,
+    );
+    expect(steps.some((snapshot) => row(snapshot)?.settledOverride === "settled")).toBe(true);
+    expect(steps.some((snapshot) => snapshot !== null && row(snapshot) === undefined)).toBe(true);
+    const last = steps.at(-1)!;
+    expect(last.threads.map((thread) => thread.id)).toEqual(["thread-almagist"]);
+    expect(row(last)).toMatchObject({
+      title: "Port the shell reducer",
+      pinnedAt: null,
+      snoozedUntil: null,
+      settledOverride: "active",
+      archivedAt: null,
+      lastVisitedAt: "2026-12-01T12:00:17.000Z",
+    });
+    expect(last.projects[0]).toMatchObject({
+      pinnedAt: "2026-12-01T12:00:20.000Z",
+      archivedAt: "2026-12-01T12:00:21.000Z",
+    });
+  });
+
   it("falls back to the HTTP shell snapshot when a resume cannot replay", () => {
     const steps = states("shell-resume-snapshot-required-http-fallback");
     expect(steps.map((state) => state.snapshotRequired)).toEqual([
@@ -201,6 +284,59 @@ describe("almagist contract manifest", () => {
       (name) => !(name in components),
     );
     expect(missing).toEqual([]);
+  });
+
+  it("names only command types the dispatch RPC accepts", () => {
+    const known = new Set(
+      OrchestrationV2Command.members.map((member) => member.fields.type.literal as string),
+    );
+    const listed = Object.values(ALMAGIST_DISPATCH_COMMANDS).flat();
+    expect(listed.filter((type) => !known.has(type))).toEqual([]);
+  });
+
+  it("numbers schemas new to the Phase 1 RPCs after every schema the first RPCs use", () => {
+    const defs = manifest.rpc.$defs as Record<string, unknown>;
+    const reachable = (from: unknown) => {
+      const found = new Set<string>();
+      const pending = [...refs(from, "#/$defs/")];
+      while (pending.length > 0) {
+        const name = pending.pop()!;
+        if (found.has(name)) continue;
+        found.add(name);
+        pending.push(...refs(defs[name], "#/$defs/"));
+      }
+      return found;
+    };
+    const added = new Set<string>([
+      ...ALMAGIST_RPCS.projects,
+      ...ALMAGIST_RPCS.agentLoop,
+      ...ALMAGIST_RPCS.attachments,
+    ]);
+    const first = Object.values(ALMAGIST_RPCS)
+      .flat()
+      .filter((tag) => !added.has(tag))
+      .map((tag) => manifest.rpc.methods[tag]);
+    const shared = (names: Iterable<string>) =>
+      [...names]
+        .filter((name) => /^Shared\d+$/.test(name))
+        .map((name) => Number(name.slice("Shared".length)))
+        .toSorted((a, b) => a - b);
+    const frozen = shared(reachable([first, manifest.rpc.roots]));
+    expect(frozen).toEqual(frozen.map((_, index) => index + 1));
+    expect(
+      shared(Object.keys(defs))
+        .filter((n) => !frozen.includes(n))
+        .every((n) => n > frozen.length),
+    ).toBe(true);
+  });
+
+  it("documents the signed-URL routes and the media ticket contract", () => {
+    expect(Object.keys(manifest.http.signedUrlPaths).toSorted()).toEqual([
+      "/api/assets/{token}/{fileName}",
+      "/api/attachments/upload/{token}",
+    ]);
+    expect(Object.keys(manifest.http.paths)).toContain("/api/projects/mutate");
+    expect(manifest.protocol.http.mediaTickets.mint).toContain("/api/auth/websocket-ticket/media");
   });
 
   it("states the protocol constants and the unknown-event vocabulary", () => {
