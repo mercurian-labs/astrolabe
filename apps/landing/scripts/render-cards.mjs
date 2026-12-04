@@ -12,9 +12,8 @@ import { headline } from "../src/site.js";
 
 const APP = NodePath.join(NodePath.dirname(NodeURL.fileURLToPath(import.meta.url)), "..");
 const ROOT = NodePath.join(APP, "../..");
-const require = NodeModule.createRequire(
-  NodePath.join(ROOT, "node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/"),
-);
+// Borrows apps/web's Playwright, so the version follows its pin.
+const require = NodeModule.createRequire(NodePath.join(ROOT, "apps/web/package.json"));
 const { chromium } = require("playwright");
 
 // Under 300 KB however it is counted (WhatsApp drops to a small preview above about that).
