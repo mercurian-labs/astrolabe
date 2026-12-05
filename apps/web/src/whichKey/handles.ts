@@ -104,3 +104,10 @@ export interface AppCommandsHandle {
 }
 
 export const appCommandsSlot = createHandleSlot<AppCommandsHandle>();
+
+/** The keyboard menu itself, for the sidebar header's button to open and close as its chord does. */
+export interface KeyboardMenuHandle {
+  readonly toggle: () => void;
+}
+
+export const keyboardMenuSlot = createHandleSlot<KeyboardMenuHandle>();

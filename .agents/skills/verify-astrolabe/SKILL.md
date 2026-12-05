@@ -131,7 +131,7 @@ Before driving, and whenever something looks off:
 - After pairing, `preview_evaluate` on `document.documentElement.dataset.themeId`
   returns `"mercurian"` on a fresh profile. Anything else means you are on a
   build without the Astrolabe layer or a profile that picked another theme.
-- The sidebar's header row opens on the Almagist wordmark (`[data-sidebar-brand]`), after the window buttons and the sidebar toggle in the macOS desktop app; the icon rail starts at Agents. The sidebar toggle (`[data-app-rail-toggle]`) sits in the corner above the rail (after the window buttons in the macOS desktop app).
+- The sidebar's header row has no wordmark: it starts with the sidebar toggle (`[data-app-rail-toggle]`, just past the rail, or past the window buttons in the macOS desktop app) and ends on Search, Command Palette and Keyboard menu (`[data-sidebar-titlebar-actions]`); the icon rail starts at Agents.
 
 ## Desktop (Electron) checks
 

@@ -51,9 +51,9 @@ Mercurian, then T3 Code, and leave out Iris. Focus bar color: Appearance →
 **Create theme** (or a card's **Duplicate**) opens the theme editor → turn on
 **Advanced** if it is off → Brand & content → **Focus bar**.
 
-Branding: the Almagist wordmark on the boot screen, the welcome wizard and the
-sidebar's title-bar row (`[data-sidebar-brand]`), which narrow windows (under
-768px) hide, so their chrome shows no mark. The icon rail holds no mark.
+Branding: the Almagist wordmark on the boot screen and the welcome wizard. The app's chrome
+shows no mark: the sidebar's title-bar row holds buttons instead (sidebar-header.md), and the
+icon rail holds none.
 
 ## Driving it with the Browser panel
 
@@ -87,11 +87,7 @@ returns that button, its `backgroundColor` is not transparent, and its
 `--brand-rust` `#a0492a`). Reading `--pivot` alone does not prove the dot
 paints, so save a screenshot of the button.
 
-The header wordmark is aria-hidden mask spans inside a link named for the product. On a window
-768px or wider, `elementFromPoint` at the centre of `[data-sidebar-brand]` lands inside it, and
-its rust layer (`[data-sidebar-brand] > span > span:last-child`) has a `backgroundColor`
-of `rgb(160, 73, 42)` and a `maskImage` (in dev Vite inlines the small rust layer as a
-`data:image/svg+xml` URI, so don't match on its file name).
+`[data-sidebar-brand]` is gone: one on screen is a regression.
 `document.title` contains "Astrolabe".
 On Settings → Connections and the account dialog,
 `/T3 Connect|T3 Code settings/.test(document.body.innerText)` is `false`.

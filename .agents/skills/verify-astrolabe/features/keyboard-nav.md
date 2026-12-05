@@ -95,7 +95,7 @@ composer. Never anything inside one (no stop for a tab strip, the timeline or th
   "Update N providers" pill), **Usage**, and **Settings**. With cloud sign-in configured the
   Settings slot is the account menu: signed in it is named after the user, uses the solid
   focus ring, and Enter opens the menu instead of the section.
-  **Toggle main sidebar** sits above the rail in the title bar's cell
+  **Toggle main sidebar** starts the title bar just past the rail
   (`[data-app-rail-toggle]`), outside the list, so the list keys never reach it. The
   same keys as the sidebar list, minus `/`; Enter opens the section and keeps focus on
   the button; Escape goes to the sidebar (or the main area, collapsed). The buttons

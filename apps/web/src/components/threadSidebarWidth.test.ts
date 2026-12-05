@@ -4,11 +4,11 @@ import {
   clampThreadSidebarWidth,
   resolveInitialThreadSidebarWidth,
   resolveThreadSidebarMaximumWidth,
-  resolveThreadSidebarMinimumWidth,
+  THREAD_SIDEBAR_MIN_WIDTH,
 } from "./threadSidebarWidth";
 
 function renderedWidth(sidebarWidth: number, viewportWidth: number): number {
-  const minimumWidth = resolveThreadSidebarMinimumWidth(0);
+  const minimumWidth = THREAD_SIDEBAR_MIN_WIDTH;
   return clampThreadSidebarWidth(
     sidebarWidth,
     minimumWidth,
