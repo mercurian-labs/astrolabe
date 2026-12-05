@@ -44,6 +44,7 @@ import {
   useWorkspaceFront,
   useWorkspaceOpenKeys,
   useWorkspaceParkedKeys,
+  useWorkspaceSetAsideChats,
   useWorkspaceSnapshot,
   useWorkspaceTabHistory,
   workspace,
@@ -303,7 +304,9 @@ function WorkspaceTabContents() {
   );
   const [recent, setRecent] = useState<readonly string[]>([]);
   const busy = useBusyChats(recent);
-  const kept = recentChats(recent, onScreen, new Set(keys), undefined, busy);
+  // A chat replaced in its tab stays mounted too, so stepping back to it is instant.
+  const setAside = useWorkspaceSetAsideChats();
+  const kept = recentChats(recent, onScreen, new Set([...keys, ...setAside]), undefined, busy);
   if (kept !== recent) setRecent(kept);
   // A terminal outlives its tab's being set aside, so what ran in it never starts over; beyond
   // `KEPT_TERMINALS` one set aside lets go of its screen and replays its output when shown.
@@ -320,8 +323,8 @@ function WorkspaceTabContents() {
   // Containers of closed tabs go.
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- drops DOM nodes the panes render into
   useLayoutEffect(() => {
-    host.prune(new Set(keys), new Set(terminals));
-  }, [host, keys, terminals]);
+    host.prune(new Set(keys), new Set([...terminals, ...kept]));
+  }, [host, keys, terminals, kept]);
   const others = keys.filter(
     (key) =>
       !isEmptyTab(key) &&

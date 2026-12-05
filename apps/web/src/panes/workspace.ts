@@ -704,7 +704,9 @@ export function createWorkspace(
     const before = current();
     const changed = change(before);
     const proposed = history ? history(histories) : histories;
-    setAside = chatsSetAside(proposed, changed.arrangement);
+    const aside = chatsSetAside(proposed, changed.arrangement);
+    if (aside.size !== setAside.size || [...aside].some((key) => !setAside.has(key)))
+      setAside = aside;
     let next = mirrorTerminal(settleLinks(changed, context));
     // The front chat's last linked tab closed by hand: its panel closes rather than refill.
     const front = next.front;
@@ -1279,6 +1281,8 @@ export function createWorkspace(
     /** The arrangement as it stands. */
     arrangement: () => current().arrangement,
     linked: current,
+    /** The chats a tab can step back or forward to, out of sight. */
+    setAside: () => setAside,
     open,
     place,
     show,
@@ -1510,6 +1514,14 @@ export function useWorkspaceStarting(): boolean {
 export function useWorkspaceParkedKeys(): readonly string[] {
   const parked = useSyncExternalStore(workspace.store.subscribe, () => workspace.linked().parked);
   return Object.keys(parked);
+}
+
+/** The chats an open tab can step back or forward to, out of sight. */
+export function useWorkspaceSetAsideChats(): ReadonlySet<string> {
+  return useSyncExternalStore(workspace.store.subscribe, () => {
+    workspace.linked();
+    return workspace.setAside();
+  });
 }
 
 /** The chat in front, whose linked tabs show. */
