@@ -2857,7 +2857,7 @@ html[data-theme-id="mercurian"] [data-app-sidebar] {
 
 /* Astrolabe: beside the icon rail, the sidebar's body wears the main area's background (the
    root's `--background`, captured as `--astrolabe-canvas` before the sidebar's palette redefines
-   it), while the rail, its title-bar cell and the sidebar's own title-bar row (the wordmark's)
+   it), while the rail, its title-bar cell and the sidebar's own title-bar row
    keep the rail's `bg-sidebar` (`--astrolabe-rail`), so the title bar reads as one band over the
    rail and the sidebar. The content's title bars (tab strips, page headers) paint
    `--astrolabe-rail` too, so the band carries on across the window. The narrow window's sheet keeps the sidebar colour. T3 Code's default light palette fills hovered and current rows a step lighter

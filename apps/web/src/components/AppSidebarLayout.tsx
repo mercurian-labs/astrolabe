@@ -44,7 +44,6 @@ import { BackgroundThreadAnnouncer } from "./BackgroundThreadAnnouncer";
 import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
 import ThreadSidebar from "./Sidebar";
 import { AppIconRail } from "./sidebar/AppIconRail";
-import { SidebarBrandWidthProbe } from "./sidebar/SidebarChrome";
 import {
   isAppModalPage,
   isIssuesPath,
@@ -64,7 +63,7 @@ import {
   clampThreadSidebarWidth,
   resolveInitialThreadSidebarWidth,
   resolveThreadSidebarMaximumWidth,
-  resolveThreadSidebarMinimumWidth,
+  THREAD_SIDEBAR_MIN_WIDTH,
   THREAD_MAIN_CONTENT_MIN_WIDTH,
   THREAD_SIDEBAR_WIDTH_STORAGE_KEY,
 } from "./threadSidebarWidth";
@@ -90,6 +89,8 @@ const MACOS_TRAFFIC_LIGHTS_LEFT_INSET = "var(--desktop-window-controls-inset, 90
  * so title-bar content measured from the window's left edge is measured from here instead.
  */
 const ICON_RAIL_WIDTH_PX = 44;
+/** The gap between a rail button (32px) and the rail's 1px right border, which centres it. */
+const RAIL_BUTTON_INSET_PX = (ICON_RAIL_WIDTH_PX - 1 - 32) / 2;
 
 const SIDEBAR_BESIDE_RAIL_CLASS = cn(
   "left-11 group-data-[side=left]:border-r-0",
@@ -508,12 +509,10 @@ export function AppSidebarLayout({
   const [sidebarWidth, setSidebarWidth] = useState(readInitialThreadSidebarWidth);
   // A clamped drag may not change width, so viewport changes need a separate subscription.
   const viewportWidth = useSyncExternalStore(subscribeToViewportWidth, readViewportWidth);
-  const [brandWidth, setBrandWidth] = useState(0);
-  const sidebarMinimumWidth = resolveThreadSidebarMinimumWidth(brandWidth);
   // Astrolabe: the icon rail takes its width from the room the sidebar and the main area share.
   const sidebarMaximumWidth = resolveThreadSidebarMaximumWidth(
     viewportWidth - (hasIconRail ? ICON_RAIL_WIDTH_PX : 0),
-    sidebarMinimumWidth,
+    THREAD_SIDEBAR_MIN_WIDTH,
   );
   const resetSidebarWidth = () => {
     try {
@@ -537,13 +536,15 @@ export function AppSidebarLayout({
       : {}
   ) as CSSProperties;
   const sidebarProviderStyle = {
-    "--sidebar-width": `${clampThreadSidebarWidth(sidebarWidth, sidebarMinimumWidth, sidebarMaximumWidth)}px`,
+    "--sidebar-width": `${clampThreadSidebarWidth(sidebarWidth, THREAD_SIDEBAR_MIN_WIDTH, sidebarMaximumWidth)}px`,
     "--panel-animation-duration": `${panelAnimationDurationMs}ms`,
     ...(hasIconRail
       ? {
-          // The sidebar toggle sits over the rail, so title-bar content clears only what reaches
-          // past it: in the macOS desktop app, the window's buttons and the toggle after them.
-          "--workspace-titlebar-content-left": `max(0.5rem, calc(var(--workspace-controls-left) + 2.25rem - ${ICON_RAIL_WIDTH_PX}px))`,
+          // Astrolabe: the sidebar toggle sits as far past the rail's edge as the rail's buttons
+          // sit inside it (in the macOS desktop app, past the window's buttons instead), and
+          // title-bar content clears it.
+          "--rail-toggle-left": `${ICON_RAIL_WIDTH_PX + RAIL_BUTTON_INSET_PX}px`,
+          "--workspace-titlebar-content-left": `max(0.5rem, calc(var(--rail-toggle-left) + 2.25rem - ${ICON_RAIL_WIDTH_PX}px))`,
         }
       : {}),
     ...windowControlsInsetStyle,
@@ -568,7 +569,6 @@ export function AppSidebarLayout({
         ) : null}
         {showSidebar ? (
           <>
-            <SidebarBrandWidthProbe onWidthChange={setBrandWidth} />
             {/* The icon rail's room in the layout; the sidebar opens beside it. */}
             {hasIconRail ? <div aria-hidden className="w-11 shrink-0" /> : null}
             <Sidebar
@@ -589,7 +589,7 @@ export function AppSidebarLayout({
               resizable={{
                 collapseOnResize: true,
                 maxWidth: sidebarMaximumWidth,
-                minWidth: sidebarMinimumWidth,
+                minWidth: THREAD_SIDEBAR_MIN_WIDTH,
                 shouldAcceptWidth: ({ currentWidth, nextWidth, wrapper }) =>
                   nextWidth <= currentWidth ||
                   wrapper.clientWidth - (hasIconRail ? ICON_RAIL_WIDTH_PX : 0) - nextWidth >=

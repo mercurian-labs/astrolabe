@@ -1,20 +1,27 @@
 import {
   ArrowLeftIcon,
-  FolderGit2Icon,
   ChartNoAxesColumnIcon,
+  CommandIcon,
+  FolderIcon,
+  KeyboardIcon,
   MessagesSquare,
+  SearchIcon,
   SettingsIcon,
 } from "lucide-react";
+import { useAtomValue } from "@effect/atom-react";
 import type { ReactNode } from "react";
 import { T, useGT } from "gt-react";
 import { memo } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 
 import { hasCloudPublicConfig } from "../../cloud/publicConfig";
 import { useEnvironmentIdentificationMode } from "../../hooks/useSettings";
 import { cn } from "../../lib/utils";
 import { usePullRequestsSupported } from "../../state/environments";
-import { AstrolabeWordmark } from "../brand/AstrolabeMarks";
+import { openCommandPalette } from "../../commandPaletteBus";
+import { shortcutLabelForCommand } from "../../keybindings";
+import { primaryServerKeybindingsAtom } from "../../state/server";
+import { keyboardMenuSlot } from "../../whichKey/handles";
 import {
   resolveEnvironmentIdentificationPillLabel,
   resolveSidebarStageBackdropVariant,
@@ -40,11 +47,11 @@ import {
   useNavigateToAgents,
   useSectionPathname,
 } from "./mainAppLocation";
+import { SidebarHeaderIconButton } from "./SidebarThreadHeader";
 import { SidebarThreadUndoNotice } from "./SidebarThreadUndoNotice";
 import { SidebarProviderUpdatePill } from "./SidebarProviderUpdatePill";
 import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUpdatePill";
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
-import { observeResize } from "~/lib/observeResize";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 export const SidebarChromeHeader = memo(function SidebarChromeHeader({
@@ -63,7 +70,6 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
     environmentIdentificationMode === "pill"
       ? resolveEnvironmentIdentificationPillLabel(stageLabel)
       : null;
-  const onBackdrop = backdropVariant !== null;
 
   return (
     // The titlebar row, not a padded SidebarHeader: it aligns to the window controls.
@@ -85,20 +91,9 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
         />
       </div>
       {/* One visible line: the pill wraps onto the clipped second line once it no longer fits.
-          The padding clears the window's own controls (beside the icon rail, the sidebar toggle
-          is the rail's), so the wordmark follows the macOS window buttons. */}
+          The padding clears the window's own controls and the sidebar toggle drawn over the row
+          (beside the icon rail the toggle is the rail's, `AppIconRail`). */}
       <div className="relative z-10 flex h-8 min-w-0 flex-1 flex-wrap content-start items-center gap-x-2 overflow-hidden py-0.5 md:pl-(--workspace-titlebar-content-left)">
-        <Link
-          aria-label={gt("Almagist")}
-          data-sidebar-brand=""
-          className={cn(
-            "relative flex h-7 w-fit shrink-0 items-center rounded-md outline-hidden ring-ring focus-visible:ring-2 focus-visible:ring-inset",
-            onBackdrop ? "text-white" : "text-foreground",
-          )}
-          to="/"
-        >
-          <SidebarWordmark onBackdrop={onBackdrop} />
-        </Link>
         {pillLabel ? (
           <div data-environment-pill className="flex h-7 items-center">
             <Badge data-environment-identification="pill" size="sm" variant="secondary">
@@ -107,44 +102,49 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
           </div>
         ) : null}
       </div>
+      <SidebarTitlebarActions />
     </div>
   );
 });
 
-export function SidebarBrandWidthProbe({
-  onWidthChange,
-}: {
-  onWidthChange: (width: number) => void;
-}) {
-  const observeWidth = (probe: HTMLDivElement) => {
-    return observeResize(probe, ([entry]) => {
-      if (entry) onWidthChange(entry.borderBoxSize[0]?.inlineSize ?? probe.offsetWidth);
-    });
+/** Search, the Command Palette and the keyboard menu, at the header row's end. */
+function SidebarTitlebarActions() {
+  const gt = useGT();
+  const keybindings = useAtomValue(primaryServerKeybindingsAtom);
+  const withShortcut = (label: string, command: Parameters<typeof shortcutLabelForCommand>[1]) => {
+    const shortcut = shortcutLabelForCommand(keybindings, command);
+    return shortcut ? `${label} (${shortcut})` : label;
   };
-
+  // Pressing one leaves focus where it was, so what opens acts on the focused chat or pane.
+  const keepFocus = (event: { preventDefault: () => void }) => event.preventDefault();
   return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none invisible fixed top-0 left-0 flex w-max border-r border-transparent pr-2"
-      ref={observeWidth}
-    >
-      {/* The narrowest sidebar: the wordmark, then room for the title row's three buttons. */}
-      <div className="ml-[var(--workspace-titlebar-content-left)] flex items-center gap-2">
-        <SidebarWordmark onBackdrop={false} />
-        <div className="w-21 shrink-0" />
-      </div>
+    <div data-sidebar-titlebar-actions="" className="relative z-10 flex shrink-0 items-center">
+      <SidebarHeaderIconButton
+        label={gt("Search")}
+        tooltip={withShortcut(gt("Search"), "commandPalette.toggle")}
+        onMouseDown={keepFocus}
+        onClick={() => openCommandPalette()}
+      >
+        <SearchIcon />
+      </SidebarHeaderIconButton>
+      <SidebarHeaderIconButton
+        label={gt("Command Palette")}
+        tooltip={withShortcut(gt("Command Palette"), "commandLine.open")}
+        onMouseDown={keepFocus}
+        onClick={() => openCommandPalette({ query: ":" })}
+      >
+        <CommandIcon />
+      </SidebarHeaderIconButton>
+      <SidebarHeaderIconButton
+        label={gt("Keyboard menu")}
+        tooltip={withShortcut(gt("Keyboard menu"), "whichKey.open")}
+        data-keyboard-menu-toggle=""
+        onMouseDown={keepFocus}
+        onClick={() => keyboardMenuSlot.get()?.toggle()}
+      >
+        <KeyboardIcon />
+      </SidebarHeaderIconButton>
     </div>
-  );
-}
-
-/**
- * The wordmark's small drawing at `h-5` (20px tall, 13.4px cap height), keeping the C1 rust pivot
- * readable beside the window controls. Its canvas reaches below the baseline for the g, so it moves
- * down by half that reach to centre the capitals on the row.
- */
-function SidebarWordmark({ onBackdrop }: { onBackdrop: boolean }) {
-  return (
-    <AstrolabeWordmark small onDark={onBackdrop} className="h-5 shrink-0 translate-y-[6.8%]" />
   );
 }
 
@@ -266,7 +266,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
             />
           ) : (
             <SidebarUtilityItem
-              icon={<FolderGit2Icon />}
+              icon={<FolderIcon />}
               label={gt("Projects")}
               onClick={handleRepositoriesClick}
             />

@@ -3,7 +3,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
   ChartNoAxesColumnIcon,
-  FolderGit2Icon,
+  FolderIcon,
   MessagesSquare,
   PanelLeftCloseIcon,
   PanelLeftIcon,
@@ -102,7 +102,7 @@ export function useAppSections(): readonly AppSection[] {
     {
       id: "repositories",
       label: gt("Projects"),
-      icon: <FolderGit2Icon />,
+      icon: <FolderIcon />,
       active: onRepositories,
       open: () => void navigate({ to: "/repositories" }),
       foot: false,
@@ -165,8 +165,8 @@ export function useAppSections(): readonly AppSection[] {
 
 /**
  * The far-left icon rail: sections, with Usage and Settings at its foot. It stays when the sidebar
- * collapses; its title-bar cell keeps the sidebar toggle in reach (after the macOS window buttons,
- * `--rail-toggle-left`). Narrow windows have no rail. It is the leftmost focus place.
+ * collapses; the sidebar toggle starts the title bar just past it (or past the macOS window
+ * buttons), at `--rail-toggle-left`. Narrow windows have no rail. It is the leftmost focus place.
  */
 export function AppIconRail() {
   const isMobile = useMediaQuery("max-md");
@@ -194,7 +194,7 @@ export function AppIconRail() {
           isElectron && "drag-region",
         )}
       />
-      {/* The sidebar's toggle, centred in the cap, or just after the macOS window buttons. */}
+      {/* The sidebar's toggle, where the sidebar's title-bar row starts. */}
       <div
         data-app-rail-toggle=""
         className="fixed top-[var(--workspace-controls-top)] left-(--rail-toggle-left,--spacing(1.5)) z-50 flex h-(--workspace-topbar-height) items-center [-webkit-app-region:no-drag]"
@@ -254,7 +254,7 @@ export function AppIconRail() {
   );
 }
 
-/** The sidebar's toggle (`sidebar.toggle`), in the title bar's corner above the rail. */
+/** The sidebar's toggle (`sidebar.toggle`), at the start of the title bar beside the rail. */
 function SidebarToggleItem() {
   const gt = useGT();
   const { toggleSidebar } = useSidebar();

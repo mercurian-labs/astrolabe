@@ -1,7 +1,7 @@
 # Sidebar header
 
-The sidebar's titlebar row (`[data-sidebar-chrome-header]`) opens on the Almagist wordmark,
-then the Dev or Nightly version pill on those builds. Back
+The sidebar's titlebar row (`[data-sidebar-chrome-header]`) starts with the sidebar toggle, then
+the Dev or Nightly version pill on those builds, and ends on three buttons. Back
 and Forward live in each tab's header, not here (panes.md). It has a bottom border in
 line with the tab strip's and keeps the icon rail's colour (`bg-sidebar`), so the
 rail's title-bar cell and this row read as one band. Below it the sidebar's body
@@ -16,10 +16,12 @@ actions at its right end.
 
 ## Sub-features
 
-- The header row's first item is the brand link (`[data-sidebar-brand]`, a link home), the small
-  wordmark with its A 12px tall like the macOS window buttons, hidden in a narrow window; the
-  rail holds no mark. The sidebar is never narrower than the wordmark and the title row's
-  buttons (`SidebarBrandWidthProbe`). Where the open sidebar meets the rail and the
+- The header row has no wordmark (`[data-sidebar-brand]` on screen is a regression). Its end
+  holds `[data-sidebar-titlebar-actions]`: **Search** (the Search palette, `dialog "Search"`),
+  **Command Palette** (the palette on "Run a command…") and **Keyboard menu** (the which-key
+  menu; pressing it again closes it). Their tooltips carry the shortcuts (⌘/, ⌘P, ⌘K). Pressing
+  one leaves focus where it was, so what opens acts on the focused chat or pane. The sidebar is
+  never narrower than 208px, which fits them. Where the open sidebar meets the rail and the
   title bar, `[data-app-rail-corner]` rounds the join with the tab's 6px radius (`--radius-md`). With the
   sidebar collapsed, `[data-app-rail-corner=collapsed]` rounds the content's top-left
   corner the same way, where the rail's edge meets the title bar's bottom border (strips).
@@ -69,7 +71,7 @@ actions at its right end.
   right-clicking the row also opens project settings.
   That is Settings › Projects, where a project is pinned with its "Pin project" switch and
   archived or brought back with its Archive / Unarchive button.
-- **Rail**: Agents is the rail's first item, on web and desktop alike. The cap above the rail (`[data-app-rail-cap]`) is an empty, aria-hidden cell. The sidebar toggle is a separate fixed element drawn over it (`[data-app-rail-toggle]`, centred, x ≈ 6), not a child of the cap: locate it by `[data-app-rail-toggle]` or `role=button[name='Toggle main sidebar']`, never scoped under the cap. In the macOS desktop app (not fullscreen), whose window buttons take that corner, the toggle sits just after them (`--rail-toggle-left`, 90px, outside the cap's 44px) and the header row's wordmark starts after the toggle.
+- **Rail**: Agents is the rail's first item, on web and desktop alike. The cap above the rail (`[data-app-rail-cap]`) is an empty, aria-hidden cell. The sidebar toggle (`[data-app-rail-toggle]`, a fixed element, not a child of the cap) starts the title bar as far past the rail's edge as the rail's buttons sit inside it (5.5px, `--rail-toggle-left`, x = 49.5); in the macOS desktop app (not fullscreen) it sits just after the window buttons instead (90px). Locate it by `[data-app-rail-toggle]` or `role=button[name='Toggle main sidebar']`. Collapsed, it leads the tab strip, which clears it.
 - **Icon rail** (`nav[aria-label='Sections']`, at wide widths on web and desktop; absent in a
   narrow window, 700px for one): the sections on top
   (Agents, Projects, Changes when the server supports pull requests, Issues when it
@@ -104,7 +106,7 @@ actions at its right end.
   instead. Only legacy `/projects/…` pages show Back there (beside the account menu when
   there is one); Settings and Usage keep the footer of the section underneath, and their modal
   covers the sheet.
-- **Toggle main sidebar** is drawn over the rail's title-bar cell, above the monogram (same icon,
+- **Toggle main sidebar** is drawn at the start of the title bar past the rail (same icon,
   tooltip "Toggle main sidebar (⌘B)", `aria-pressed` while open; outside the rail's list,
   so `j`/`k` no longer reach it). On narrow windows (no rail) the toggle stays in the
   title bar and the sheet's header. The rail's title-bar cell has no bottom border; the rail's right edge starts on the title bar's
@@ -168,7 +170,7 @@ type, the filter popup with its `Search filters` field, the Status and Projects 
 the New project button, every box ticked under All projects, the stored filter and the pill
 after a pick, the row count dropping to the picked projects and returning after the pill's ×,
 the picker or a new `/draft/` URL), plus a saved screenshot of the rows and pills. Rows in the accessibility
-tree are not proof they paint: for `[data-sidebar-brand]`, `[data-app-rail-toggle] button` and
+tree are not proof they paint: for `[data-sidebar-titlebar-actions] button`, `[data-app-rail-toggle] button` and
 the first search result, take the `getBoundingClientRect` centre (nonzero height) and check
 `document.elementFromPoint(cx, cy).closest(...)` returns that element. The borders are visual-only:
 read `getComputedStyle` widths on the header row (a bottom border) and `[data-app-rail-cap]` (none: the border stops above the rail). Colours: `[data-sidebar-chrome-header]` and `[data-app-rail]` share a `backgroundColor`; `[data-slot=sidebar-inner]` matches `main[data-slot=sidebar-inset]` (light and dark, Mercurian and another theme), and a hovered and the current row still show a fill. The edge: `getComputedStyle(document.querySelector('[data-app-sidebar]'), '::after').top` is `0px`. Check the pill is not clipped at the default sidebar width,

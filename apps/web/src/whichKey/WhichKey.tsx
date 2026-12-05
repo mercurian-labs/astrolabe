@@ -35,6 +35,7 @@ import { handleLeaderRequests, openExLine, type KeyOrigin } from "./doors";
 import {
   appCommandsSlot,
   chatTabsSlot,
+  keyboardMenuSlot,
   panesSlot,
   sidebarSectionSlot,
   tabHistorySlot,
@@ -86,6 +87,11 @@ function latestAppCommands(latest: {
 
 function focusOrigin(): KeyOrigin {
   return { element: document.activeElement, view: null, write: null };
+}
+
+/** The sidebar header's button, which closes the menu on its click rather than reopening it there. */
+function isKeyboardMenuToggle(target: EventTarget | null) {
+  return target instanceof Element && target.closest("[data-keyboard-menu-toggle]") !== null;
 }
 
 /** The main area's top-right corner, below its title bar, where the menu hangs from. */
@@ -148,6 +154,14 @@ export function WhichKey() {
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- registers the menu's commands with the command palette slot until unmount
   useEffect(() => appCommandsSlot.register(latestAppCommands(latest)), []);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- lends the menu to the sidebar header's button until unmount
+  useEffect(
+    () =>
+      keyboardMenuSlot.register({
+        toggle: () => (menu.getState() ? menu.close() : menu.open("chord", focusOrigin())),
+      }),
+    [menu],
+  );
 
   // The server's vimrc, in place of the last one, for every Vim editor on the page.
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- applies the server's vimrc to the shared Vim configuration every editor on the page uses
@@ -255,7 +269,9 @@ export function WhichKey() {
   useEffect(() => {
     if (!listening) return;
     const onPointerDown = (event: PointerEvent) => {
-      if (!popup.current?.contains(event.target as Node | null)) menu.close();
+      const target = event.target as Node | null;
+      if (popup.current?.contains(target) || isKeyboardMenuToggle(target)) return;
+      menu.close();
     };
     const onBlur = () => menu.close();
     document.addEventListener("pointerdown", onPointerDown, true);
@@ -278,8 +294,8 @@ export function WhichKey() {
   return (
     <Popover
       open={state?.shown === true}
-      onOpenChange={(next) => {
-        if (!next) menu.close();
+      onOpenChange={(next, eventDetails) => {
+        if (!next && !isKeyboardMenuToggle(eventDetails.event.target)) menu.close();
       }}
     >
       <PopoverPopup
