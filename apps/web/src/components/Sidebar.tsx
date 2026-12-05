@@ -262,6 +262,8 @@ import {
 } from "./ui/combobox";
 import { SidebarContent, SidebarGroup, useSidebar } from "./ui/sidebar";
 import { rowClickIntent } from "../tabNavigation.logic";
+import { workspace } from "../panes/workspace";
+import { chatTabKey } from "../sectionTabs/sectionTabs";
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
 import {
   SidebarHeaderIconButton,
@@ -1499,8 +1501,22 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     }
   };
 
-  const navigateToDraft = (draftId: DraftId) => {
+  // Astrolabe: a thread in a new chat tab; a plain click takes the place of the chat in front.
+  const openThreadInNewTab = (threadRef: ScopedThreadRef) => {
+    workspace.openChat(chatTabKey(threadRef), { newTab: true });
+    void navigateToThread(threadRef);
+  };
+
+  const navigateToDraft = (draftId: DraftId, options?: { readonly newTab?: boolean }) => {
     clearSelection();
+    const session = options?.newTab
+      ? useComposerDraftStore.getState().getDraftSession(draftId)
+      : null;
+    if (session) {
+      workspace.openChat(chatTabKey(scopeThreadRef(session.environmentId, session.threadId)), {
+        newTab: true,
+      });
+    }
     if (isMobile) {
       setOpenMobile(false);
     }
@@ -1590,11 +1606,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     const isMac = isMacPlatform(navigator.platform);
     const isModClick = isMac ? event.metaKey : event.ctrlKey;
     const threadKey = scopedThreadKey(threadRef);
-    // Astrolabe: Option-click and the middle button open the thread as a plain click does, in a
-    // new tab unless it is open already (`workspace.openChat`).
+    // Astrolabe: Option-click and the middle button open the thread in a new tab.
     if (rowClickIntent(event, isMac) === "new-tab") {
       event.preventDefault();
-      void navigateToThread(threadRef);
+      openThreadInNewTab(threadRef);
       return;
     }
     const openThreadKey =
@@ -2640,7 +2655,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         if (clicked._tag === "Failure") return;
         switch (clicked.value) {
           case OPEN_IN_NEW_TAB_ITEM.id:
-            navigateToDraft(draftId);
+            navigateToDraft(draftId, { newTab: true });
             return;
           case "project-settings":
             if (projectGroup)
@@ -2765,7 +2780,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         );
         if (clicked._tag === "Failure" || clicked.value === null) return;
         if (clicked.value === OPEN_IN_NEW_TAB_ITEM.id) {
-          void navigateToThread(threadRef);
+          openThreadInNewTab(threadRef);
           return;
         }
         if (

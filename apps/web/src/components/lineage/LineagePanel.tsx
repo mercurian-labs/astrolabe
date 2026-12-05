@@ -18,6 +18,8 @@ import * as Option from "effect/Option";
 import { AsyncResult, Atom } from "effect/reactivity";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 
+import { workspace } from "~/panes/workspace";
+import { chatTabKey } from "~/sectionTabs/sectionTabs";
 import { connectionAtomRuntime } from "~/connection/runtime";
 import { useNowMinute } from "~/hooks/useNowMinute";
 import { observeResize } from "~/lib/observeResize";
@@ -251,6 +253,7 @@ export default function LineagePanel({
   };
   const openThread = (threadId: string) => {
     const ref = scopeThreadRef(threadRef.environmentId, ThreadId.make(threadId));
+    workspace.openChat(chatTabKey(ref), { newTab: true });
     void navigate({ to: "/$environmentId/$threadId", params: buildThreadRouteParams(ref) });
   };
 

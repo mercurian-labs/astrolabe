@@ -133,13 +133,25 @@ const isWorkspaceKey = (key: string) =>
   parseChatTerminalKey(key) !== null;
 
 /**
- * Whether a tab can show something else in its place and step back to it. A chat never can, so
- * its linked tabs are never left without their chat; nor can a thread's surface.
+ * Whether a tab can show something else in its place and step back to it. A chat can: one it
+ * replaced waits in its history with its linked tabs set aside (`chatsSetAside`). A thread's
+ * surface never can, so it is never left without its chat.
  */
 export const navigatesInPlace = (key: string) =>
-  parseChatTabKey(key) === null &&
-  parseChatSurfaceKey(key) === null &&
-  parseChatTerminalKey(key) === null;
+  parseChatSurfaceKey(key) === null && parseChatTerminalKey(key) === null;
+
+/** The chats an open tab can step back or forward to: their linked tabs wait aside for them. */
+function chatsSetAside(histories: TabHistories, arrangement: Arrangement): ReadonlySet<string> {
+  const open = new Set(allTabs(arrangement));
+  const aside = new Set<string>();
+  for (const [key, { back, forward }] of Object.entries(histories)) {
+    if (!open.has(key)) continue;
+    for (const entry of [...back, ...forward]) {
+      if (parseChatTabKey(entry) !== null && !open.has(entry)) aside.add(entry);
+    }
+  }
+  return aside;
+}
 
 /** Results (a search, problems, places), logs and runs are read, not browsed past: never shown over. */
 const keepsPlace = (key: string) => {
@@ -390,6 +402,8 @@ export function createWorkspace(
 ) {
   let state: LinkedArrangement | null = null;
   let histories: TabHistories = {};
+  // The chats a tab can step back or forward to, as the change being applied leaves them.
+  let setAside: ReadonlySet<string> = new Set();
   let snapshot: WorkspaceSnapshot | null = null;
   let pending: ReturnType<typeof setTimeout> | null = null;
   // The front chat's record as last mirrored, and whose it is.
@@ -416,6 +430,7 @@ export function createWorkspace(
       const ref = refOf(front);
       return ref !== null && recordOf(ref).isOpen;
     },
+    setAside: (owner) => setAside.has(owner),
     arriving: (front) => {
       const ref = refOf(front);
       return ref === null ? [] : recordOf(ref).surfaceIds.map((id) => chatSurfaceKey(front, id));
@@ -435,8 +450,9 @@ export function createWorkspace(
   const current = (): LinkedArrangement => {
     if (state === null) {
       const loaded = loadWorkspace(storageOf());
-      state = settleLinks(loaded.linked, context);
       histories = loaded.histories;
+      setAside = chatsSetAside(histories, loaded.linked.arrangement);
+      state = settleLinks(loaded.linked, context);
       record = null;
       recordOwner = null;
       state = mirror(mirrorTerminal(state), false);
@@ -687,6 +703,10 @@ export function createWorkspace(
   ) => {
     const before = current();
     const changed = change(before);
+    const proposed = history ? history(histories) : histories;
+    const aside = chatsSetAside(proposed, changed.arrangement);
+    if (aside.size !== setAside.size || [...aside].some((key) => !setAside.has(key)))
+      setAside = aside;
     let next = mirrorTerminal(settleLinks(changed, context));
     // The front chat's last linked tab closed by hand: its panel closes rather than refill.
     const front = next.front;
@@ -702,10 +722,7 @@ export function createWorkspace(
       record?.isOpen === true &&
       !ownedIn(next) &&
       hiddenTabsOf(next, front).length > 0;
-    const nextHistories = keepHistories(
-      history ? history(histories) : histories,
-      allTabs(next.arrangement),
-    );
+    const nextHistories = keepHistories(proposed, allTabs(next.arrangement));
     if (next !== before || nextHistories !== histories) {
       if (next.arrangement !== before.arrangement) noteLeft(before.arrangement, next.arrangement);
       state = next;
@@ -1026,12 +1043,11 @@ export function createWorkspace(
   };
 
   /**
-   * Shows the chat `key` however it was asked for (a row, a link, the route): where open it comes
-   * to the front; else it fills a focused New tab, as a browser's new tab takes a link, or opens in
-   * a new tab right after the chat in front (the focused pane's tab with none), which stays open.
-   * One in focus already, or one of its linked tabs, stays as it is.
+   * Shows the chat `key`: where open it comes forward; else it fills a focused New tab, or takes
+   * the chat in front's place, which joins that tab's history with its linked tabs set aside
+   * (`chatsSetAside`). `newTab`, or no chat open, puts it in a new tab instead.
    */
-  const openChat = (key: string) => {
+  const openChat = (key: string, { newTab = false }: { readonly newTab?: boolean } = {}) => {
     const linked = current();
     if (focusedChatOf(linked) === key) return;
     const { arrangement, front } = linked;
@@ -1044,12 +1060,14 @@ export function createWorkspace(
       fill(blank, key);
       return;
     }
-    update((before) => {
-      const pane = front === null ? undefined : leafWithTab(before.root, front);
-      if (!pane || front === null) return openTab(before, key);
-      const index = pane.tabs.indexOf(front) + 1;
-      return placeTabs(before, [key], pane.id, { side: null, index }, key);
-    });
+    if (newTab || front === null || !leafWithTab(arrangement.root, front)) {
+      update((before) => openTab(before, key, chatPaneId(before, front)));
+      return;
+    }
+    updateWithHistory(
+      (before) => activateTab(replaceTab(before, front, key), key),
+      (tabHistories) => replaceInHistory(tabHistories, front, key),
+    );
   };
 
   /**
@@ -1263,6 +1281,8 @@ export function createWorkspace(
     /** The arrangement as it stands. */
     arrangement: () => current().arrangement,
     linked: current,
+    /** The chats a tab can step back or forward to, out of sight. */
+    setAside: () => setAside,
     open,
     place,
     show,
@@ -1494,6 +1514,14 @@ export function useWorkspaceStarting(): boolean {
 export function useWorkspaceParkedKeys(): readonly string[] {
   const parked = useSyncExternalStore(workspace.store.subscribe, () => workspace.linked().parked);
   return Object.keys(parked);
+}
+
+/** The chats an open tab can step back or forward to, out of sight. */
+export function useWorkspaceSetAsideChats(): ReadonlySet<string> {
+  return useSyncExternalStore(workspace.store.subscribe, () => {
+    workspace.linked();
+    return workspace.setAside();
+  });
 }
 
 /** The chat in front, whose linked tabs show. */

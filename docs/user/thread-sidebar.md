@@ -102,17 +102,20 @@ The **+** at the end of a pane's tabs, or `mod+t` in the focused pane, opens a N
 browser does. It offers a new chat, a document, a project's file or changes, and a change
 group, each with a letter key; what you pick takes the New tab's place.
 
-Clicking a thread in the sidebar opens it in a new tab right after the chat in front, and the
-chat you were in stays open behind it. A thread already open in a tab comes to the front there
-instead, so a thread is never open twice. A focused New tab takes the thread in its place, as a
-browser's new tab takes a link. Search, `:b`, new threads, forks and links to a thread open the
-same way. Drag a thread onto a pane's tabs to open it where you drop it (a selection of threads
-goes together).
+Clicking a thread in the sidebar shows it in place of the chat in front, as following a link
+does in a browser tab, so tabs don't pile up as you move between threads. The chat you left waits
+in that tab's history with its terminal, browser and other linked tabs: Back brings it back as you
+left it, and so does opening it again. Option-click or middle-click a thread, or pick **Open in new
+tab** from its menu, to open it in a new tab beside the chat in front instead. A thread already
+open in a tab comes to the front there, so a thread is never open twice, and a focused New tab
+takes the thread in its place. Search, `:b`, new threads, forks and links to a thread open the same
+way as a click. Drag a thread onto a pane's tabs to open it where you drop it (a selection of
+threads goes together).
 
-A file or document tab remembers what it showed. The arrows at the start of its header go back
-and forward in that tab; `mod+[` and `mod+]`, or Space `t` `h` and `t` `l`, do the same in the
-focused tab. A chat has no arrows: nothing ever takes a chat's place, so the terminal, browser
-and other tabs linked to it always stay with their chat.
+A chat, file or document tab remembers what it showed. The arrows at the start of its header go
+back and forward in that tab; `mod+[` and `mod+]`, or Space `t` `h` and `t` `l`, do the same in
+the focused tab. Closing a tab forgets its history, and the linked tabs of chats it could have
+gone back to close with it.
 
 `mod+j` opens and hides the terminal of the chat in focus, from the chat or from the terminal
 itself. It splits the chat's whole pane down, or joins the pane already below it as a tab, and

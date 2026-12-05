@@ -115,11 +115,11 @@ export async function reopenClosedView(
     if (place && !leafWithTab(workspace.arrangement().root, key)) {
       uncover(place.paneId);
       workspace.place([key], key, place.paneId, { side: null, index: place.index });
-    } else workspace.openChat(key);
+    } else workspace.openChat(key, { newTab: true });
     return true;
   }
   if (view.kind === "terminal-tab") {
-    workspace.openChat(chatTabKey(ref));
+    workspace.openChat(chatTabKey(ref), { newTab: true });
     useTerminalUiStateStore.getState().setTerminalOpen(ref, true);
     focusActiveDrawerTerminal(ref);
     return true;

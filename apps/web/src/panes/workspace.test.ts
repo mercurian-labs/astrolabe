@@ -498,17 +498,65 @@ describe("the shared panes", () => {
     stop();
   });
 
-  it("open a new chat right after the chat in front, which stays open, its linked tabs set aside", () => {
+  it("put a new chat in place of the chat in front, its linked tabs set aside until it comes back", () => {
+    const workspace = createWorkspace(chatTabsDevice);
+    const stop = workspace.follow();
+    const doc = "wiki:doc";
+    const diff = chatSurfaceKey(chatA, "diff");
+    useRightPanelStore.getState().open(refA, "diff");
+    workspace.openLinked(doc);
+    const arranged = panes(workspace);
+    expect(arranged).toEqual([
+      [chatA, chatB],
+      [diff, doc],
+    ]);
+    const chatC = chatTabKey(scopeThreadRef("env-1" as EnvironmentId, ThreadId.make("thread-C")));
+
+    workspace.openChat(chatC);
+
+    expect(panes(workspace)).toEqual([[chatC, chatB]]);
+    expect(workspace.linked().front).toBe(chatC);
+    expect(workspace.linked().owners[doc]).toBe(chatA);
+    expect(workspace.linked().parked[doc]).toBeDefined();
+    expect(workspace.canStep("back")).toBe(true);
+
+    workspace.step("back");
+    expect(panes(workspace)).toEqual(arranged);
+    expect(workspace.linked().front).toBe(chatA);
+
+    workspace.step("forward");
+    expect(panes(workspace)).toEqual([[chatC, chatB]]);
+    // Opened again by name, not stepped to, it comes back with its tabs just the same.
+    workspace.openChat(chatA);
+    expect(panes(workspace)).toEqual(arranged);
+    stop();
+  });
+
+  it("close a replaced chat's linked tabs once no tab can step back to it", () => {
+    const workspace = createWorkspace(chatTabsDevice);
+    const stop = workspace.follow();
+    const doc = "wiki:doc";
+    workspace.openLinked(doc);
+    const chatC = chatTabKey(scopeThreadRef("env-1" as EnvironmentId, ThreadId.make("thread-C")));
+    workspace.openChat(chatC);
+    expect(workspace.linked().owners[doc]).toBe(chatA);
+
+    workspace.close(chatC);
+
+    expect(workspace.linked().owners[doc]).toBeUndefined();
+    expect(workspace.linked().parked[doc]).toBeUndefined();
+    stop();
+  });
+
+  it("open a chat in a new tab after the chat in front when asked, which stays open", () => {
     const workspace = createWorkspace(chatTabsDevice);
     const stop = workspace.follow();
     const diff = chatSurfaceKey(chatA, "diff");
     useRightPanelStore.getState().open(refA, "diff");
     const chatC = chatTabKey(scopeThreadRef("env-1" as EnvironmentId, ThreadId.make("thread-C")));
-    workspace.openChat(chatC);
+    workspace.openChat(chatC, { newTab: true });
     expect(panes(workspace)).toEqual([[chatA, chatC, chatB]]);
-    expect(leaves(workspace.arrangement().root)[0]?.active).toBe(chatC);
     expect(workspace.linked().front).toBe(chatC);
-    expect(workspace.linked().owners[diff]).toBe(chatA);
     expect(workspace.linked().parked[diff]).toBeDefined();
     // Nothing was replaced, so the new tab has nowhere to go back to.
     expect(workspace.canStep("back")).toBe(false);
@@ -624,7 +672,7 @@ describe("the shared panes", () => {
     expect(workspace.canStep("back")).toBe(false);
   });
 
-  it("never step a chat back or forward, so its linked tabs never lose their chat", () => {
+  it("step a chat back to the chat it took the place of, as saved", () => {
     const device = memoryStorage({
       [WORKSPACE_STORAGE_KEY]: JSON.stringify({
         root: { type: "leaf", id: "p0", tabs: [chatA], active: chatA },
@@ -634,17 +682,17 @@ describe("the shared panes", () => {
         parked: {},
         front: chatA,
       }),
-      // History saved before chats stopped taking each other's place.
       "astrolabe:workspace-tab-history:v1": JSON.stringify({
         [chatA]: { back: [chatB], forward: [] },
       }),
     });
     const workspace = createWorkspace(() => device);
-    expect(workspace.canStep("back")).toBe(false);
+    expect(workspace.canStep("back")).toBe(true);
 
     workspace.step("back");
 
-    expect(panes(workspace)).toEqual([[chatA]]);
+    expect(panes(workspace)).toEqual([[chatB]]);
+    expect(workspace.canStep("forward")).toBe(true);
   });
 
   it("put a new chat in the New tab in focus, where it stood", () => {
@@ -1374,7 +1422,7 @@ describe("a chat's linked tabs across a switch", () => {
     workspace.update((arrangement) => activateTab(arrangement, chatA));
     terminals().setTerminalOpen(refA, true);
     workspace.close(chatA);
-    workspace.openChat(chatA);
+    workspace.openChat(chatA, { newTab: true });
     expect(shape(workspace.arrangement().root)).toEqual({
       row: [[note], { column: [[chatB, chatA], [terminalA]] }],
     });
@@ -1499,13 +1547,13 @@ describe("the layout settings", () => {
     stop();
   });
 
-  it("leave a chat opening after the chat in front, whichever the new tab position", () => {
+  it("leave a chat opening in a new tab after the chat in front, whichever the new tab position", () => {
     const refC = scopeThreadRef("env-1" as EnvironmentId, ThreadId.make("thread-C"));
     for (const newTabPosition of ["end", "after-current"] as const) {
       const layout = layoutSettings();
       const workspace = createWorkspace(() => chatTabsDevice(), layout.behavior);
       layout.set({ newTabPosition });
-      workspace.openChat(chatTabKey(refC));
+      workspace.openChat(chatTabKey(refC), { newTab: true });
       expect(panes(workspace)).toEqual([[chatA, chatTabKey(refC), chatB]]);
     }
   });

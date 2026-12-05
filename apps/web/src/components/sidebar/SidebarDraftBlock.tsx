@@ -16,7 +16,8 @@ import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { useShallow } from "zustand/react/shallow";
 import { terminalContextDisplayLabels } from "~/lib/terminalContext";
-import { cn } from "~/lib/utils";
+import { cn, isMacPlatform } from "~/lib/utils";
+import { rowClickIntent } from "~/tabNavigation.logic";
 import { useTerminalLabelsByThreadKey } from "~/state/terminalSessions";
 import { resolveSidebarRowAccessibility } from "../Sidebar.logic";
 import { ProjectFavicon, type ProjectFaviconProject } from "../ProjectFavicon";
@@ -79,7 +80,8 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
   projectDisplayName: string | null;
   isActive: boolean;
   jumpLabel: string | null;
-  onNavigate: (draftId: DraftId) => void;
+  /** Astrolabe: `newTab` opens it in a new chat tab rather than in place of the one in front. */
+  onNavigate: (draftId: DraftId, options?: { readonly newTab?: boolean }) => void;
   onDiscard: (draftId: DraftId) => void;
   onContextMenu: (
     draftId: DraftId,
@@ -128,9 +130,12 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
     projectDisplayName: props.projectDisplayName,
     isActive: props.isActive,
   });
-  const handleActivate = () => onNavigate(draftId);
+  const handleActivate = (event: ReactMouseEvent) =>
+    onNavigate(draftId, {
+      newTab: rowClickIntent(event, isMacPlatform(navigator.platform)) === "new-tab",
+    });
   const handleAuxClick = (event: ReactMouseEvent) => {
-    if (event.button === 1) handleActivate();
+    if (event.button === 1) handleActivate(event);
   };
   const handleKeyDown = (event: ReactKeyboardEvent) => {
     // Keys targeting the nested discard button belong to the button:
@@ -289,7 +294,7 @@ export const SidebarDraftBlock = memo(function SidebarDraftBlock(props: {
   projectByKey: ReadonlyMap<string, EnvironmentProject>;
   projectDisplayNameByKey: ReadonlyMap<string, string>;
   routeDraftId: string | null;
-  onNavigateToDraft: (draftId: DraftId) => void;
+  onNavigateToDraft: (draftId: DraftId, options?: { readonly newTab?: boolean }) => void;
   onDraftContextMenu: (
     draftId: DraftId,
     position: { x: number; y: number },
