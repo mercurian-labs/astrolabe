@@ -71,7 +71,7 @@ actions at its right end.
   right-clicking the row also opens project settings.
   That is Settings › Projects, where a project is pinned with its "Pin project" switch and
   archived or brought back with its Archive / Unarchive button.
-- **Rail**: Agents is the rail's first item, on web and desktop alike. The cap above the rail (`[data-app-rail-cap]`) is an empty, aria-hidden cell. The sidebar toggle (`[data-app-rail-toggle]`, a fixed element, not a child of the cap) starts the title bar just past the rail (`--rail-toggle-left`, x ≈ 52), where the sidebar's header row starts; in the macOS desktop app (not fullscreen) it sits just after the window buttons instead (90px). Locate it by `[data-app-rail-toggle]` or `role=button[name='Toggle main sidebar']`. Collapsed, it leads the tab strip, which clears it.
+- **Rail**: Agents is the rail's first item, on web and desktop alike. The cap above the rail (`[data-app-rail-cap]`) is an empty, aria-hidden cell. The sidebar toggle (`[data-app-rail-toggle]`, a fixed element, not a child of the cap) starts the title bar as far past the rail's edge as the rail's buttons sit inside it (5.5px, `--rail-toggle-left`, x = 49.5); in the macOS desktop app (not fullscreen) it sits just after the window buttons instead (90px). Locate it by `[data-app-rail-toggle]` or `role=button[name='Toggle main sidebar']`. Collapsed, it leads the tab strip, which clears it.
 - **Icon rail** (`nav[aria-label='Sections']`, at wide widths on web and desktop; absent in a
   narrow window, 700px for one): the sections on top
   (Agents, Projects, Changes when the server supports pull requests, Issues when it

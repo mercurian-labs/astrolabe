@@ -89,6 +89,8 @@ const MACOS_TRAFFIC_LIGHTS_LEFT_INSET = "var(--desktop-window-controls-inset, 90
  * so title-bar content measured from the window's left edge is measured from here instead.
  */
 const ICON_RAIL_WIDTH_PX = 44;
+/** The gap between a rail button (32px) and the rail's 1px right border, which centres it. */
+const RAIL_BUTTON_INSET_PX = (ICON_RAIL_WIDTH_PX - 1 - 32) / 2;
 
 const SIDEBAR_BESIDE_RAIL_CLASS = cn(
   "left-11 group-data-[side=left]:border-r-0",
@@ -538,9 +540,10 @@ export function AppSidebarLayout({
     "--panel-animation-duration": `${panelAnimationDurationMs}ms`,
     ...(hasIconRail
       ? {
-          // Astrolabe: the sidebar toggle starts the title bar just past the rail (in the macOS
-          // desktop app, past the window's buttons), so title-bar content clears it.
-          "--rail-toggle-left": `calc(${ICON_RAIL_WIDTH_PX}px + 0.5rem)`,
+          // Astrolabe: the sidebar toggle sits as far past the rail's edge as the rail's buttons
+          // sit inside it (in the macOS desktop app, past the window's buttons instead), and
+          // title-bar content clears it.
+          "--rail-toggle-left": `${ICON_RAIL_WIDTH_PX + RAIL_BUTTON_INSET_PX}px`,
           "--workspace-titlebar-content-left": `max(0.5rem, calc(var(--rail-toggle-left) + 2.25rem - ${ICON_RAIL_WIDTH_PX}px))`,
         }
       : {}),
