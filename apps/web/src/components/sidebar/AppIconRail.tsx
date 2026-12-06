@@ -204,7 +204,7 @@ export function AppIconRail() {
           <SidebarToggleItem />
         </SidebarMenu>
         {/* Shown exactly when the title bar makes room for them (`workspaceTitlebar.ts`). */}
-        <SidebarTitlebarActions className="ml-1 hidden [[data-sidebar-drag-state=collapsed]_&]:flex [[data-sidebar-state=collapsed]:not([data-sidebar-drag-state=expanded])_&]:flex" />
+        <SidebarTitlebarActions className="-ml-0.5 hidden [[data-sidebar-drag-state=collapsed]_&]:flex [[data-sidebar-state=collapsed]:not([data-sidebar-drag-state=expanded])_&]:flex" />
       </div>
       {sidebarOpen ? (
         // Where the open sidebar meets the rail and the title bar, its corner rounds as the tab
