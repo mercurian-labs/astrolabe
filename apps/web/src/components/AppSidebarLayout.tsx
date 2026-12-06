@@ -545,6 +545,8 @@ export function AppSidebarLayout({
           // title-bar content clears it.
           "--rail-toggle-left": `${ICON_RAIL_WIDTH_PX + RAIL_BUTTON_INSET_PX}px`,
           "--workspace-titlebar-content-left": `max(0.5rem, calc(var(--rail-toggle-left) + 2.25rem - ${ICON_RAIL_WIDTH_PX}px))`,
+          // Collapsed, the sidebar's three 28px header buttons follow the toggle (`AppIconRail`).
+          "--collapsed-titlebar-actions-width": "calc(0.25rem + 3 * 1.75rem)",
         }
       : {}),
     ...windowControlsInsetStyle,

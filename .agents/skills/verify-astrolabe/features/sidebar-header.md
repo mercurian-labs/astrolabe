@@ -21,11 +21,14 @@ actions at its right end.
   **Command Palette** (the palette on "Run a command…") and **Keyboard menu** (the which-key
   menu; pressing it again closes it). Their tooltips carry the shortcuts (⌘/, ⌘P, ⌘K). Pressing
   one leaves focus where it was, so what opens acts on the focused chat or pane. The sidebar is
-  never narrower than 208px, which fits them. Where the open sidebar meets the rail and the
+  never narrower than 208px, which fits them. Beside the rail, a collapsed sidebar leaves the
+  three in the title bar right after its toggle (a second `[data-sidebar-titlebar-actions]` in
+  `[data-app-rail-toggle]`, shown only while collapsed), and the tab strip starts 4px past them. Where the open sidebar meets the rail and the
   title bar, `[data-app-rail-corner]` rounds the join with the tab's 6px radius (`--radius-md`). With the
   sidebar collapsed, `[data-app-rail-corner=collapsed]` rounds the content's top-left
   corner the same way, where the rail's edge meets the title bar's bottom border (strips).
-- Title row: heading **Agents**, then **Search threads**, **Filter threads**, **New thread**.
+- Title row: heading **Agents**, then **Search threads** (lucide TextSearch, unlike the header's plain magnifier), **Filter
+  threads** (a funnel), **New thread**.
   The filter is a multi-select combobox (`projects/useThreadsFilter.ts` over the pure model in
   `projects/threadsFilter.ts` and the shared `projects/projectFilter.ts`; pills and checkboxes
   in `projects/ThreadsFilterParts.tsx`). Its trigger always shows the filter icon and is named
