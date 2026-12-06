@@ -18,7 +18,7 @@ import {
   ChevronDownIcon,
   ChevronRightIcon,
   HammerIcon,
-  ListFilterIcon,
+  FunnelIcon,
   MessageSquarePlusIcon,
   TagIcon,
   UsersIcon,
@@ -1192,7 +1192,7 @@ export const PullRequestSummaryTab = memo(function PullRequestSummaryTab({
                 render={<Button size="xs" variant="ghost-muted" />}
                 aria-label={gt("Filter comments")}
               >
-                <ListFilterIcon aria-hidden className="size-3" />
+                <FunnelIcon aria-hidden className="size-3" />
                 {filteredOutCount > 0
                   ? gt("{count, plural, one {{count} hidden} other {{count} hidden}}", {
                       count: filteredOutCount,
