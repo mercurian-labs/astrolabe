@@ -107,8 +107,11 @@ export const SidebarChromeHeader = memo(function SidebarChromeHeader({
   );
 });
 
-/** Search, the Command Palette and the keyboard menu, at the header row's end. */
-function SidebarTitlebarActions() {
+/**
+ * Search, the Command Palette and the keyboard menu, at the header row's end. Beside the icon
+ * rail, a collapsed sidebar leaves them in the title bar after its toggle (`AppIconRail`).
+ */
+export function SidebarTitlebarActions({ className }: { className?: string }) {
   const gt = useGT();
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const withShortcut = (label: string, command: Parameters<typeof shortcutLabelForCommand>[1]) => {
@@ -118,7 +121,10 @@ function SidebarTitlebarActions() {
   // Pressing one leaves focus where it was, so what opens acts on the focused chat or pane.
   const keepFocus = (event: { preventDefault: () => void }) => event.preventDefault();
   return (
-    <div data-sidebar-titlebar-actions="" className="relative z-10 flex shrink-0 items-center">
+    <div
+      data-sidebar-titlebar-actions=""
+      className={cn("relative z-10 flex shrink-0 items-center", className)}
+    >
       <SidebarHeaderIconButton
         label={gt("Search")}
         tooltip={withShortcut(gt("Search"), "commandPalette.toggle")}

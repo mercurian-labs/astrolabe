@@ -5,7 +5,7 @@ import { T, useGT } from "gt-react";
  * focus or a query. The scope picker is passed in because its combobox state lives with the
  * sidebar's scope logic; its icon becomes the project favicon so the header still names the scope.
  */
-import { FolderPlusIcon, SearchIcon, SquarePenIcon, XIcon } from "lucide-react";
+import { FolderPlusIcon, SquarePenIcon, TextSearchIcon, XIcon } from "lucide-react";
 import {
   type ComponentProps,
   type ComponentType,
@@ -128,7 +128,7 @@ export function SidebarThreadHeader({
           !fieldShown && "hidden",
         )}
       >
-        <SearchIcon className="size-4 shrink-0 text-(--sidebar-icon-color)" />
+        <TextSearchIcon className="size-4 shrink-0 text-(--sidebar-icon-color)" />
         <SidebarInput
           ref={searchInputRef}
           nativeInput
@@ -183,7 +183,7 @@ export function SidebarThreadHeader({
       <div className="flex shrink-0 items-center">
         {fieldShown ? null : (
           <SidebarHeaderIconButton label={searchLabel} onClick={openSearch}>
-            <SearchIcon />
+            <TextSearchIcon />
           </SidebarHeaderIconButton>
         )}
         {hasProjects ? projectScope : null}

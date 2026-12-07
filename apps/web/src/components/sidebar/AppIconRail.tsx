@@ -42,6 +42,7 @@ import {
   useNavigateToAgents,
   useSectionPathname,
 } from "./mainAppLocation";
+import { SidebarTitlebarActions } from "./SidebarChrome";
 import { SidebarUpdatePill } from "./SidebarUpdatePill";
 
 /** One of the app's sections, as the icon rail and the keyboard menu's Go to offer it. */
@@ -202,6 +203,8 @@ export function AppIconRail() {
         <SidebarMenu>
           <SidebarToggleItem />
         </SidebarMenu>
+        {/* Shown exactly when the title bar makes room for them (`workspaceTitlebar.ts`). */}
+        <SidebarTitlebarActions className="-ml-0.5 hidden [[data-sidebar-drag-state=collapsed]_&]:flex [[data-sidebar-state=collapsed]:not([data-sidebar-drag-state=expanded])_&]:flex" />
       </div>
       {sidebarOpen ? (
         // Where the open sidebar meets the rail and the title bar, its corner rounds as the tab

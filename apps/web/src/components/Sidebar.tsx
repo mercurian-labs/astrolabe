@@ -72,7 +72,7 @@ import {
   type OlderSettledScope,
 } from "@t3tools/client-runtime/state/threads";
 
-import { ChevronDownIcon, ListFilterIcon, PlusIcon, SettingsIcon } from "lucide-react";
+import { ChevronDownIcon, FunnelIcon, PlusIcon, SettingsIcon } from "lucide-react";
 import {
   useEffect,
   useLayoutEffect,
@@ -3156,7 +3156,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       />
                     }
                   >
-                    <ListFilterIcon className="size-4" />
+                    <FunnelIcon className="size-4" />
                     {/* Astrolabe: the pills name the filter; the dot keeps it seen from the collapsed titlebar. */}
                     {projectFilter.isActive ? (
                       <span

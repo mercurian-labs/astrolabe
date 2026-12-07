@@ -16,7 +16,7 @@ import {
   EyeOffIcon,
   FolderGit2Icon,
   LayersIcon,
-  ListFilterIcon,
+  FunnelIcon,
   SearchIcon,
   TagIcon,
   UserRoundIcon,
@@ -613,7 +613,7 @@ export function PullRequestFiltersMenu({
   return (
     <Menu onOpenChange={onOpenChange}>
       <MenuTrigger render={<Button variant="outline" />}>
-        <ListFilterIcon className="size-4" />
+        <FunnelIcon className="size-4" />
         <span>
           <T>Filters</T>
         </span>
