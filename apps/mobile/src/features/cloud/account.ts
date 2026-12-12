@@ -18,7 +18,7 @@ import { resolveCloudPublicConfig } from "./publicConfig";
 
 export type { CloudAccountUser } from "@t3tools/shared/mercurianAccount";
 
-const SESSION_TOKEN_KEY = "almagist.cloud-session-token";
+const SESSION_TOKEN_KEY = "astrolabe.cloud-session-token";
 const LOADING: CloudAccountState = { status: "loading" };
 
 let client: CloudAccountClient | null = null;
@@ -34,7 +34,7 @@ function accountClient(): CloudAccountClient | null {
   client ??= createCloudAccountClient({
     authUrl,
     sessionCookie: false,
-    deviceClientId: "almagist-mobile",
+    deviceClientId: "astrolabe-mobile",
     storage: {
       read: () => SecureStore.getItemAsync(SESSION_TOKEN_KEY),
       write: (token) =>
@@ -77,7 +77,7 @@ export function useCloudAccountRefresh(): void {
     const refresh = () => {
       clearTimeout(retry);
       void refreshCloudAccount().catch((error: unknown) => {
-        console.warn("Could not read the Almagist session", error);
+        console.warn("Could not read the Astrolabe session", error);
         retry = setTimeout(refresh, 15_000);
       });
     };
@@ -121,7 +121,7 @@ export function openCloudSignInPage(url: string): void {
   void WebBrowser.openBrowserAsync(url);
 }
 
-/** Opens account settings (password, passkeys, linked sign-ins) on web.almagist.app. */
+/** Opens account settings (password, passkeys, linked sign-ins) on app.astrolabe.sh. */
 export function openCloudAccountSettings(): void {
   const authUrl = resolveCloudPublicConfig().auth.url;
   if (authUrl) openCloudSignInPage(new URL("/account", authUrl).toString());

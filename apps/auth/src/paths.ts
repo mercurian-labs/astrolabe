@@ -1,4 +1,4 @@
-/** Where each page lives on web.almagist.app. */
+/** Where each page lives on app.astrolabe.sh. */
 export const PATHS = {
   signIn: "/sign-in",
   resetPassword: "/reset-password",

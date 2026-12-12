@@ -1,4 +1,4 @@
-// Almagist · share cards · renderer: `node apps/landing/scripts/render-cards.mjs [path-filter]`.
+// Astrolabe · share cards · renderer: `node apps/landing/scripts/render-cards.mjs [path-filter]`.
 // Headless Playwright Chromium with SwiftShader WebGL so the grain matches on every machine. Not run
 // at build: rerun after changing a template, art or headline, and commit the output. public/og/ stays
 // under 300 KB each so WhatsApp shows the large preview; share/ is uploaded to the accounts by hand.
@@ -12,8 +12,9 @@ import { headline } from "../src/site.js";
 
 const APP = NodePath.join(NodePath.dirname(NodeURL.fileURLToPath(import.meta.url)), "..");
 const ROOT = NodePath.join(APP, "../..");
-// Borrows apps/web's Playwright, so the version follows its pin.
-const require = NodeModule.createRequire(NodePath.join(ROOT, "apps/web/package.json"));
+const require = NodeModule.createRequire(
+  NodePath.join(ROOT, "node_modules/.pnpm/playwright@1.60.0/node_modules/playwright/"),
+);
 const { chromium } = require("playwright");
 
 // Under 300 KB however it is counted (WhatsApp drops to a small preview above about that).
@@ -63,7 +64,7 @@ const JOBS = [
     ["download", "Download"],
   ].map(([slug, title]) => ({
     out: `public/og/page-${slug}.jpg`,
-    page: `plate.html?${q({ ink: "night", layout: "page", title, caption: `Fig. 0 · almagist.app/${slug}` })}`,
+    page: `plate.html?${q({ ink: "night", layout: "page", title, caption: `Fig. 0 · astrolabe.sh/${slug}` })}`,
     w: 1200,
     h: 630,
   })),

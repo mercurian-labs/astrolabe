@@ -45,7 +45,7 @@ export function HostedEmptyState() {
               ) : cloudEnabled ? (
                 <T>Your agents run on your computer.</T>
               ) : (
-                <T>Your agents run on your computer. Start Almagist there first.</T>
+                <T>Your agents run on your computer. Start Astrolabe there first.</T>
               )}
             </EmptyDescription>
           </EmptyHeader>
@@ -91,7 +91,7 @@ function T3ConnectSteps() {
         )}
       </SetupStep>
       <SetupStep number={2}>
-        <RunOnComputer command="almagist connect" />
+        <RunOnComputer command="astrolabe connect" />
         {isSignedIn ? (
           <div className="mt-4 space-y-1.5">
             <CloudEnvironmentConnectRows
@@ -126,7 +126,7 @@ function PairingSteps() {
   return (
     <>
       <SetupStep number={1}>
-        <RunOnComputer command="almagist pair" />
+        <RunOnComputer command="astrolabe pair" />
       </SetupStep>
       <SetupStep number={2}>
         <Button render={<Link to="/settings/connections" />} size="sm">

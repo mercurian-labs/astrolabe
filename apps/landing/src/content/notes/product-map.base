@@ -56,10 +56,10 @@ views:
       - property: note.walked
         direction: DESC
   - type: table
-    name: Almagist's layer
+    name: Astrolabe's layer
     filters:
       and:
-        - note.from == "Almagist"
+        - note.from == "Astrolabe"
     order:
       - file.name
       - note.pillar

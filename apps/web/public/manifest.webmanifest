@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Almagist",
-  "short_name": "Almagist",
+  "name": "Astrolabe",
+  "short_name": "Astrolabe",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

@@ -15,7 +15,7 @@ A feature file's **Mobile** entries walk the phone app through
 there: Metro's default port 8081 may belong to another checkout (check `lsof` and the
 owner's cwd), so start this one's on its own port from `apps/mobile`
 (`APP_VARIANT=development vp exec expo start --dev-client --scheme astrolabe-dev --lan --port <port>`)
-and open `almagist-dev://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A<port>`; and
+and open `astrolabe-dev://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A<port>`; and
 the simulator's app may still hold an older environment with real threads, so pair this
 run's server and act only on its rows. A shut-down simulator can keep a stale agent-device session
 that blocks yours: `agent-device session list` (with the returned `--config`) shows it; close only a
@@ -57,8 +57,8 @@ so seed that home with the server stopped:
 `vp run migrate-dev-db --base-dir "$run/home"` (or seed the worktree's `.t3`, as
 AGENTS.md describes, and use the `--home-dir "$PWD/.t3"` path above). The script reads
 `~/.t3/userdata` by default; on a machine that runs Astrolabe itself, its real data is in
-`~/.almagist/userdata`, so add `--source ~/.almagist/userdata/statev2.sqlite`. The seed
-brings the source server's scratch folder (`~/.almagist/scratch`) in as an ordinary project
+`~/.astrolabe/userdata`, so add `--source ~/.astrolabe/userdata/statev2.sqlite`. The seed
+brings the source server's scratch folder (`~/.astrolabe/scratch`) in as an ordinary project
 named "No project"; that's a seeding artifact, not a product bug. A seeded project's own
 notes, canvases and bases are its docs; for a scratch set, add a folder of them as a project
 (below).
@@ -77,7 +77,7 @@ For the features a change touches, run these first, scoped to those files
   see which workspace, and live requests, then removes the stage.
 - **Visible names.** After an upstream sync or any change to product text, run
   the `git grep` under "After each sync" in
-  [docs/operations/almagist-identity.md](../../../docs/operations/almagist-identity.md)
+  [docs/operations/astrolabe-identity.md](../../../docs/operations/astrolabe-identity.md)
   and judge each hit against its rules.
 - **Code shared across runtimes.** `packages/client-runtime` and
   `packages/shared` run in the browser, the desktop's Electron, Node (the
@@ -149,7 +149,7 @@ echo $! >"$run/desktop.pid"
 Wait for `main window created` in the log; if the page reads "Astrolabe could not load",
 reload it once the renderer's Vite is up. Read and screenshot the page over the DevTools
 protocol (`curl 127.0.0.1:9333/json/list`, then `Runtime.evaluate` and
-`Page.captureScreenshot` on the `almagist-dev://app/` page); `screencapture` and System
+`Page.captureScreenshot` on the `astrolabe-dev://app/` page); `screencapture` and System
 Events usually lack permission here. The window's own buttons are native, so they are not
 in that screenshot. Stop it by `$run/desktop.pid`.
 

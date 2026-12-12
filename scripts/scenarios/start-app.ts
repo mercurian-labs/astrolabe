@@ -227,7 +227,7 @@ const startApp = Effect.fn("startApp")(function* (input: {
       "start",
       "--dev-client",
       "--scheme",
-      "almagist-dev",
+      "astrolabe-dev",
       "--lan",
       "--port",
       metroPort,

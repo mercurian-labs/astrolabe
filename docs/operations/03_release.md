@@ -1,6 +1,6 @@
 # Release Runbook
 
-> Almagist runs this workflow without the nightly schedule, Windows, AUR or the marketing site, and
+> Astrolabe runs this workflow without the nightly schedule, Windows, AUR or the marketing site, and
 > deploys the hosted web app to Cloudflare on stable releases only. What ships, what is off, and the
 > one-time setup are in [release-destinations.md](./release-destinations.md).
 

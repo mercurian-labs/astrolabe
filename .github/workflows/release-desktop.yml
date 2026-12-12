@@ -64,6 +64,12 @@ on:
         required: false
         default: false
         type: boolean
+      # Whether the job builds and uploads the Electron desktop package. False
+      # builds and verifies only the CLI server archive and resource monitor.
+      desktop_package:
+        required: false
+        default: true
+        type: boolean
       # Whether the job opens the packaged app against a seeded database and
       # opens a thread before uploading it. Linux AppImage or macOS DMG.
       launch_check:
@@ -125,9 +131,9 @@ jobs:
   build:
     name: Build ${{ inputs.label }}
     runs-on: ${{ inputs.runner }}
-    # Windows waits for the Linux CLI archive inside its own budget (see
+    # Windows desktop waits for the Linux CLI archive inside its own budget (see
     # "Wait for Linux CLI archive"), so it gets that wait on top of the usual 30.
-    timeout-minutes: ${{ inputs.platform == 'win' && 70 || 30 }}
+    timeout-minutes: ${{ inputs.desktop_package && inputs.platform == 'win' && 70 || 30 }}
     env:
       T3CODE_AUTH_URL: ${{ inputs.auth_url }}
       T3CODE_RELAY_URL: ${{ inputs.relay_url }}
@@ -387,7 +393,7 @@ jobs:
         env:
           # The executable bundles the server again, so it needs the same stamp
           # as release.yml's JS bundle.
-          T3CODE_TELEMETRY_CHANNEL: ${{ github.repository == 'mercurian-labs/almagist' && inputs.release_channel || 'dev' }}
+          T3CODE_TELEMETRY_CHANNEL: ${{ github.repository == 'mercurian-labs/astrolabe' && inputs.release_channel || 'dev' }}
         run: node apps/server/scripts/cli.ts build-exe --verbose ${{ inputs.platform == 'win' && format('--target win-{0}', inputs.arch) || '' }}
 
       - name: Import macOS signing certificate for the CLI archive
@@ -499,7 +505,7 @@ jobs:
           name: cli-${{ inputs.platform }}-${{ inputs.arch }}
           path: release-cli/*
           if-no-files-found: error
-          # Almagist: read only within this run; the release keeps the published copy.
+          # Astrolabe: read only within this run; the release keeps the published copy.
           retention-days: 1
           # The archive is already gzip or zip; deflating it again saves under 2%.
           compression-level: 0
@@ -527,7 +533,7 @@ jobs:
       # after all other setup. It stops early if the Linux job ended without
       # uploading the archive.
       - name: Wait for Linux CLI archive
-        if: inputs.platform == 'win'
+        if: inputs.desktop_package && inputs.platform == 'win'
         shell: pwsh
         timeout-minutes: 40
         env:
@@ -575,13 +581,14 @@ jobs:
           }
 
       - name: Download Linux CLI archive for WSL
-        if: inputs.platform == 'win'
+        if: inputs.desktop_package && inputs.platform == 'win'
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: cli-linux-${{ inputs.arch }}
           path: wsl-runtime
 
       - name: Build desktop artifact
+        if: inputs.desktop_package
         shell: bash
         env:
           # pnpm only goes to the registry for packages or versions the cache lacks.
@@ -702,7 +709,7 @@ jobs:
           name: cli-${{ inputs.platform }}-${{ inputs.arch }}
           path: release-cli/*
           if-no-files-found: error
-          # Almagist: read only within this run; the release keeps the published copy.
+          # Astrolabe: read only within this run; the release keeps the published copy.
           retention-days: 1
           # The archive is already gzip or zip; deflating it again saves under 2%.
           compression-level: 0
@@ -728,7 +735,7 @@ jobs:
       # backend or the bundle). This launches the app from the shipped
       # AppImage or DMG.
       - name: Launch check
-        if: inputs.launch_check
+        if: inputs.desktop_package && inputs.launch_check
         shell: bash
         run: |
           set -euo pipefail
@@ -745,11 +752,11 @@ jobs:
             appimage=$(ls "$GITHUB_WORKSPACE"/release/*.AppImage)
             chmod +x "$appimage"
             (cd "$RUNNER_TEMP" && "$appimage" --appimage-extract >/dev/null)
-            xvfb-run -a "${check[@]}" --executable "$RUNNER_TEMP/squashfs-root/almagist"
+            xvfb-run -a "${check[@]}" --executable "$RUNNER_TEMP/squashfs-root/astrolabe"
           fi
 
       - name: Upload launch check output
-        if: failure() && inputs.launch_check
+        if: failure() && inputs.desktop_package && inputs.launch_check
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: desktop-launch-check-${{ inputs.platform }}-${{ inputs.arch }}
@@ -764,15 +771,19 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p verify
-          unpacked=$(ls -d "${TMPDIR:-/tmp}"/t3code-desktop-${{ inputs.platform }}-stage-*/app/dist/"$UNPACKED_DIR")
-          tar -C "$(dirname "$unpacked")" -cf verify/unpacked.tar "$(basename "$unpacked")"
           esbuild=scripts/node_modules/.bin/esbuild
           banner="import{createRequire as __cr}from'node:module';const require=__cr(import.meta.url);"
-          # build-desktop-artifact.ts's own import.meta.main guard must not run
-          # its CLI inside the verify bundle.
-          "$esbuild" scripts/verify-windows-desktop-artifact.ts --bundle --platform=node --format=esm \
-            --target=node24 --define:import.meta.main=false --banner:js="$banner" \
-            --outfile=verify/verify-windows-desktop-artifact.mjs
+          if [[ "${{ inputs.desktop_package }}" == "true" ]]; then
+            unpacked=$(ls -d "${TMPDIR:-/tmp}"/t3code-desktop-${{ inputs.platform }}-stage-*/app/dist/"$UNPACKED_DIR")
+            tar -C "$(dirname "$unpacked")" -cf verify/unpacked.tar "$(basename "$unpacked")"
+            # build-desktop-artifact.ts's own import.meta.main guard must not run
+            # its CLI inside the verify bundle.
+            "$esbuild" scripts/verify-windows-desktop-artifact.ts --bundle --platform=node --format=esm \
+              --target=node24 --define:import.meta.main=false --banner:js="$banner" \
+              --outfile=verify/verify-windows-desktop-artifact.mjs
+          else
+            cp "native/resource-monitor/target/${{ inputs.rust_target }}/release/t3-resource-monitor.exe" verify/t3-resource-monitor.exe
+          fi
           "$esbuild" scripts/smoke-cli-archive.ts --bundle --platform=node --format=esm \
             --target=node24 --banner:js="$banner" --outfile=verify/smoke-cli-archive.mjs
 
@@ -787,6 +798,7 @@ jobs:
           compression-level: 1
 
       - name: Collect release assets
+        if: inputs.desktop_package
         shell: bash
         run: |
           set -euo pipefail
@@ -845,12 +857,13 @@ jobs:
           cp "$source_path" "$target_dir/$binary_name"
 
       - name: Upload build artifacts
+        if: inputs.desktop_package
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: desktop-${{ inputs.platform }}-${{ inputs.arch }}
           path: release-publish/*
           if-no-files-found: error
-          # Almagist: about 1.5 GB per release; a private repo pays to store it for the
+          # Astrolabe: about 1.5 GB per release; a private repo pays to store it for the
           # 90-day default, and the release already publishes these files.
           retention-days: 1
           # Installers, zips and blockmaps are already compressed; deflating them again saves under 0.3%.
@@ -884,6 +897,7 @@ jobs:
           path: release-cli
 
       - name: Verify packaged natives
+        if: inputs.desktop_package
         shell: bash
         run: |
           set -euo pipefail
@@ -904,7 +918,7 @@ jobs:
       - name: Smoke-test resource monitor
         shell: bash
         env:
-          MONITOR: verify/${{ env.UNPACKED_DIR }}/resources/resource-monitor/t3-resource-monitor.exe
+          MONITOR: ${{ inputs.desktop_package && format('verify/{0}/resources/resource-monitor/t3-resource-monitor.exe', env.UNPACKED_DIR) || 'verify/t3-resource-monitor.exe' }}
           EXPECTED_ARCH: ${{ inputs.arch == 'arm64' && 'aarch64' || 'x86_64' }}
         run: |
           node --input-type=module <<'EOF'

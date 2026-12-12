@@ -1,4 +1,4 @@
-// Almagist · share cards · the instrument (see instrument.html for the query).
+// Astrolabe · share cards · the instrument (see instrument.html for the query).
 
 import { done, fonts, params, wings } from "./frame.js";
 

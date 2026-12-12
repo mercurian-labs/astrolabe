@@ -39,10 +39,10 @@ export const resolveUserDataPath = Effect.fn("desktop.userData.resolveUserDataPa
   }) {
     const fs = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
-    // Almagist has no earlier profile, so the legacy names keep upstream's migration path inert.
+    // Astrolabe has no earlier profile, so the legacy names keep upstream's migration path inert.
     const names = input.isDevelopment
-      ? { current: "almagist-dev", legacy: "Almagist (Dev)" }
-      : { current: "almagist", legacy: "Almagist (Alpha)" };
+      ? { current: "astrolabe-dev", legacy: "Astrolabe (Dev)" }
+      : { current: "astrolabe", legacy: "Astrolabe (Alpha)" };
     const destinationPath = path.join(input.appDataDirectory, names.current);
     const legacyPath = path.join(input.appDataDirectory, names.legacy);
     const inspect = (resourcePath: string) =>

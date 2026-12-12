@@ -52,7 +52,7 @@ async function runWorkspaceWrite(title: string, action: () => Promise<unknown>) 
       description:
         error instanceof WorkspaceWriteRefused
           ? error.message
-          : "Almagist couldn't reach the cloud. Try again.",
+          : "Astrolabe couldn't reach the cloud. Try again.",
     });
     return false;
   }

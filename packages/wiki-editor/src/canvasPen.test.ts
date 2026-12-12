@@ -12,7 +12,7 @@ import {
 
 const box = { x: 0, y: 0, width: 200, height: 100 };
 const card: CanvasNode = { id: "c", type: "text", text: "", ...box };
-const ellipse: CanvasNode = { ...card, id: "o", almagist: { shape: "ellipse" } };
+const ellipse: CanvasNode = { ...card, id: "o", astrolabe: { shape: "ellipse" } };
 const arrow: CanvasEdge = { id: "e", fromNode: "a", toNode: "b" };
 const ink: CanvasInk = { id: "s", type: "stroke", x: 0, y: 0, points: [0, 0], pressure: [0.5] };
 
@@ -39,8 +39,8 @@ describe("the style panel's reading", () => {
     expect(canvasPenOfTool("shape", { ...CANVAS_DEFAULT_PEN, sloppiness: 2 }).sloppiness).toBe(2);
     expect(
       canvasPenOfItems([
-        { ...card, almagist: { style: { sloppiness: 1 } } },
-        { ...arrow, almagist: { style: { sloppiness: 2 } } },
+        { ...card, astrolabe: { style: { sloppiness: 1 } } },
+        { ...arrow, astrolabe: { style: { sloppiness: 2 } } },
       ]).sloppiness,
     ).toBe(MIXED);
     expect(canvasPenOfItems([ellipse, { ...card, color: "1" }])).toMatchObject({
@@ -55,22 +55,22 @@ describe("the style panel's reading", () => {
 
   it("writes each kind's own step, and clears a default rather than writing it", () => {
     expect(canvasPenKeys("card", {}, { width: "bold", corners: "sharp" })).toEqual({
-      almagist: { style: { width: 4, corners: "sharp" } },
+      astrolabe: { style: { width: 4, corners: "sharp" } },
     });
     expect(canvasPenKeys("stroke", {}, { width: "bold", corners: "sharp", fill: "1" })).toEqual({
-      almagist: { style: { width: 5 } },
+      astrolabe: { style: { width: 5 } },
     });
-    const styled = { almagist: { shape: "ellipse", style: { width: 4 } } };
+    const styled = { astrolabe: { shape: "ellipse", style: { width: 4 } } };
     expect(canvasPenKeys("shape", styled, { width: "thin", color: "2" })).toEqual({
       color: "2",
-      almagist: { shape: "ellipse" },
+      astrolabe: { shape: "ellipse" },
     });
     expect(canvasPenKeys("section", {}, { sloppiness: 2 })).toEqual({
-      almagist: { style: { sloppiness: 2 } },
+      astrolabe: { style: { sloppiness: 2 } },
     });
     expect(
-      canvasPenKeys("card", { almagist: { style: { sloppiness: 2 } } }, { sloppiness: 0 }),
-    ).toEqual({ almagist: null });
+      canvasPenKeys("card", { astrolabe: { style: { sloppiness: 2 } } }, { sloppiness: 0 }),
+    ).toEqual({ astrolabe: null });
     expect(canvasPenKeys("stroke", { pressure: [0.5] }, { sloppiness: 2 })).toEqual({});
     // An arrow's heads are JSON Canvas's own keys, and a line has none.
     expect(
@@ -78,15 +78,15 @@ describe("the style panel's reading", () => {
     ).toEqual({
       fromEnd: "arrow",
       toEnd: "none",
-      almagist: { style: { route: "elbow" } },
+      astrolabe: { style: { route: "elbow" } },
     });
     expect(
       canvasPenKeys(
         "arrow",
-        { toEnd: "none", almagist: { style: { route: "elbow" } } },
+        { toEnd: "none", astrolabe: { style: { route: "elbow" } } },
         { route: "curved", startHead: "none", endHead: "arrow" },
       ),
-    ).toEqual({ fromEnd: null, toEnd: null, almagist: null });
+    ).toEqual({ fromEnd: null, toEnd: null, astrolabe: null });
     expect(canvasPenKeys("card", {}, { route: "elbow", endHead: "none" })).toEqual({});
   });
 });

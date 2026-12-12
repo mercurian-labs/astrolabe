@@ -214,7 +214,7 @@ it.effect("input that ends without a key leaves the sign-in waiting for approval
 );
 
 it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))(
-  "almagist connect next steps",
+  "astrolabe connect next steps",
   (it) => {
     it.effect.each([
       { subcommand: "status", hint: "connect link" },

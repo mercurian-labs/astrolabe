@@ -33,7 +33,7 @@ export function MultipleAccountsNote({
       <AlertDescription>
         <p>
           <T>
-            We do not recommend managing multiple <Var>{providerName}</Var> accounts in Almagist.
+            We do not recommend managing multiple <Var>{providerName}</Var> accounts in Astrolabe.
           </T>
         </p>
       </AlertDescription>

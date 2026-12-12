@@ -75,9 +75,9 @@ export function RelayClientInstallDialog() {
           </DialogTitle>
           <DialogDescription>
             {isInstalling
-              ? gt("Almagist is preparing this environment for secure remote access.")
+              ? gt("Astrolabe is preparing this environment for secure remote access.")
               : gt(
-                  "Almagist needs the remote access client to make this environment reachable from your other devices.",
+                  "Astrolabe needs the remote access client to make this environment reachable from your other devices.",
                 )}
           </DialogDescription>
         </DialogHeader>
@@ -102,7 +102,7 @@ export function RelayClientInstallDialog() {
                 value={activeStepIndex + 1}
               />
               <p className="text-xs leading-relaxed text-muted-foreground">
-                <T>Keep Almagist open while the remote access client installs.</T>
+                <T>Keep Astrolabe open while the remote access client installs.</T>
               </p>
             </div>
           ) : (
@@ -112,7 +112,7 @@ export function RelayClientInstallDialog() {
               </p>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                 <T>
-                  Almagist will download and install version{" "}
+                  Astrolabe will download and install version{" "}
                   <Var>{view.status === "confirming" ? view.version : ""}</Var> locally.
                 </T>
               </p>

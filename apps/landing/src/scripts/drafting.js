@@ -1,4 +1,4 @@
-// Almagist · drafting. Motion plays once on arrival or answers the pointer; every loop stops when
+// Astrolabe · drafting. Motion plays once on arrival or answers the pointer; every loop stops when
 // it settles. One scroll-woken rAF maps scroll position to the effects that need it (manifesto ink,
 // thread figure, header). Reduced motion shows every finished state at once with interaction intact;
 // without this script the page reads as a document.

@@ -19,7 +19,6 @@ import { posixLauncherScript } from "../cloud/pinnedRuntime.ts";
 import {
   findOwnedLauncher,
   findRecordedLaunchers,
-  removeGistAlias,
   spawnWindowsRemoval,
   uninstallCommand,
 } from "./uninstall.ts";
@@ -170,7 +169,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NetService.layer))("t3 uninstall com
   );
 });
 
-it.layer(NodeServices.layer)("almagist uninstall launcher", (it) => {
+it.layer(NodeServices.layer)("astrolabe uninstall launcher", (it) => {
   it.effect("claims only a launcher that points into this home's runtime tree", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
@@ -180,15 +179,15 @@ it.layer(NodeServices.layer)("almagist uninstall launcher", (it) => {
         .makeTempDirectoryScoped({ prefix: "t3-uninstall-" })
         .pipe(Effect.flatMap(fs.realPath));
       const versionsDir = path.join(root, "runtime/versions");
-      const exe = path.join(versionsDir, "1.0.0/almagist");
-      const otherExe = path.join(root, "other/runtime/versions/1.0.0/almagist");
-      const copy = path.join(root, "copy/almagist");
+      const exe = path.join(versionsDir, "1.0.0/astrolabe");
+      const otherExe = path.join(root, "other/runtime/versions/1.0.0/astrolabe");
+      const copy = path.join(root, "copy/astrolabe");
       for (const file of [exe, otherExe, copy]) {
         yield* fs.makeDirectory(path.dirname(file), { recursive: true });
         yield* fs.writeFileString(file, "");
       }
-      const ours = path.join(root, "bin/almagist");
-      const theirs = path.join(root, "other/bin/almagist");
+      const ours = path.join(root, "bin/astrolabe");
+      const theirs = path.join(root, "other/bin/astrolabe");
       yield* fs.makeDirectory(path.dirname(ours), { recursive: true });
       yield* fs.makeDirectory(path.dirname(theirs), { recursive: true });
       yield* fs.symlink(exe, ours);
@@ -200,7 +199,7 @@ it.layer(NodeServices.layer)("almagist uninstall launcher", (it) => {
       assert.isUndefined(yield* findOwnedLauncher({ launchedAs: undefined, versionsDir }));
       // A script launcher execs by absolute path, so argv0 names the executable.
       const scriptDir = path.join(root, "script-bin");
-      const script = path.join(scriptDir, "almagist");
+      const script = path.join(scriptDir, "astrolabe");
       yield* fs.makeDirectory(scriptDir);
       yield* fs.writeFileString(script, posixLauncherScript(exe), { mode: 0o755 });
       assert.equal(
@@ -214,7 +213,7 @@ it.layer(NodeServices.layer)("almagist uninstall launcher", (it) => {
 
       // On Windows, only the shim exactly as written is ours; a user's wrapper stays.
       const shimDir = path.join(root, "win-bin");
-      const shim = path.join(shimDir, "almagist.cmd");
+      const shim = path.join(shimDir, "astrolabe.cmd");
       yield* fs.makeDirectory(shimDir);
       const windowsOwner = (contents: string) =>
         fs
@@ -229,25 +228,25 @@ it.layer(NodeServices.layer)("almagist uninstall launcher", (it) => {
 
       // npx can run another version than the installed one, so uninstall also reads the
       // recorded launchers: through a symlinked home, and dangling after a prune.
-      const throughAlias = path.join(root, "bin/almagist-alias");
-      const pruned = path.join(root, "bin/almagist-pruned");
-      const scriptThroughAlias = path.join(scriptDir, "almagist-alias");
-      const prunedScript = path.join(scriptDir, "almagist-pruned");
+      const throughAlias = path.join(root, "bin/astrolabe-alias");
+      const pruned = path.join(root, "bin/astrolabe-pruned");
+      const scriptThroughAlias = path.join(scriptDir, "astrolabe-alias");
+      const prunedScript = path.join(scriptDir, "astrolabe-pruned");
       yield* fs.symlink(root, path.join(root, "alias"));
-      yield* fs.symlink(path.join(root, "alias/runtime/versions/1.0.0/almagist"), throughAlias);
-      yield* fs.symlink(path.join(versionsDir, "0.9.0/almagist"), pruned);
+      yield* fs.symlink(path.join(root, "alias/runtime/versions/1.0.0/astrolabe"), throughAlias);
+      yield* fs.symlink(path.join(versionsDir, "0.9.0/astrolabe"), pruned);
       yield* fs.writeFileString(
         scriptThroughAlias,
-        posixLauncherScript(path.join(root, "alias/runtime/versions/1.0.0/almagist")),
+        posixLauncherScript(path.join(root, "alias/runtime/versions/1.0.0/astrolabe")),
         { mode: 0o755 },
       );
       yield* fs.writeFileString(
         prunedScript,
-        posixLauncherScript(path.join(versionsDir, "0.9.0/almagist")),
+        posixLauncherScript(path.join(versionsDir, "0.9.0/astrolabe")),
         { mode: 0o755 },
       );
       // Another program inside a version is not a launcher.
-      const sibling = path.join(root, "bin/almagist-sibling");
+      const sibling = path.join(root, "bin/astrolabe-sibling");
       yield* fs.symlink(path.join(versionsDir, "1.0.0/node"), sibling);
       yield* fs.writeFileString(
         path.join(root, "runtime/launchers"),
@@ -276,8 +275,8 @@ it.layer(NodeServices.layer)("almagist uninstall launcher", (it) => {
         ]);
       }
 
-      // On Windows only an unedited almagist.cmd is ours; a hand-edited wrapper belongs to the user.
-      const cmd = path.join(root, "bin/almagist.cmd");
+      // On Windows only an unedited astrolabe.cmd is ours; a hand-edited wrapper belongs to the user.
+      const cmd = path.join(root, "bin/astrolabe.cmd");
       const edited = path.join(root, "bin/edited.cmd");
       yield* fs.writeFileString(cmd, `@echo off\r\n"${exe}" %*`);
       yield* fs.writeFileString(edited, `@echo off\r\nset "T3CODE_HOME=D:\\other"\r\n"${exe}" %*`);
@@ -293,7 +292,7 @@ it.layer(NodeServices.layer)("almagist uninstall launcher", (it) => {
 });
 
 it.live.runIf(HostProcess.Platform.defaultValue() === "win32")(
-  "almagist uninstall has cmd.exe remove the runtime directory with System32 tools, preserving spaces and literal environment-variable syntax",
+  "astrolabe uninstall has cmd.exe remove the runtime directory with System32 tools, preserving spaces and literal environment-variable syntax",
   () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
@@ -301,7 +300,7 @@ it.live.runIf(HostProcess.Platform.defaultValue() === "win32")(
       const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-uninstall-" });
       const runtimeDir = path.join(root, "t3 home %COMSPEC% !COMSPEC! & data", "runtime");
       yield* fs.makeDirectory(path.join(runtimeDir, "versions", "1.0.0"), { recursive: true });
-      yield* fs.writeFileString(path.join(runtimeDir, "versions", "1.0.0", "almagist.exe"), "");
+      yield* fs.writeFileString(path.join(runtimeDir, "versions", "1.0.0", "astrolabe.exe"), "");
 
       // The directory `t3 uninstall` is run from holds its own `ping`, which must stay unused.
       const marker = path.join(root, "ping-ran.txt");
@@ -327,26 +326,3 @@ it.live.runIf(HostProcess.Platform.defaultValue() === "win32")(
       assert.isFalse(yield* fs.exists(marker));
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
-
-it.layer(NodeServices.layer)("removeGistAlias", (it) => {
-  it.effect("removes only the installers' own gist beside a removed launcher", () =>
-    Effect.gen(function* () {
-      const fs = yield* FileSystem.FileSystem;
-      const path = yield* Path.Path;
-      const ours = yield* fs.makeTempDirectoryScoped({ prefix: "t3-uninstall-gist-" });
-      yield* fs.symlink("almagist", path.join(ours, "gist"));
-      yield* fs.writeFileString(path.join(ours, "gist.cmd"), '@echo off\r\n"%~dp0almagist.cmd" %*');
-      yield* removeGistAlias(path.join(ours, "almagist"));
-      assert.isFalse(
-        yield* fs.exists(path.join(ours, "gist")).pipe(Effect.orElseSucceed(() => true)),
-      );
-
-      const theirs = yield* fs.makeTempDirectoryScoped({ prefix: "t3-uninstall-gist-" });
-      yield* fs.writeFileString(path.join(theirs, "gist"), "#!/bin/sh\necho theirs\n");
-      yield* fs.writeFileString(path.join(theirs, "gist.cmd"), "@echo off\r\necho theirs");
-      yield* removeGistAlias(path.join(theirs, "almagist"));
-      assert.isTrue(yield* fs.exists(path.join(theirs, "gist")));
-      assert.isTrue(yield* fs.exists(path.join(theirs, "gist.cmd")));
-    }).pipe(Effect.scoped),
-  );
-});

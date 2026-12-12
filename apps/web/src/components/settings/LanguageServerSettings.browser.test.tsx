@@ -89,7 +89,7 @@ async function setup(
   shared.results.set(cwd, {
     trusted: true,
     servers: [check({}), RUFF],
-    projectFile: { path: ".almagist/language-servers.json", read: false, problem: null },
+    projectFile: { path: ".astrolabe/language-servers.json", read: false, problem: null },
     settingsProblem: null,
     ...result,
   });
@@ -273,22 +273,22 @@ it("says what's overridden and where from, and why a project's file is ignored",
       }),
     ],
     projectFile: {
-      path: ".almagist/language-servers.json",
+      path: ".astrolabe/language-servers.json",
       read: true,
-      problem: '.almagist/language-servers.json can\'t set "binary".',
+      problem: '.astrolabe/language-servers.json can\'t set "binary".',
     },
   });
   await using _screen = screen;
   await expect
     .element(
       screen.getByText(
-        "Settings from .almagist/language-servers.json, Arguments from this project",
+        "Settings from .astrolabe/language-servers.json, Arguments from this project",
       ),
     )
     .toBeVisible();
   await expect.element(screen.getByText("My Python takes its place on some files.")).toBeVisible();
   await expect
-    .element(screen.getByText(".almagist/language-servers.json is ignored"))
+    .element(screen.getByText(".astrolabe/language-servers.json is ignored"))
     .toBeVisible();
 });
 

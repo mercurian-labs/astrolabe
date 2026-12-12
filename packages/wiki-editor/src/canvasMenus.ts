@@ -107,7 +107,7 @@ export function cardMenu(
     case "link":
       return [
         zoom,
-        ...(node.almagist?.code === undefined
+        ...(node.astrolabe?.code === undefined
           ? [{ label: "Change URL…", run: () => void commands.changeUrl(node) }]
           : []),
         { label: "Open external link", run: () => commands.host.onOpenUrl?.(node.url) },

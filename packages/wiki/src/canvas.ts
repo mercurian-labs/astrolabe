@@ -38,7 +38,7 @@ export type CanvasRoute = "curved" | "straight" | "elbow";
 
 /**
  * How a card, section, arrow or drawing is drawn beyond its `color`, which stays the stroke's so
- * other apps still show it. Kept under `almagist.style`; what's left out draws as it always has.
+ * other apps still show it. Kept under `astrolabe.style`; what's left out draws as it always has.
  */
 export interface CanvasStyle {
   /** A preset, a hex colour, or "none". Left out, a card's fill is tinted from its `color`. */
@@ -59,13 +59,13 @@ export interface CanvasStyle {
 export const CANVAS_MAX_STYLE_WIDTH = 64;
 
 interface Styled {
-  readonly almagist?: { readonly style?: CanvasStyle; readonly z?: string };
+  readonly astrolabe?: { readonly style?: CanvasStyle; readonly z?: string };
 }
 
 export interface CanvasTextNode extends CanvasNodeBase {
   readonly type: "text";
   readonly text: string;
-  readonly almagist?: {
+  readonly astrolabe?: {
     readonly shape?: CanvasShape;
     readonly style?: CanvasStyle;
     /** Where it stacks among the board's cards, arrows and drawings: see `canvasStack`. */
@@ -87,7 +87,7 @@ export interface CanvasLinkNode extends CanvasNodeBase {
   readonly type: "link";
   /** Empty only on a code card in a thread, which has no link until it is saved to a wiki. */
   readonly url: string;
-  readonly almagist?: {
+  readonly astrolabe?: {
     readonly caption?: string;
     readonly code?: CanvasCodeReference;
     readonly style?: CanvasStyle;
@@ -179,7 +179,7 @@ export interface CanvasData {
   /** Without order keys, earlier nodes draw beneath later ones: `canvasStack` says how they draw. */
   readonly nodes: ReadonlyArray<CanvasNode>;
   readonly edges: ReadonlyArray<CanvasEdge>;
-  /** Kept under `almagist` at the file's top level, which Obsidian writes back untouched, as
+  /** Kept under `astrolabe` at the file's top level, which Obsidian writes back untouched, as
    * `drawings`; without order keys, above the cards in the file's order. */
   readonly drawings?: ReadonlyArray<CanvasInk>;
 }
@@ -375,10 +375,10 @@ const side = (value: unknown) =>
     : undefined;
 const end = (value: unknown) => (value === "none" || value === "arrow" ? value : undefined);
 
-/** A kept card holds its code on `almagist` itself; a thread's board nests it under `code`. */
-function codeReference(almagist: unknown): CanvasCodeReference | undefined {
-  if (!isRecord(almagist)) return undefined;
-  const value = isRecord(almagist.code) ? almagist.code : almagist;
+/** A kept card holds its code on `astrolabe` itself; a thread's board nests it under `code`. */
+function codeReference(astrolabe: unknown): CanvasCodeReference | undefined {
+  if (!isRecord(astrolabe)) return undefined;
+  const value = isRecord(astrolabe.code) ? astrolabe.code : astrolabe;
   if (typeof value.path !== "string") return undefined;
   const { lines } = value;
   const root = text(value.root);
@@ -398,9 +398,9 @@ function codeReference(almagist: unknown): CanvasCodeReference | undefined {
 const finite = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);
 /** A style as drawn: what it holds that this version can't use is left for the file to keep. */
-export function canvasStyle(almagist: unknown): CanvasStyle | undefined {
-  if (!isRecord(almagist) || !isRecord(almagist.style)) return undefined;
-  const { fill, width, dash, corners, opacity, sloppiness, route } = almagist.style;
+export function canvasStyle(astrolabe: unknown): CanvasStyle | undefined {
+  if (!isRecord(astrolabe) || !isRecord(astrolabe.style)) return undefined;
+  const { fill, width, dash, corners, opacity, sloppiness, route } = astrolabe.style;
   const style: CanvasStyle = {
     ...(typeof fill === "string" && fill !== "" ? { fill } : {}),
     ...(finite(width) && width > 0 && width <= CANVAS_MAX_STYLE_WIDTH ? { width } : {}),
@@ -413,27 +413,27 @@ export function canvasStyle(almagist: unknown): CanvasStyle | undefined {
   return Object.keys(style).length === 0 ? undefined : style;
 }
 
-const orderKey = (almagist: unknown) =>
-  isRecord(almagist) && isCanvasOrderKey(almagist.z) ? almagist.z : undefined;
+const orderKey = (astrolabe: unknown) =>
+  isRecord(astrolabe) && isCanvasOrderKey(astrolabe.z) ? astrolabe.z : undefined;
 
-/** What `almagist` holds that was read, or nothing when that's nothing. */
+/** What `astrolabe` holds that was read, or nothing when that's nothing. */
 function kept<A extends Record<string, unknown>>(
-  almagist: A,
-): { almagist?: { [Key in keyof A]?: Exclude<A[Key], undefined> } } {
+  astrolabe: A,
+): { astrolabe?: { [Key in keyof A]?: Exclude<A[Key], undefined> } } {
   const held = Object.fromEntries(
-    Object.entries(almagist).filter(([, value]) => value !== undefined),
+    Object.entries(astrolabe).filter(([, value]) => value !== undefined),
   );
   return Object.keys(held).length === 0
     ? {}
-    : { almagist: held as { [Key in keyof A]?: Exclude<A[Key], undefined> } };
+    : { astrolabe: held as { [Key in keyof A]?: Exclude<A[Key], undefined> } };
 }
 
 const styled = (raw: Record<string, unknown>) =>
-  kept({ style: canvasStyle(raw.almagist), z: orderKey(raw.almagist) });
+  kept({ style: canvasStyle(raw.astrolabe), z: orderKey(raw.astrolabe) });
 
-const shapeOf = (almagist: unknown): CanvasShape | undefined =>
-  isRecord(almagist) && (almagist.shape === "ellipse" || almagist.shape === "diamond")
-    ? almagist.shape
+const shapeOf = (astrolabe: unknown): CanvasShape | undefined =>
+  isRecord(astrolabe) && (astrolabe.shape === "ellipse" || astrolabe.shape === "diamond")
+    ? astrolabe.shape
     : undefined;
 
 const share = (value: unknown): value is number => finite(value) && value >= 0 && value <= 1;
@@ -523,12 +523,12 @@ function canvasNode(raw: Record<string, unknown>, id: string): CanvasNode | unde
   };
   switch (raw.type) {
     case "text": {
-      const shape = shapeOf(raw.almagist);
+      const shape = shapeOf(raw.astrolabe);
       return {
         ...base,
         type: "text",
         text: text(raw.text) ?? "",
-        ...kept({ shape, style: canvasStyle(raw.almagist), z: orderKey(raw.almagist) }),
+        ...kept({ shape, style: canvasStyle(raw.astrolabe), z: orderKey(raw.astrolabe) }),
       };
     }
     case "file": {
@@ -542,16 +542,16 @@ function canvasNode(raw: Record<string, unknown>, id: string): CanvasNode | unde
       };
     }
     case "link": {
-      const almagist = isRecord(raw.almagist) ? raw.almagist : undefined;
+      const astrolabe = isRecord(raw.astrolabe) ? raw.astrolabe : undefined;
       return {
         ...base,
         type: "link",
         url: text(raw.url) ?? "",
         ...kept({
-          caption: text(almagist?.caption),
-          code: codeReference(almagist),
-          style: canvasStyle(almagist),
-          z: orderKey(almagist),
+          caption: text(astrolabe?.caption),
+          code: codeReference(astrolabe),
+          style: canvasStyle(astrolabe),
+          z: orderKey(astrolabe),
         }),
       };
     }
@@ -621,72 +621,15 @@ const drawn = <A>(
     return item === undefined ? [] : [item];
   });
 
-/** The JSON Canvas extension key boards were written under before the product became Almagist. */
-const LEGACY_KEY = "astrolabe";
-
-/** `raw` with its legacy key folded into `almagist`, where either sat; `almagist` wins a clash. */
-function upgradedKey(raw: Record<string, unknown>): Record<string, unknown> {
-  if (!(LEGACY_KEY in raw)) return raw;
-  const { [LEGACY_KEY]: legacy, almagist } = raw;
-  const value =
-    almagist === undefined
-      ? legacy
-      : isRecord(legacy) && isRecord(almagist)
-        ? { ...legacy, ...almagist }
-        : almagist;
-  const at = "almagist" in raw ? "almagist" : LEGACY_KEY;
-  return Object.fromEntries(
-    Object.entries(raw).flatMap(([key, item]): Array<[string, unknown]> =>
-      key === at ? [["almagist", value]] : key === LEGACY_KEY ? [] : [[key, item]],
-    ),
-  );
-}
-
-function upgradedList(list: unknown): unknown {
-  if (!Array.isArray(list)) return list;
-  const next = list.map((item: unknown) => (isRecord(item) ? upgradedKey(item) : item));
-  return next.some((item, position) => item !== list[position]) ? next : list;
-}
-
-/**
- * A file's JSON with what boards wrote under `astrolabe` moved to `almagist`, so older files read
- * and write back under the one key. The same document when there was nothing to move.
- */
-export function canvasUpgraded(document: unknown): unknown {
-  if (!isRecord(document)) return document;
-  const top = upgradedKey(document);
-  const nodes = upgradedList(top.nodes);
-  const edges = upgradedList(top.edges);
-  const extension = top.almagist;
-  const drawings = isRecord(extension) ? upgradedList(extension.drawings) : undefined;
-  if (
-    top === document &&
-    nodes === top.nodes &&
-    edges === top.edges &&
-    (!isRecord(extension) || drawings === extension.drawings)
-  ) {
-    return document;
-  }
-  return {
-    ...top,
-    ...("nodes" in top ? { nodes } : {}),
-    ...("edges" in top ? { edges } : {}),
-    ...(isRecord(extension) && "drawings" in extension
-      ? { almagist: { ...extension, drawings } }
-      : {}),
-  };
-}
-
 /** A file's JSON as drawn: every card with what it needs, whatever the file left out. */
-export function canvasData(file: unknown): CanvasData {
-  const document = canvasUpgraded(file);
+export function canvasData(document: unknown): CanvasData {
   if (!isRecord(document)) return { nodes: [], edges: [] };
   const nodes = drawn(document.nodes, "node", canvasNode);
   // A drawn arrow on a node that's gone draws nothing and can't be picked, so it isn't the board's.
   const ids = new Set(nodes.map((node) => node.id));
   const onBoard = (end: CanvasInkEnd) => !("node" in end) || ids.has(end.node);
   const drawings = (
-    isRecord(document.almagist) ? drawn(document.almagist.drawings, "drawing", canvasInk) : []
+    isRecord(document.astrolabe) ? drawn(document.astrolabe.drawings, "drawing", canvasInk) : []
   ).filter((ink) => ink.type !== "arrow" || (onBoard(ink.from) && onBoard(ink.to)));
   return {
     nodes,
@@ -702,7 +645,7 @@ export const canvasDocument = (data: CanvasData) => {
     edges: data.edges,
     ...(data.drawings === undefined || data.drawings.length === 0
       ? {}
-      : { almagist: { drawings: data.drawings } }),
+      : { astrolabe: { drawings: data.drawings } }),
   };
 };
 
@@ -719,7 +662,7 @@ export type ParsedCanvas =
 export function parseCanvas(source: string): ParsedCanvas {
   if (source.trim() === "") return { ok: true, document: {}, data: { nodes: [], edges: [] } };
   try {
-    const document = canvasUpgraded(JSON.parse(source));
+    const document: unknown = JSON.parse(source);
     return { ok: true, document, data: canvasData(document) };
   } catch (cause) {
     return { ok: false, error: cause instanceof Error ? cause.message : String(cause) };
@@ -749,10 +692,10 @@ function written(value: unknown, depth: number): string {
  */
 export const serializeCanvas = (document: unknown): string => written(document, 0);
 
-/** How looks name a card's, arrow's or drawing's `almagist.style`. */
-export const STYLE_KEY = "almagist.style";
-/** And its order key, `almagist.z`. */
-export const ORDER_KEY = "almagist.z";
+/** How looks name a card's, arrow's or drawing's `astrolabe.style`. */
+export const STYLE_KEY = "astrolabe.style";
+/** And its order key, `astrolabe.z`. */
+export const ORDER_KEY = "astrolabe.z";
 
 /**
  * What a look's keys do to a card or arrow: anything not named here is what it says. An order
@@ -796,16 +739,16 @@ export const CANVAS_DRAWING_LOOKS: ReadonlyArray<CanvasLook> = [
 ];
 
 /**
- * `raw` with `almagist.style` and `almagist.z` as keys of their own, as looks name them, so a
- * style or order that changed reads as that while the rest of `almagist` (a shape, a code card's
+ * `raw` with `astrolabe.style` and `astrolabe.z` as keys of their own, as looks name them, so a
+ * style or order that changed reads as that while the rest of `astrolabe` (a shape, a code card's
  * code) still says.
  */
 export function canvasLookKeys(raw: Record<string, unknown>): Record<string, unknown> {
-  if (!isRecord(raw.almagist) || !("style" in raw.almagist || "z" in raw.almagist)) return raw;
-  const { style, z, ...almagist } = raw.almagist;
+  if (!isRecord(raw.astrolabe) || !("style" in raw.astrolabe || "z" in raw.astrolabe)) return raw;
+  const { style, z, ...astrolabe } = raw.astrolabe;
   return {
     ...raw,
-    almagist: Object.keys(almagist).length === 0 ? undefined : almagist,
+    astrolabe: Object.keys(astrolabe).length === 0 ? undefined : astrolabe,
     [STYLE_KEY]: style,
     [ORDER_KEY]: z,
   };
@@ -816,22 +759,20 @@ export function canvasLookRaw(raw: Record<string, unknown>): Record<string, unkn
   if (!(STYLE_KEY in raw) && !(ORDER_KEY in raw)) return raw;
   const { [STYLE_KEY]: style, [ORDER_KEY]: z, ...rest } = raw;
   if (style === undefined && z === undefined) return rest;
-  const almagist = {
-    ...(isRecord(rest.almagist) ? rest.almagist : {}),
+  const astrolabe = {
+    ...(isRecord(rest.astrolabe) ? rest.astrolabe : {}),
     ...(style === undefined ? {} : { style }),
     ...(z === undefined ? {} : { z }),
   };
-  return { ...rest, almagist };
+  return { ...rest, astrolabe };
 }
 
 /** A file's drawings, the same way `canvasData` reads them. */
-export const canvasDrawingEntries = (file: unknown) => {
-  const document = canvasUpgraded(file);
-  return canvasEntries(
-    isRecord(document) && isRecord(document.almagist) ? document.almagist.drawings : undefined,
+export const canvasDrawingEntries = (document: unknown) =>
+  canvasEntries(
+    isRecord(document) && isRecord(document.astrolabe) ? document.astrolabe.drawings : undefined,
     "drawing",
   );
-};
 
 /** Same JSON, whatever order its keys were written in. */
 const sorted = (_key: string, value: unknown) =>
@@ -893,7 +834,7 @@ const lastPart = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 
 /** A card as a person would name it, for a change list or a merge's preview. */
 export function canvasCardName(card: Readonly<Record<string, unknown>>): string {
-  const code = codeReference(card.almagist);
+  const code = codeReference(card.astrolabe);
   const named =
     card.type === "text"
       ? brief(text(card.text) ?? "")
@@ -987,9 +928,8 @@ function changeOf(
  * and not what draws, so a key or card type this version can't show still counts as a change.
  */
 export function diffCanvas(before: unknown, after: unknown): CanvasDiff {
-  const [upgradedBefore, upgradedAfter] = [canvasUpgraded(before), canvasUpgraded(after)];
-  const was = isRecord(upgradedBefore) ? upgradedBefore : {};
-  const now = isRecord(upgradedAfter) ? upgradedAfter : {};
+  const was = isRecord(before) ? before : {};
+  const now = isRecord(after) ? after : {};
   const cards = [canvasEntries(was.nodes, "node"), canvasEntries(now.nodes, "node")] as const;
   const arrows = [canvasEntries(was.edges, "edge"), canvasEntries(now.edges, "edge")] as const;
   const drawings = [canvasDrawingEntries(was), canvasDrawingEntries(now)] as const;
@@ -1028,19 +968,19 @@ export function diffCanvas(before: unknown, after: unknown): CanvasDiff {
     ];
   };
   const outside = (document: Record<string, unknown>) => {
-    const { drawings: _drawings, ...almagist } = isRecord(document.almagist)
-      ? document.almagist
+    const { drawings: _drawings, ...astrolabe } = isRecord(document.astrolabe)
+      ? document.astrolabe
       : {};
     return {
       ...document,
       nodes: undefined,
       edges: undefined,
-      almagist:
-        isRecord(document.almagist) && Object.keys(almagist).length === 0
+      astrolabe:
+        isRecord(document.astrolabe) && Object.keys(astrolabe).length === 0
           ? undefined
-          : isRecord(document.almagist)
-            ? almagist
-            : document.almagist,
+          : isRecord(document.astrolabe)
+            ? astrolabe
+            : document.astrolabe,
     };
   };
   return {
@@ -1111,18 +1051,18 @@ export function reviewCanvas(before: unknown, after: unknown): CanvasReview {
   const marks = { cards: marked("card"), arrows: marked("arrow"), drawings: marked("drawing") };
   // Beneath the rest: what replaced a removed card stays on top until the removed one is picked.
   const removed = was.nodes.filter((node) => marks.cards[node.id] === "removed");
-  const lowest = canvasStack(now).content.find((layer) => canvasLayerOf(layer).almagist?.z);
+  const lowest = canvasStack(now).content.find((layer) => canvasLayerOf(layer).astrolabe?.z);
   const under = canvasOrderKeysBetween(
     null,
-    lowest === undefined ? null : (canvasLayerOf(lowest).almagist?.z ?? null),
+    lowest === undefined ? null : (canvasLayerOf(lowest).astrolabe?.z ?? null),
     removed.length,
   );
   const nodes = [
     ...removed.map((node, at): CanvasNode => {
       if (node.type === "group") return node;
-      const { z: _z, ...almagist } = node.almagist ?? {};
+      const { z: _z, ...astrolabe } = node.astrolabe ?? {};
       const z = lowest === undefined ? {} : { z: under[at]! };
-      return { ...node, almagist: { ...almagist, ...z } } as CanvasNode;
+      return { ...node, astrolabe: { ...astrolabe, ...z } } as CanvasNode;
     }),
     ...now.nodes,
   ];

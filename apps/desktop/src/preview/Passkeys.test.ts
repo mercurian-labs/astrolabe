@@ -275,7 +275,7 @@ describe("PreviewPasskeys", () => {
         Effect.provide(
           layerFor({
             t3codeWebAuthn: {
-              touchIdKeychainAccessGroup: "ABC1234567.com.mercurian.almagist.webauthn",
+              touchIdKeychainAccessGroup: "ABC1234567.com.mercurian.astrolabe.webauthn",
               browserPasskeys: false,
             },
           }),
@@ -283,7 +283,7 @@ describe("PreviewPasskeys", () => {
       );
       yield* entitled.configure;
       assert.deepStrictEqual(electron.configureWebAuthn.mock.calls, [
-        [{ touchID: { keychainAccessGroup: "ABC1234567.com.mercurian.almagist.webauthn" } }],
+        [{ touchID: { keychainAccessGroup: "ABC1234567.com.mercurian.astrolabe.webauthn" } }],
       ]);
       assert.isFalse(entitled.bridgeEnabled);
       const { guest, handlers } = makeGuest();

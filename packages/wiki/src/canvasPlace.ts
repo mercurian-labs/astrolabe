@@ -559,7 +559,7 @@ function cardNodesAt(
     }
     const lines =
       card.line === undefined ? undefined : ([card.line, card.endLine ?? card.line] as const);
-    const almagist = {
+    const astrolabe = {
       ...(text === undefined ? {} : { caption: text }),
       ...(card.path === undefined
         ? {}
@@ -570,7 +570,7 @@ function cardNodesAt(
         ...base,
         type: "link",
         url: card.url ?? "",
-        ...(Object.keys(almagist).length === 0 ? {} : { almagist }),
+        ...(Object.keys(astrolabe).length === 0 ? {} : { astrolabe }),
       },
     ];
   });
@@ -598,7 +598,7 @@ function edgesAt(
         ...presetColor(arrow.color),
         ...(arrow.route === undefined || arrow.route === "curved"
           ? {}
-          : { almagist: { style: { route: arrow.route } } }),
+          : { astrolabe: { style: { route: arrow.route } } }),
       },
     ];
   });

@@ -286,7 +286,7 @@ export class CanvasCommands {
     document.commit([
       {
         op: "put-card",
-        node: this.styled("shape", { ...textCard(id, rect), ...rect, almagist: { shape } }),
+        node: this.styled("shape", { ...textCard(id, rect), ...rect, astrolabe: { shape } }),
       },
     ]);
     this.#selectOne(id);
@@ -587,7 +587,7 @@ export class CanvasCommands {
       this.#board.edit({ kind: "arrow", id: arrow });
     } else if (only === undefined && drawn?.type === "arrow" && another === undefined) {
       // An elbow keeps its own route: it has no points but its ends to edit.
-      if (drawn.almagist?.style?.route === "elbow")
+      if (drawn.astrolabe?.style?.route === "elbow")
         this.#board.edit({ kind: "drawing", id: drawn.id });
       else this.#board.editPoints(drawn.id);
     } else if (only !== undefined && more === undefined) {

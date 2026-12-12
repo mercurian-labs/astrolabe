@@ -13,13 +13,15 @@ process.env.EXPO_NO_TYPESCRIPT_SETUP = "1";
 const APP_VARIANT = resolveAppVariant(repoEnv.APP_VARIANT);
 
 /**
- * Almagist's Expo (EAS) project; null turns off over-the-air updates. Never upstream's: its update
- * check would get the install's id and last fatal error.
+ * Astrolabe's own Expo (EAS) project. Setting it to null turns off the app's
+ * over-the-air update checks and leaves EAS builds no project to build into.
+ * Never upstream's pingdotgg project: every launch's update check sends it the
+ * install's id and the text of the last fatal error.
  */
 const EAS_PROJECT = {
   owner: "mercurian",
-  projectId: "ac4e92a5-d151-480b-b245-ca243c6cce56",
-  slug: "almagist",
+  projectId: "917c2a7b-7979-4505-ab80-085cb0b4099d",
+  slug: "astrolabe",
 } as {
   readonly owner: string;
   readonly projectId: string;
@@ -34,7 +36,7 @@ const runtimeVersionPolicy =
 const personalTeamBundleIdentifier = repoEnv.T3CODE_IOS_PERSONAL_TEAM_BUNDLE_ID?.trim();
 const IOS_BUNDLE_IDENTIFIER_PATTERN = /^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
 
-// Compiled into the native project. Almagist ships crash reports off (observe.ts), and without an
+// Compiled into the native project. Astrolabe ships crash reports off (observe.ts), and without an
 // endpoint Observe's native side could dispatch to Expo's own ingest; `.invalid` never resolves (RFC 6761).
 const observeEndpointUrl = "https://observe.invalid";
 
@@ -95,24 +97,24 @@ const RELEASE_ASSETS = {
 
 const VARIANT_CONFIG = {
   development: {
-    appName: "Almagist Dev",
-    scheme: "almagist-dev",
-    iosBundleIdentifier: "com.mercurian.almagist.dev",
-    androidPackage: "com.mercurian.almagist.dev",
+    appName: "Astrolabe Dev",
+    scheme: "astrolabe-dev",
+    iosBundleIdentifier: "com.mercurian.astrolabe.dev",
+    androidPackage: "com.mercurian.astrolabe.dev",
     assets: DEVELOPMENT_ASSETS,
   },
   preview: {
-    appName: "Almagist Preview",
-    scheme: "almagist-preview",
-    iosBundleIdentifier: "com.mercurian.almagist.preview",
-    androidPackage: "com.mercurian.almagist.preview",
+    appName: "Astrolabe Preview",
+    scheme: "astrolabe-preview",
+    iosBundleIdentifier: "com.mercurian.astrolabe.preview",
+    androidPackage: "com.mercurian.astrolabe.preview",
     assets: PREVIEW_ASSETS,
   },
   production: {
-    appName: "Almagist",
-    scheme: "almagist",
-    iosBundleIdentifier: "com.mercurian.almagist",
-    androidPackage: "com.mercurian.almagist",
+    appName: "Astrolabe",
+    scheme: "astrolabe",
+    iosBundleIdentifier: "com.mercurian.astrolabe",
+    androidPackage: "com.mercurian.astrolabe",
     assets: RELEASE_ASSETS,
   },
 } as const;
@@ -131,8 +133,8 @@ function resolveAppVariant(value: string | undefined): AppVariant {
 }
 
 const variant = VARIANT_CONFIG[APP_VARIANT];
-// Copied thread links open the app. web.almagist.app/.well-known lists every variant's identifiers.
-const HOSTED_APP_HOST = "web.almagist.app";
+// Copied thread links open the app. app.astrolabe.sh/.well-known lists every variant's identifiers.
+const HOSTED_APP_HOST = "app.astrolabe.sh";
 const iosBundleIdentifier = isIosPersonalTeamBuild
   ? personalTeamBundleIdentifier!
   : variant.iosBundleIdentifier;
@@ -156,7 +158,7 @@ const widgetsPlugin: NonNullable<ExpoConfig["plugins"]>[number] = [
       {
         name: "SubscriptionUsage",
         displayName: "Subscription usage",
-        description: "Subscription quotas from your connected Almagist environments.",
+        description: "Subscription quotas from your connected Astrolabe environments.",
         ios: {
           configuration: {
             title: "Subscription usage",
@@ -208,7 +210,7 @@ const widgetsPlugin: NonNullable<ExpoConfig["plugins"]>[number] = [
       {
         name: "AgentActivity",
         displayName: "Agent Activity",
-        description: "Shows the current state of active Almagist agents.",
+        description: "Shows the current state of active Astrolabe agents.",
         android: null,
         ios: {
           supportedFamilies: ["systemSmall", "systemMedium", "accessoryRectangular"],
@@ -249,7 +251,7 @@ const sharingPlugin: NonNullable<ExpoConfig["plugins"]>[number] = [
 
 const config: ExpoConfig = {
   name: variant.appName,
-  slug: EAS_PROJECT?.slug ?? "almagist",
+  slug: EAS_PROJECT?.slug ?? "astrolabe",
   platforms: ["ios", "android"],
   scheme: variant.scheme,
   version: repoEnv.T3CODE_MOBILE_VERSION ?? "2.4.0",
@@ -287,10 +289,10 @@ const config: ExpoConfig = {
         NSAllowsArbitraryLoads: true,
       },
       NSLocalNetworkUsageDescription:
-        "Allow Almagist to connect to Almagist servers on your local network or tailnet.",
+        "Allow Astrolabe to connect to Astrolabe servers on your local network or tailnet.",
       // Built with the iOS 27 SDK, only view controllers can hide or style the status bar.
       UIViewControllerBasedStatusBarAppearance: true,
-      NSPhotoLibraryAddUsageDescription: "Allow Almagist to save images to your photo library.",
+      NSPhotoLibraryAddUsageDescription: "Allow Astrolabe to save images to your photo library.",
       // System picture in picture needs background audio to start and survive outside the app.
       UIBackgroundModes: ["audio"],
       ITSAppUsesNonExemptEncryption: false,
@@ -399,7 +401,7 @@ const config: ExpoConfig = {
     [
       "expo-audio",
       {
-        microphonePermission: "Allow Almagist to use your microphone for voice input.",
+        microphonePermission: "Allow Astrolabe to use your microphone for voice input.",
         recordAudioAndroid: true,
         enableBackgroundPlayback: false,
         enableBackgroundRecording: false,
@@ -408,7 +410,7 @@ const config: ExpoConfig = {
     [
       "expo-camera",
       {
-        cameraPermission: "Allow Almagist to access your camera so you can scan pairing QR codes.",
+        cameraPermission: "Allow Astrolabe to access your camera so you can scan pairing QR codes.",
         microphonePermission: false,
         barcodeScannerEnabled: true,
         recordAudioAndroid: false,
@@ -419,7 +421,7 @@ const config: ExpoConfig = {
       {
         photosPermission: false,
         // `false` makes this plugin add RECORD_AUDIO to blockedPermissions, breaking Android dictation.
-        microphonePermission: "Allow Almagist to use your microphone for voice input.",
+        microphonePermission: "Allow Astrolabe to use your microphone for voice input.",
       },
     ],
     [
@@ -484,7 +486,7 @@ const config: ExpoConfig = {
     relay: {
       url: repoEnv.T3CODE_RELAY_URL ?? null,
     },
-    // Almagist accounts (web.almagist.app); see src/features/cloud/account.ts.
+    // Astrolabe accounts (app.astrolabe.sh); see src/features/cloud/account.ts.
     auth: {
       url: repoEnv.T3CODE_AUTH_URL ?? null,
     },
