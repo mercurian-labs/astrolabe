@@ -92,7 +92,7 @@ export function BranchNamingSettings() {
           settingKeys={["branchNamePrefix"]}
           title={gt("Branch prefix")}
           description={gt(
-            "For example, almagist or almagist/ produces almagist/add-search. Leave empty for no prefix.",
+            "For example, astrolabe or astrolabe/ produces astrolabe/add-search. Leave empty for no prefix.",
           )}
           resetAction={
             prefixMixed ||

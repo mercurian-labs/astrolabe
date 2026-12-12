@@ -529,7 +529,7 @@ function armAgentAwarenessLiveActivityForLocalWorkNow(input: {
       {
         text: agentActivityText(1, m),
         // oxlint-disable-next-line t3code/no-untranslated-copy -- the product name
-        title: "Almagist",
+        title: "Astrolabe",
         subtitle: m(msg("Agent work in progress")),
         activeCount: 1,
         updatedAt: nowIso,

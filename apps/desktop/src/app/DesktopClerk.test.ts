@@ -100,25 +100,25 @@ describe("DesktopClerk", () => {
       name: "packaged macOS",
       isDevelopment: false,
       platform: "darwin" as const,
-      userData: "/tmp/app-data/almagist",
+      userData: "/tmp/app-data/astrolabe",
     },
     {
       name: "packaged Linux",
       isDevelopment: false,
       platform: "linux" as const,
-      userData: "/tmp/app-data/almagist",
+      userData: "/tmp/app-data/astrolabe",
     },
     {
       name: "packaged Windows",
       isDevelopment: false,
       platform: "win32" as const,
-      userData: "/tmp/app-data/almagist",
+      userData: "/tmp/app-data/astrolabe",
     },
     {
       name: "development",
       isDevelopment: true,
       platform: "win32" as const,
-      userData: "/tmp/app-data/almagist-dev",
+      userData: "/tmp/app-data/astrolabe-dev",
     },
   ])(
     "takes the lock before startup can yield to the event loop ($name)",
@@ -138,7 +138,7 @@ describe("DesktopClerk", () => {
         "requestSingleInstanceLock",
         "on:second-instance",
         "on:open-url",
-        `setAsDefaultProtocolClient:${isDevelopment ? "almagist-dev" : "almagist"}`,
+        `setAsDefaultProtocolClient:${isDevelopment ? "astrolabe-dev" : "astrolabe"}`,
       ]);
     },
   );
@@ -183,10 +183,10 @@ describe("DesktopClerk", () => {
   it.effect("delivers each queued startup link once, before later links", () => {
     const listeners = new Map<string, (...args: unknown[]) => void>();
     const received: string[] = [];
-    const first = "almagist://new?prompt=first";
-    const second = "almagist://threads/env-1/thread-1";
-    const later = "almagist://new?prompt=later";
-    const launchPair = "almagist://pair?pairingUrl=https%3A%2F%2Fvps.example.com%2F%23token%3Dabc";
+    const first = "astrolabe://new?prompt=first";
+    const second = "astrolabe://threads/env-1/thread-1";
+    const later = "astrolabe://new?prompt=later";
+    const launchPair = "astrolabe://pair?pairingUrl=https%3A%2F%2Fvps.example.com%2F%23token%3Dabc";
     const delivered = Promise.withResolvers<void>();
     const electronApp = {
       on: (name: string, listener: (...args: unknown[]) => void) =>
@@ -248,7 +248,7 @@ describe("DesktopClerk", () => {
 
         assert.isTrue(Exit.hasInterrupts(exit));
         assert.deepEqual(events, [
-          "setPath:userData:/tmp/app-data/almagist",
+          "setPath:userData:/tmp/app-data/astrolabe",
           "requestSingleInstanceLock",
           "quit",
         ]);
@@ -277,19 +277,19 @@ it.effect(
       const clerk = yield* DesktopClerk.DesktopClerk;
       yield* clerk.configure;
       const event = { preventDefault: vi.fn() };
-      listeners.get("open-url")!(event, "almagist-dev://app/auth/callback?code=clerk-code");
-      listeners.get("open-url")!(event, "almagist://app/welcome");
+      listeners.get("open-url")!(event, "astrolabe-dev://app/auth/callback?code=clerk-code");
+      listeners.get("open-url")!(event, "astrolabe://app/welcome");
       assert.equal(loadURL.mock.calls.length, 0);
       assert.equal(event.preventDefault.mock.calls.length, 0);
       listeners.get("second-instance")!({}, [
         "t3",
-        "almagist-dev://app/settings/providers?instanceId=work&code=never-forward",
+        "astrolabe-dev://app/settings/providers?instanceId=work&code=never-forward",
       ]);
       yield* Effect.promise(() => revealed.promise);
       assert.deepEqual(loadURL.mock.calls, [
-        ["almagist-dev://app/settings/providers?instanceId=work"],
+        ["astrolabe-dev://app/settings/providers?instanceId=work"],
       ]);
-      listeners.get("open-url")!(event, "almagist-dev://app/welcome#agents:machine-id");
+      listeners.get("open-url")!(event, "astrolabe-dev://app/welcome#agents:machine-id");
       assert.equal(event.preventDefault.mock.calls.length, 1);
     }).pipe(
       Effect.scoped,
@@ -324,7 +324,7 @@ it.effect.each(["startup", "open-url", "early-second-instance"] as const)(
       }).toString();
       const request = {
         authorizationUrl: authorize.toString(),
-        returnUrl: "https://web.almagist.app/welcome#agents:remote-one",
+        returnUrl: "https://app.astrolabe.sh/welcome#agents:remote-one",
         environmentId: EnvironmentId.make("remote-one"),
         instanceId: ProviderInstanceId.make("work"),
         flowId: "flow-one",
@@ -396,7 +396,7 @@ it.effect("hands web and app links to the renderer and leaves other links alone"
         }),
     } as unknown as ElectronApp.ElectronApp["Service"];
     const received: Array<string> = [];
-    const pairLink = "almagist://pair?pairingUrl=https%3A%2F%2Fvps.example.com%2F%23token%3Dabc";
+    const pairLink = "astrolabe://pair?pairingUrl=https%3A%2F%2Fvps.example.com%2F%23token%3Dabc";
     yield* Effect.gen(function* () {
       const clerk = yield* DesktopClerk.DesktopClerk;
       yield* clerk.configure;
@@ -407,18 +407,18 @@ it.effect("hands web and app links to the renderer and leaves other links alone"
       };
       assert.strictEqual(open("https://example.com/page"), 1);
       assert.strictEqual(open("http://localhost:3000/"), 1);
-      assert.strictEqual(open("almagist://new?prompt=hi"), 1);
-      assert.strictEqual(open("almagist://threads/env-1/thread-1"), 1);
+      assert.strictEqual(open("astrolabe://new?prompt=hi"), 1);
+      assert.strictEqual(open("astrolabe://threads/env-1/thread-1"), 1);
       assert.strictEqual(open(pairLink), 1);
-      assert.strictEqual(open("almagist://pair"), 0);
+      assert.strictEqual(open("astrolabe://pair"), 0);
       assert.strictEqual(open("mailto:hello@example.com"), 0);
-      assert.strictEqual(open("almagist://somewhere-else"), 0);
+      assert.strictEqual(open("astrolabe://somewhere-else"), 0);
       yield* Effect.yieldNow;
       assert.deepStrictEqual(received, [
         "https://example.com/page",
         "http://localhost:3000/",
-        "almagist://new?prompt=hi",
-        "almagist://threads/env-1/thread-1",
+        "astrolabe://new?prompt=hi",
+        "astrolabe://threads/env-1/thread-1",
         pairLink,
       ]);
     }).pipe(

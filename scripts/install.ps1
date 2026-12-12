@@ -1,48 +1,47 @@
-# Installs the Almagist CLI from a GitHub Release archive on Windows. Needs
+# Installs the T3 Code CLI from a GitHub Release archive on Windows. Needs
 # only PowerShell 5.1+; no Node, npm, or compiler.
 #
 #   powershell -File install.ps1
 #
 # Environment:
-#   ALMAGIST_CHANNEL           release train to follow: stable, nightly, or preview
+#   ASTROLABE_CHANNEL           release train to follow: stable, nightly, or preview
 #                               (default: stable; preview is a maintainers' test train)
-#   ALMAGIST_VERSION           exact version to install (overrides ALMAGIST_CHANNEL)
-#   ALMAGIST_HOME              Almagist home directory (default: ~\.almagist)
-#   ALMAGIST_INSTALL_BIN_DIR   where almagist.exe is linked (default: ~\.local\bin)
-#   ALMAGIST_RELEASE_BASE_URL  mirror for releases/download (default: GitHub)
+#   ASTROLABE_VERSION           exact version to install (overrides ASTROLABE_CHANNEL)
+#   ASTROLABE_HOME              Astrolabe home directory (default: ~\.astrolabe)
+#   ASTROLABE_INSTALL_BIN_DIR   where astrolabe.exe is linked (default: ~\.local\bin)
+#   ASTROLABE_RELEASE_BASE_URL  mirror for releases/download (default: GitHub)
 #
-# The archive is unpacked into $ALMAGIST_HOME\runtime\versions\<version>, the
-# same layout `almagist service install` uses, so the service reuses this download.
+# The archive is unpacked into $ASTROLABE_HOME\runtime\versions\<version>, the
+# same layout `astrolabe service install` uses, so the service reuses this download.
 $ErrorActionPreference = "Stop"
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
-# The rest of the script keeps upstream's T3CODE_* names. A home inherited from T3 Code or
-# Astrolabe is ignored.
+# The rest of the script keeps upstream's T3CODE_* names. A home inherited from T3 Code is ignored.
 foreach ($name in "CHANNEL", "VERSION", "INSTALL_BIN_DIR", "RELEASE_BASE_URL") {
-  $value = [Environment]::GetEnvironmentVariable("ALMAGIST_$name")
+  $value = [Environment]::GetEnvironmentVariable("ASTROLABE_$name")
   if ($value) { Set-Item "env:T3CODE_$name" $value }
 }
-$env:T3CODE_HOME = $env:ALMAGIST_HOME
+$env:T3CODE_HOME = $env:ASTROLABE_HOME
 
-# Almagist's release repository: the same value as CLI_RELEASE_REPOSITORY in
+# Astrolabe's release repository: the same value as CLI_RELEASE_REPOSITORY in
 # packages/shared/src/cliRelease.ts. Empty turns downloads off.
-$repo = "mercurian-labs/almagist"
+$repo = "mercurian-labs/astrolabe"
 $baseUrl = if ($env:T3CODE_RELEASE_BASE_URL) { $env:T3CODE_RELEASE_BASE_URL.TrimEnd("/") } elseif ($repo) { "https://github.com/$repo/releases/download" } else { "" }
-$t3Home = if ($env:T3CODE_HOME) { $env:T3CODE_HOME } else { Join-Path $HOME ".almagist" }
+$t3Home = if ($env:T3CODE_HOME) { $env:T3CODE_HOME } else { Join-Path $HOME ".astrolabe" }
 $binDir = if ($env:T3CODE_INSTALL_BIN_DIR) { $env:T3CODE_INSTALL_BIN_DIR } else { Join-Path $HOME ".local\bin" }
 # Absolute, so PATH never gets a folder that changes with the working directory.
 $binDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($binDir)
 
 function Fail([string] $message) {
-  Write-Error "almagist install: $message"
+  Write-Error "astrolabe install: $message"
   exit 1
 }
 if (-not $baseUrl) {
-  Fail "Almagist publishes no CLI releases yet. Set ALMAGIST_RELEASE_BASE_URL to a mirror of the release archives."
+  Fail "Astrolabe publishes no CLI releases yet. Set ASTROLABE_RELEASE_BASE_URL to a mirror of the release archives."
 }
 # Releases ship macOS and Linux only for now. Drop this when the Windows jobs return to release.yml.
 if (-not $env:T3CODE_RELEASE_BASE_URL) {
-  Fail "Almagist for Windows is coming soon. macOS and Linux builds are at https://almagist.app/download"
+  Fail "Astrolabe for Windows is coming soon. macOS and Linux builds are at https://astrolabe.sh/download"
 }
 
 $terminal = -not [Console]::IsErrorRedirected -and $env:TERM -ne "dumb"
@@ -146,7 +145,7 @@ if ($interactive) {
   [Console]::Error.WriteLine()
   for ($i = 0; $i -lt $mark.Length; $i++) {
     $row = $mark[$i].Replace('#', [char]0x2588).Replace('^', [char]0x2580).Replace('_', [char]0x2584)
-    $label = if ($i -eq 1) { "     ${bold}Almagist$reset" } elseif ($i -eq 2) { "     ${muted}CLI installer$reset" } else { "" }
+    $label = if ($i -eq 1) { "     ${bold}Astrolabe$reset" } elseif ($i -eq 2) { "     ${muted}CLI installer$reset" } else { "" }
     [Console]::Error.WriteLine("  $bold$row$reset$label")
   }
   [Console]::Error.WriteLine()
@@ -168,27 +167,27 @@ if (-not $version) {
     "stable" { '^v\d+\.\d+\.\d+$' }
     "nightly" { '^v\d+\.\d+\.\d+-nightly\.\d+\.\d+$' }
     "preview" { '^v\d+\.\d+\.\d+-preview\.\d+\.\d+$' }
-    default { Fail "ALMAGIST_CHANNEL must be stable, nightly, or preview" }
+    default { Fail "ASTROLABE_CHANNEL must be stable, nightly, or preview" }
   }
-  if (-not $repo) { Fail "there is no release list to search; set ALMAGIST_VERSION" }
+  if (-not $repo) { Fail "there is no release list to search; set ASTROLABE_VERSION" }
   if ($channel -eq "stable") {
     # release.yml marks only plain stable releases latest. This is a github.com
     # page, so it is not cut off by a page of newer nightlies or the API quota.
-    $release = Invoke-Retrying { Invoke-RestMethod -Uri "https://github.com/$repo/releases/latest" -Headers @{ "User-Agent" = "almagist-install"; "Accept" = "application/json" } }
+    $release = Invoke-Retrying { Invoke-RestMethod -Uri "https://github.com/$repo/releases/latest" -Headers @{ "User-Agent" = "astrolabe-install"; "Accept" = "application/json" } }
     $tag = ($release | Where-Object { $_.tag_name -match $tagPattern }).tag_name
   } else {
     $tag = $null
     for ($page = 1; -not $tag -and $page -le 10; $page++) {
-      $releases = Invoke-Retrying { Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases?per_page=100&page=$page" -Headers @{ "User-Agent" = "almagist-install" } }
+      $releases = Invoke-Retrying { Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases?per_page=100&page=$page" -Headers @{ "User-Agent" = "astrolabe-install" } }
       $tag = ($releases | Where-Object { -not $_.draft -and $_.tag_name -match $tagPattern } | Select-Object -First 1).tag_name
       if (-not $releases) { break }
     }
   }
-  if (-not $tag) { Fail "could not find a $channel release; set ALMAGIST_VERSION" }
+  if (-not $tag) { Fail "could not find a $channel release; set ASTROLABE_VERSION" }
   $version = $tag.Substring(1)
 }
 if ($version -match '-preview\.') {
-  Write-Warning "almagist $version is a preview build. Preview builds are cut by maintainers from unreleased branches to exercise the release pipeline. They can be broken, receive no fixes, and are never offered as updates. Set ALMAGIST_CHANNEL=stable (the default) for a supported build."
+  Write-Warning "astrolabe $version is a preview build. Preview builds are cut by maintainers from unreleased branches to exercise the release pipeline. They can be broken, receive no fixes, and are never offered as updates. Set ASTROLABE_CHANNEL=stable (the default) for a supported build."
   if ($channel -ne "preview" -and -not $env:T3CODE_VERSION) {
     Fail "refusing a preview build that was not explicitly requested"
   }
@@ -208,14 +207,14 @@ if ((Test-Path $marker) -and ((Get-Content $marker -Raw).Trim() -eq $version)) {
   New-Item -ItemType Directory -Path $staging | Out-Null
   try {
     if ($interactive) { [Console]::Error.Write("`r$esc[2K") }
-    [Console]::Error.WriteLine("  ${muted}Installing$reset Almagist $bold$version$reset`n")
+    [Console]::Error.WriteLine("  ${muted}Installing$reset Astrolabe $bold$version$reset`n")
     Step "Downloading..."
     try {
       Fetch "$baseUrl/v$version/SHA256SUMS" (Join-Path $staging "SHA256SUMS")
     } catch {
       $status = $_.Exception.Response.StatusCode.value__
       if ($status -eq 404) {
-        Fail "almagist $version has no release archive for win32-$arch; releases before the self-contained CLI can only be installed with 'npm install -g almagist@$version'"
+        Fail "astrolabe $version has no release archive for win32-$arch; releases before the self-contained CLI can only be installed with 'npm install -g @mercurian/astrolabe@$version'"
       }
       throw
     }
@@ -229,7 +228,7 @@ if ((Test-Path $marker) -and ((Get-Content $marker -Raw).Trim() -eq $version)) {
     $actual = (Get-FileHash -Algorithm SHA256 (Join-Path $staging $archive)).Hash.ToLowerInvariant()
     if ($actual -ne $expected) { Fail "checksum mismatch for $archive" }
 
-    Step "Extracting Almagist..."
+    Step "Extracting Astrolabe..."
     # The archive module reads the global preference, not the caller's local scope.
     $savedProgress = $global:ProgressPreference
     try {
@@ -239,7 +238,7 @@ if ((Test-Path $marker) -and ((Get-Content $marker -Raw).Trim() -eq $version)) {
     Get-ChildItem (Join-Path $staging $stem) | Move-Item -Destination $staging
     Remove-Item (Join-Path $staging $stem), (Join-Path $staging $archive), (Join-Path $staging "SHA256SUMS") -Recurse -Force
 
-    & (Join-Path $staging "almagist.exe") --version | Out-Null
+    & (Join-Path $staging "astrolabe.exe") --version | Out-Null
     if ($LASTEXITCODE -ne 0) { Fail "the downloaded executable does not run" }
     Set-Content -Path (Join-Path $staging ".install-complete") -Value $version -NoNewline
 
@@ -251,37 +250,29 @@ if ((Test-Path $marker) -and ((Get-Content $marker -Raw).Trim() -eq $version)) {
   }
 }
 
-Step "Setting up the almagist command..."
+Step "Setting up the astrolabe command..."
 New-Item -ItemType Directory -Force -Path $binDir | Out-Null
-$shim = Join-Path $binDir "almagist.cmd"
-# Replace only a shim that runs a version in this home; never the desktop app's or another almagist.
+$shim = Join-Path $binDir "astrolabe.cmd"
+# Replace only a shim that runs a version in this home; never the desktop app's or another astrolabe.
 if (Test-Path -LiteralPath $shim) {
   $existingTarget = ""
   # The shim is UTF-8 without a BOM; Windows PowerShell 5.1 reads files as ANSI by default.
-  # Only a shim exactly as written here counts; a user's wrapper that also runs almagist.exe does not.
+  # Only a shim exactly as written here counts; a user's wrapper that also runs astrolabe.exe does not.
   $existing = [System.IO.File]::ReadAllText($shim, [System.Text.Encoding]::UTF8)
   if ($existing -match '^@echo off\r?\n"([^"]+)" %\*\s*$') { $existingTarget = $Matches[1] }
   # Full paths, so a target like versions\..\other cannot pass as ours.
   $ownedPrefix = [System.IO.Path]::GetFullPath($versionsDir).TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar
   if ($existingTarget) { $existingTarget = [System.IO.Path]::GetFullPath($existingTarget) }
-  # Exactly <version>\almagist.exe, never another program inside a version.
+  # Exactly <version>\astrolabe.exe, never another program inside a version.
   $owned = $existingTarget.StartsWith($ownedPrefix, [System.StringComparison]::OrdinalIgnoreCase) -and
-    ($existingTarget.Substring($ownedPrefix.Length) -match '^[^\\/]+\\almagist\.exe$')
+    ($existingTarget.Substring($ownedPrefix.Length) -match '^[^\\/]+\\astrolabe\.exe$')
   if (-not $owned) {
-    Fail "another almagist is already at $shim. Remove it and run this again, or run $(Join-Path $targetDir 'almagist.exe') directly."
+    Fail "another astrolabe is already at $shim. Remove it and run this again, or run $(Join-Path $targetDir 'astrolabe.exe') directly."
   }
 }
 # UTF-8 without a BOM: cmd.exe reads the shim as-is, and ASCII would corrupt
 # non-ASCII characters in the user's home path.
-[System.IO.File]::WriteAllText($shim, "@echo off`r`n`"$(Join-Path $targetDir 'almagist.exe')`" %*", (New-Object System.Text.UTF8Encoding $false))
-# `gist` is a short alias that runs the almagist shim beside it. Never replace someone else's gist.
-$gistShim = Join-Path $binDir "gist.cmd"
-$gistContent = "@echo off`r`n`"%~dp0almagist.cmd`" %*"
-if (-not (Test-Path -LiteralPath $gistShim)) {
-  [System.IO.File]::WriteAllText($gistShim, $gistContent, (New-Object System.Text.UTF8Encoding $false))
-} elseif ([System.IO.File]::ReadAllText($gistShim, [System.Text.Encoding]::UTF8) -ne $gistContent) {
-  Write-Warning "$gistShim is someone else's, so the gist alias was not added."
-}
+[System.IO.File]::WriteAllText($shim, "@echo off`r`n`"$(Join-Path $targetDir 'astrolabe.exe')`" %*", (New-Object System.Text.UTF8Encoding $false))
 # Pruning keeps what this shim points at; a background service cannot see $binDir otherwise.
 $launchers = Join-Path $t3Home "runtime\launchers"
 $shimPath = (Resolve-Path -LiteralPath $shim).Path
@@ -289,23 +280,23 @@ if (-not ((Test-Path $launchers) -and ((Get-Content $launchers) -contains $shimP
   [System.IO.File]::AppendAllText($launchers, "$shimPath`r`n", (New-Object System.Text.UTF8Encoding $false))
 }
 if ($interactive) { [Console]::Error.Write("`r$esc[2K") }
-[Console]::Error.WriteLine("  ${green}Installed Almagist $version$reset`n")
+[Console]::Error.WriteLine("  ${green}Installed Astrolabe $version$reset`n")
 if ($binDir.Contains(";")) {
   # PATH would split the folder at the `;`, so name the command in full instead.
   Write-Host "  Run ${bold}& '$($shim.Replace("'", "''"))'$reset to get started.`n"
 } else {
   # Either side may end in a separator. Trim only here: a drive root keeps its `\` for Join-Path.
   $added = ($env:PATH -split ";" | ForEach-Object { $_.TrimEnd('\', '/') }) -notcontains $binDir.TrimEnd('\', '/')
-  # `irm | iex` runs in the user's own session, so almagist works in this window right away.
-  # Last, so it never shadows another almagist.
+  # `irm | iex` runs in the user's own session, so astrolabe works in this window right away.
+  # Last, so it never shadows another astrolabe.
   if ($added) { $env:Path = "$env:Path;$binDir" }
-  # An almagist earlier on PATH runs instead, so name this one in full.
-  $first = Get-Command almagist -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+  # An astrolabe earlier on PATH runs instead, so name this one in full.
+  $first = Get-Command astrolabe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
   if ($first -and [System.IO.Path]::GetFullPath($first.Source) -ne [System.IO.Path]::GetFullPath($shimPath)) {
-    Write-Host "  Another almagist at $($first.Source) runs first, so run ${bold}& '$($shim.Replace("'", "''"))'$reset to use this one.`n"
+    Write-Host "  Another astrolabe at $($first.Source) runs first, so run ${bold}& '$($shim.Replace("'", "''"))'$reset to use this one.`n"
   } elseif ($added) {
-    Write-Host "  Run ${bold}almagist$reset to get started. For new windows, add $binDir to your PATH.`n"
+    Write-Host "  Run ${bold}astrolabe$reset to get started. For new windows, add $binDir to your PATH.`n"
   } else {
-    Write-Host "  Run ${bold}almagist$reset to use Almagist here, or ${bold}almagist up$reset to use it from your other devices.`n"
+    Write-Host "  Run ${bold}astrolabe$reset to use Astrolabe here, or ${bold}astrolabe up$reset to use it from your other devices.`n"
   }
 }

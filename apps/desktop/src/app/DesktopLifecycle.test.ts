@@ -264,8 +264,8 @@ describe("DesktopLifecycle", () => {
         Effect.provideService(HostProcess.Arguments, [
           "/opt/T3 Code/t3code",
           "--no-sandbox",
-          "ALMAGIST://pair?token=spent",
-          "almagist://new?prompt=hello",
+          "ASTROLABE://pair?token=spent",
+          "astrolabe://new?prompt=hello",
         ]),
       );
 

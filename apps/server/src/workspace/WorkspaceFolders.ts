@@ -14,7 +14,8 @@ import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
 import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { fromLenientJson } from "@t3tools/shared/schemaJson";
-import { parseT3ProjectFile, readT3ProjectFileText } from "@t3tools/shared/t3ProjectFile";
+import { T3_PROJECT_FILE_NAME } from "@t3tools/contracts";
+import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -321,15 +322,15 @@ const scanFolders = Effect.fn("WorkspaceFolders.scan")(function* (
 export const discoverFolders = Effect.fn("WorkspaceFolders.discover")(function* (
   workspaceRoot: string,
 ): Effect.fn.Return<ReadonlyArray<ProjectTrackedFolder>, never, FileSystem.FileSystem | Path.Path> {
+  const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const { realPath, ownsHistory } = yield* folderProbes;
   const root = path.resolve(expandHomePath(workspaceRoot.trim(), yield* HostProcess.HomeDirectory));
   const ignored = (
     parseT3ProjectFile(
-      yield* readT3ProjectFileText(root).pipe(
-        Effect.map(Option.match({ onNone: () => "", onSome: (file) => file.contents })),
-        Effect.orElseSucceed(() => ""),
-      ),
+      yield* fileSystem
+        .readFileString(path.join(root, T3_PROJECT_FILE_NAME))
+        .pipe(Effect.orElseSucceed(() => "")),
     )?.ignoreRepositories ?? []
   ).map((entry) => path.resolve(root, entry));
   // Everything the scan could find would be dropped, so skip the walk.

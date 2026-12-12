@@ -6,7 +6,7 @@ and the focus bar. The product's name reads Astrolabe everywhere a person sees i
 including server and provider messages, and the hosted relay service is called
 **Remote access**. The rules for what is renamed and what keeps upstream's
 spelling live in
-[docs/operations/almagist-identity.md](../../../../docs/operations/almagist-identity.md).
+[docs/operations/astrolabe-identity.md](../../../../docs/operations/astrolabe-identity.md).
 
 ## Sub-features
 
@@ -27,13 +27,13 @@ spelling live in
 - The page title reads "Astrolabe (Beta)" while booting and "Astrolabe (Dev)" once loaded in dev
   (a server version can set another stage label). A Nightly hosted build reads "Astrolabe
   (Nightly)", and Latest drops the label (`branding.ts`, `branding.logic.ts`). Brand marks and the
-  wordmark appear on the boot screen and the welcome wizard, and the monogram heads the icon rail.
+  wordmark appear on the boot screen and the welcome wizard.
   The monogram also replaces T3's glyph in the chat timeline: on the plain "Created thread" row
   (`components/chat/V2LifecycleRow.tsx`) and as the `t3-code` work-log icon for thread-create
   tools and system notifications (`WorkEntryIcon` in `components/chat/TimelineToolActivityIcon.tsx`).
 - **Visible names**: client, server and provider text says Astrolabe, and the
   relay service is Remote access. The allowed exceptions (the "T3 Code" theme card and a few
-  more) are listed in `docs/operations/almagist-identity.md`; judge grep hits against that
+  more) are listed in `docs/operations/astrolabe-identity.md`; judge grep hits against that
   list, not this one. Upstream's app-store links are hidden, not kept (`branding.ts` sets
   them to null). What users add and run threads in is a **project** everywhere; "repository"
   means the git repository only.
@@ -51,7 +51,7 @@ Mercurian, then T3 Code, and leave out Iris. Focus bar color: Appearance →
 **Create theme** (or a card's **Duplicate**) opens the theme editor → turn on
 **Advanced** if it is off → Brand & content → **Focus bar**.
 
-Branding: the Almagist wordmark on the boot screen and the welcome wizard. The app's chrome
+Branding: the Astrolabe wordmark on the boot screen and the welcome wizard. The app's chrome
 shows no mark: the sidebar's title-bar row holds buttons instead (sidebar-header.md), and the
 icon rail holds none.
 

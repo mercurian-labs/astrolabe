@@ -62,14 +62,14 @@ export function keptCanvasSource(
           ...color(node.color),
         };
       case "link": {
-        const { code, caption } = node.almagist ?? {};
+        const { code, caption } = node.astrolabe ?? {};
         const captioned = caption === undefined ? {} : { caption };
         if (code === undefined) {
           return {
             ...place(node),
             type: "link",
             url: node.url,
-            ...(caption === undefined ? {} : { almagist: captioned }),
+            ...(caption === undefined ? {} : { astrolabe: captioned }),
             ...color(node.color),
           };
         }
@@ -88,7 +88,7 @@ export function keptCanvasSource(
           type: "link",
           url: pinned.url,
           ...color(node.color),
-          almagist: {
+          astrolabe: {
             repository: pinned.repository,
             commit: pinned.commit,
             path: pinned.path,

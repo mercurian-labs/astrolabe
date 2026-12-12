@@ -99,7 +99,7 @@ function ConfiguredWorkspacesRouteScreen() {
         <SettingsRow
           icon="person.badge.plus"
           label="Sign in to work with your team"
-          value="Workspaces and teams need an Almagist account."
+          value="Workspaces and teams need an Astrolabe account."
           onPress={startCloudSignIn}
         />
       </SettingsSection>,

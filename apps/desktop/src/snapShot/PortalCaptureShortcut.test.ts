@@ -115,7 +115,7 @@ function start(bus = new FakeBus(), shortcut = chord, managedByHyprland = false)
   const capture = vi.fn();
   const changed = vi.fn();
   const client = new PortalCaptureShortcut(
-    "com.mercurian.Almagist",
+    "com.mercurian.Astrolabe",
     shortcut,
     capture,
     changed,

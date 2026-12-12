@@ -157,12 +157,12 @@ function makeLatestRun(overrides?: {
 
 describe("sidebarRowProjectName", () => {
   const identity = {
-    canonicalKey: "github.com/mercurian-labs/almagist",
+    canonicalKey: "github.com/mercurian-labs/astrolabe",
     locator: { source: "git-remote", remoteName: "origin", remoteUrl: "git@github.com:x/y.git" },
-    displayName: "mercurian-labs/almagist",
+    displayName: "mercurian-labs/astrolabe",
   } as const;
   it.each([
-    ["mercurian-labs/almagist", identity, "almagist"],
+    ["mercurian-labs/astrolabe", identity, "astrolabe"],
     ["client/web app", identity, "client/web app"],
     ["My project", null, "My project"],
   ])(

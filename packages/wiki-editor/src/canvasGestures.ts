@@ -1662,7 +1662,7 @@ export class CanvasGestures {
             ...(ink.toEnd === undefined ? {} : { toEnd: ink.toEnd }),
             ...(ink.color === undefined ? {} : { color: ink.color }),
             ...(ink.label === undefined ? {} : { label: ink.label }),
-            ...(ink.almagist === undefined ? {} : { almagist: ink.almagist }),
+            ...(ink.astrolabe === undefined ? {} : { astrolabe: ink.astrolabe }),
           },
         },
       ]);
@@ -1810,7 +1810,7 @@ export class CanvasGestures {
       if (!double || !editable || ink?.type !== "arrow") return;
       // Its points, as Excalidraw's line editor; its label from the label, an elbow, or the points.
       const onLabel = target.closest("[data-drawing-label]") !== null;
-      const elbow = ink.almagist?.style?.route === "elbow";
+      const elbow = ink.astrolabe?.style?.route === "elbow";
       if (onLabel || elbow || editing?.id === drawing) host.editInkLabel(drawing);
       else host.editPoints(drawing);
       return;

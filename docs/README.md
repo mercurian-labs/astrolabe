@@ -1,12 +1,12 @@
 # T3 Code docs
 
-## Using Almagist
+## Using Astrolabe
 
-New to Almagist? Start with the **[User Guide & Index](./user/README.md)** for how Almagist works, prerequisites, expectations, and the complete directory of feature guides.
+New to Astrolabe? Start with the **[User Guide & Index](./user/README.md)** for how Astrolabe works, prerequisites, expectations, and the complete directory of feature guides.
 
 ### Essentials
 
-- [Install Almagist](./user/install.md) · [Welcome page](./user/welcome-page.md)
+- [Install Astrolabe](./user/install.md) · [Welcome page](./user/welcome-page.md)
 - [Working with threads](./user/thread-sidebar.md) · [Messages and context](./user/composer.md) · [Permission modes](./user/permission-modes.md)
 - [Diffs and workspace files](./user/diffs.md) · [Source control](./user/source-control.md) · [Subagents and delegation](./user/subagents.md)
 - [Projects](./user/projects.md) · [Project docs](./user/project-docs.md) · [Code graph](./user/code-graph.md)
@@ -23,8 +23,8 @@ New to Almagist? Start with the **[User Guide & Index](./user/README.md)** for h
 
 - [Remote access](./user/remote-access.md) · [Remote access troubleshooting](./user/t3-connect-troubleshooting.md) · [Workspaces and teams](./user/workspaces.md) · [Mobile notifications](./user/mobile-notifications.md) · [Guest links](./user/guest-links.md)
 - [Outside agents (MCP)](./user/outside-agents.md) · [Secrets](./user/secrets.md) ([1Password service account](./user/secrets-1password-service-account.md) · [1Password Connect](./user/secrets-1password-connect.md))
-- [Background service](./user/background-service.md) · [Updating Almagist](./user/updating.md) · [Usage and limits](./user/usage.md) · [Maintenance & diagnostics](./user/diagnostics.md)
-- [CLI reference (`almagist`)](./user/cli.md) · [Product usage data](./user/telemetry.md) · [Managed policy](./user/managed-policy.md) · [V1 migration](./user/thread-migration.md) · [Portable handoffs](./user/portable-handoffs.md) · [Question attachments](./user/question-attachments.md) · [Open source licenses](./user/open-source-licenses.md)
+- [Background service](./user/background-service.md) · [Updating Astrolabe](./user/updating.md) · [Usage and limits](./user/usage.md) · [Maintenance & diagnostics](./user/diagnostics.md)
+- [CLI reference (`astrolabe`)](./user/cli.md) · [Product usage data](./user/telemetry.md) · [Managed policy](./user/managed-policy.md) · [V1 migration](./user/thread-migration.md) · [Portable handoffs](./user/portable-handoffs.md) · [Question attachments](./user/question-attachments.md) · [Open source licenses](./user/open-source-licenses.md)
 
 ### Providers
 
@@ -63,7 +63,7 @@ anything.
 - [16 · Performance regression checks](./internals/16_performance-regressions.md)
 - [17 · Scripts](./internals/17_scripts.md)
 
-### Almagist internals
+### Astrolabe internals
 
 - [Workspaces sync](./internals/workspaces.md)
 - [Code index](./internals/code-index.md)
@@ -78,5 +78,5 @@ anything.
 - [03 · Release](./operations/03_release.md)
 - [04 · Observability](./operations/04_observability.md)
 - [05 · Relay observability](./operations/05_relay-observability.md)
-- [Almagist identity and upstream syncs](./operations/almagist-identity.md)
+- [Astrolabe identity and upstream syncs](./operations/astrolabe-identity.md)
 - [Release destinations](./operations/release-destinations.md)

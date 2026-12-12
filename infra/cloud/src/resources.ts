@@ -294,11 +294,11 @@ export const Mail = Effect.gen(function* () {
   if (yield* ALCHEMY_DEV) {
     const { stage } = yield* Alchemy.Stack;
     const identity = yield* AWS.SES.EmailIdentity("MailIdentity", {
-      emailIdentity: `login+${stage}@almagist.app`,
+      emailIdentity: `login+${stage}@astrolabe.sh`,
     });
     return {
       identity,
-      from: Output.map(identity.emailIdentity, (address) => `Almagist <${address}>`),
+      from: Output.map(identity.emailIdentity, (address) => `Astrolabe <${address}>`),
     };
   }
   const { mailDomain } = yield* Deployment;
@@ -308,7 +308,7 @@ export const Mail = Effect.gen(function* () {
     mailFromDomain: `mail.${mailDomain}`,
     mailFromBehaviorOnMxFailure: "USE_DEFAULT_VALUE",
   }).pipe(adopt(true), RemovalPolicy.retain());
-  return { identity, from: `Almagist <login@${mailDomain}>` };
+  return { identity, from: `Astrolabe <login@${mailDomain}>` };
 });
 
 /**

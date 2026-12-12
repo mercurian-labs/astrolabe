@@ -114,7 +114,7 @@ function createWindow(
     resizable: false,
     show: false,
     skipTaskbar: true,
-    title: "Almagist Snapshot Animation",
+    title: "Astrolabe Snapshot Animation",
     transparent: true,
     webPreferences: {
       backgroundThrottling: false,

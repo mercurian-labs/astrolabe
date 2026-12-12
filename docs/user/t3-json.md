@@ -1,23 +1,23 @@
-# Project configuration (`almagist.json`) and actions
+# Project configuration (`t3.json`) and actions
 
-Check an `almagist.json` (or legacy `almagist.json`) file into your repository root to share project actions (setup, dev, test, and cleanup scripts), worktree defaults, icons, and multi-repo settings with everyone opening the repo in Almagist.
+Check a `t3.json` file into your repository root to share project actions (setup, dev, test, and cleanup scripts), worktree defaults, icons, and multi-repo settings with everyone opening the repo in Astrolabe.
 
 ## Inheritance order
 
-Settings that `almagist.json` can declare resolve in this order (first non-inherited value wins):
+Settings that `t3.json` can declare resolve in this order (first non-inherited value wins):
 
 1. **Project override** in Settings
 2. **Environment setting** in Settings
-3. **`almagist.json`** in the repository
+3. **`t3.json`** in the repository
 4. **Built-in default**
 
 ## Schema reference
 
-Add `"$schema": "https://almagist.app/schema/almagist.json"` for editor autocomplete and validation:
+Add `"$schema": "https://t3.codes/schema/t3.json"` for editor autocomplete and validation:
 
 ```json
 {
-  "$schema": "https://almagist.app/schema/almagist.json",
+  "$schema": "https://t3.codes/schema/t3.json",
   "iconPath": "assets/logo.svg",
   "defaultThreadEnvMode": "worktree",
   "worktreeSubmodules": "top-level",
@@ -63,7 +63,7 @@ Add `"$schema": "https://almagist.app/schema/almagist.json"` for editor autocomp
 
 ## Project actions (`scripts`)
 
-Import `almagist.json` scripts or define local actions in **Settings → Projects → Actions** (run them from the thread details panel, command palette, or [keybindings](./keybindings.md) via `script.<id>.run`).
+Import `t3.json` scripts or define local actions in **Settings → Projects → Actions** (run them from the thread details panel, command palette, or [keybindings](./keybindings.md) via `script.<id>.run`).
 
 | Field                 | Description                                                                                                                               |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -77,4 +77,4 @@ Import `almagist.json` scripts or define local actions in **Settings → Project
 | `previewUrl`          | Opens this URL in the in-app browser when the script runs (desktop only).                                                                 |
 | `autoOpenPreview`     | Automatically opens the browser panel at `previewUrl` on script start.                                                                    |
 
-> Note: In multi-repo projects, only the project folder's `almagist.json` (or legacy `t3.json`) is read—nested repo config files are ignored.
+> Note: In multi-repo projects, only the project folder's `t3.json` is read—nested repo `t3.json` files are ignored.

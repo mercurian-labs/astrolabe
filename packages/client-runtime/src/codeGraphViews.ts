@@ -4,14 +4,12 @@ import type {
   OrchestrationV2TurnItem,
 } from "@t3tools/contracts";
 
-import { resolveT3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
-
 import { codeGraphShowInput } from "./codeGraphStory.ts";
 import { t3ToolResultIndicatesFailure } from "./t3ToolSummary.ts";
 
 /**
  * Astrolabe: the code graph views an agent showed in a thread, read from its finished
- * `almagist_code_graph_show` calls. Nothing else stores them: the call is the record, so a view
+ * `astrolabe_code_graph_show` calls. Nothing else stores them: the call is the record, so a view
  * lives as long as the thread and reads the same on every client.
  */
 
@@ -34,7 +32,7 @@ export interface CodeGraphViewStep {
   readonly showContents: readonly string[];
 }
 
-const TOOL = "almagist_code_graph_show";
+const TOOL = "astrolabe_code_graph_show";
 
 const stepOf = (step: CodeGraphStepInput): CodeGraphViewStep => ({
   caption: step.caption,
@@ -58,9 +56,7 @@ export function codeGraphViews(
     // A thread's structure keeps tool items whole: only streamed text is stripped from it.
     const item = each as ToolItem;
     if (item.status !== "completed") continue;
-    if (resolveT3McpToolId(item.toolName) !== TOOL || t3ToolResultIndicatesFailure(item.output)) {
-      continue;
-    }
+    if (!item.toolName?.endsWith(TOOL) || t3ToolResultIndicatesFailure(item.output)) continue;
     const input = codeGraphShowInput(item.input);
     if (input === null) continue;
     const steps = input.steps.map(stepOf);

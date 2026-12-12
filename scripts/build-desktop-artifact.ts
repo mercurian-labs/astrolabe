@@ -62,7 +62,7 @@ import { Command, Flag } from "effect/cli";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
 const LINUX_ICON_SIZES = [16, 22, 24, 32, 48, 64, 128, 256, 512] as const;
-const DESKTOP_APP_ID = "com.mercurian.almagist";
+const DESKTOP_APP_ID = "com.mercurian.astrolabe";
 const APPLE_TEAM_ID_PATTERN = /^[A-Z0-9]{10}$/u;
 
 const BuildPlatform = Schema.Literals(["mac", "linux", "win"]);
@@ -2598,8 +2598,8 @@ export function resolvePackageManagerUserAgent(packageManager: string): string {
 
 export function resolveDesktopProductName(version: string): string {
   return resolveDesktopUpdateChannel(version) === "nightly"
-    ? "Almagist (Nightly)"
-    : (desktopPackageJson.productName ?? "Almagist");
+    ? "Astrolabe (Nightly)"
+    : (desktopPackageJson.productName ?? "Astrolabe");
 }
 
 export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
@@ -2622,7 +2622,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     afterPack: (yield* Path.Path).join(yield* RepoRoot, "scripts/prepare-server-compile-cache.cjs"),
     appId: DESKTOP_APP_ID,
     productName: resolveDesktopProductName(version),
-    artifactName: "Almagist-${version}-${arch}.${ext}",
+    artifactName: "Astrolabe-${version}-${arch}.${ext}",
     electronLanguages: [...DESKTOP_ELECTRON_LANGUAGES],
     // runAsNode stays on: the app starts its server, helpers and the `t3` shim by running this
     // binary as Node, and that mode still accepts inspector flags.
@@ -2683,23 +2683,23 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
         // macOS 26 offers Messages/Mail codes in every text field unless opted out.
         NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac: true,
         NSLocalNetworkUsageDescription:
-          "Almagist connects to devices on your local network for remote environments and commands run by terminals and coding agents.",
+          "Astrolabe connects to devices on your local network for remote environments and commands run by terminals and coding agents.",
         NSCalendarsUsageDescription:
-          "Commands you run in Almagist may need access to your calendars.",
+          "Commands you run in Astrolabe may need access to your calendars.",
         NSCalendarsFullAccessUsageDescription:
-          "Commands you run in Almagist may need to read and write your calendar events.",
+          "Commands you run in Astrolabe may need to read and write your calendar events.",
         NSCalendarsWriteOnlyAccessUsageDescription:
-          "Commands you run in Almagist may need to add events to your calendars.",
+          "Commands you run in Astrolabe may need to add events to your calendars.",
         NSScreenCaptureUsageDescription:
-          "Almagist captures the active window when you use the window capture shortcut.",
+          "Astrolabe captures the active window when you use the window capture shortcut.",
         NSCameraUsageDescription:
-          "Almagist lets commands run by terminals and coding agents use the camera.",
+          "Astrolabe lets commands run by terminals and coding agents use the camera.",
         NSMicrophoneUsageDescription:
-          "Almagist lets commands run by terminals and coding agents use the microphone.",
+          "Astrolabe lets commands run by terminals and coding agents use the microphone.",
         NSAppleEventsUsageDescription:
-          "Almagist lets commands run by terminals and coding agents control other apps.",
+          "Astrolabe lets commands run by terminals and coding agents control other apps.",
         NSSpeechRecognitionUsageDescription:
-          "Almagist transcribes your dictation on this Mac when you choose Apple Speech.",
+          "Astrolabe transcribes your dictation on this Mac when you choose Apple Speech.",
         // macOS lists an app under Default web browser only when it opens web
         // pages as documents as well as http and https links (see protocols).
         CFBundleDocumentTypes: [
@@ -2713,8 +2713,8 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       },
       protocols: [
         {
-          name: "Almagist",
-          schemes: ["almagist", "almagist-dev"],
+          name: "Astrolabe",
+          schemes: ["astrolabe", "astrolabe-dev"],
         },
         {
           name: "Web site URL",
@@ -2743,8 +2743,8 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
         height: 432,
       },
       contents: [
-        { x: 166, y: 228, type: "file" },
-        { x: 474, y: 228, type: "link", path: "/Applications" },
+        { x: 166, y: 214, type: "file" },
+        { x: 474, y: 214, type: "link", path: "/Applications" },
       ],
       iconSize: 120,
       iconTextSize: 12,
@@ -2759,21 +2759,21 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     buildConfig.afterPack = path.join(repoRoot, "scripts/linux-after-pack.ts");
     buildConfig.linux = {
       target: target === "AppImage" ? [target, "deb"] : [target],
-      executableName: "almagist",
+      executableName: "astrolabe",
       icon: "icons",
       category: "Development",
       synopsis: "Desktop GUI for coding agents",
       maintainer: "Mercurian <hello@mercurian.ai>",
       protocols: [
         {
-          name: "Almagist",
-          schemes: ["almagist", "almagist-dev"],
+          name: "Astrolabe",
+          schemes: ["astrolabe", "astrolabe-dev"],
         },
       ],
       desktop: {
         entry: {
           // Match Electron's WM_CLASS from setDesktopName so docks use this launcher.
-          StartupWMClass: "com.mercurian.Almagist",
+          StartupWMClass: "com.mercurian.Astrolabe",
         },
       },
     };
@@ -2781,16 +2781,14 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     if (buildConfig.publish) {
       buildConfig.appImage = {
         artifactName:
-          updateChannel === "nightly"
-            ? "Almagist-Nightly-${arch}.${ext}"
-            : "Almagist-${arch}.${ext}",
+          updateChannel === "nightly" ? "T3-Code-Nightly-${arch}.${ext}" : "T3-Code-${arch}.${ext}",
       };
     }
     buildConfig.deb = {
       // FPM runs outside the staged app directory, so source paths must be absolute.
       fpm: [
-        `${path.join(repoRoot, "apps/desktop/resources/linux/com.mercurian.almagist.metainfo.xml")}=/usr/share/metainfo/com.mercurian.almagist.metainfo.xml`,
-        `${path.join(repoRoot, "LICENSE")}=/usr/share/doc/almagist/copyright`,
+        `${path.join(repoRoot, "apps/desktop/resources/linux/com.mercurian.astrolabe.metainfo.xml")}=/usr/share/metainfo/com.mercurian.astrolabe.metainfo.xml`,
+        `${path.join(repoRoot, "LICENSE")}=/usr/share/doc/astrolabe/copyright`,
       ],
       // Debian 13 and Ubuntu 24.04 use 64-bit-time names; retain old-name fallbacks.
       depends: [
@@ -3341,7 +3339,7 @@ export const validateWindowsPackagedPayload = Effect.fn(
       );
     }
     const members = parseWslRuntimeArchiveMembers(listing.stdout);
-    // The WSL installer finds almagist under the archive's single stem-named directory.
+    // The WSL installer finds astrolabe under the archive's single stem-named directory.
     const stem = wslRuntimeArchiveStem(input.appVersion, input.targetArch);
     const topLevel = new Set(members.map((member) => member.split("/")[0]));
     if (topLevel.size !== 1 || !topLevel.has(stem)) {
@@ -3351,7 +3349,7 @@ export const validateWindowsPackagedPayload = Effect.fn(
         ),
       );
     }
-    const requiredMembers = [`${stem}/almagist`, `${stem}/client`, `${stem}/node_modules`];
+    const requiredMembers = [`${stem}/astrolabe`, `${stem}/client`, `${stem}/node_modules`];
     const missingMembers = requiredMembers.filter((member) => !members.includes(member));
     const ptyCandidates = [
       `${stem}/node_modules/node-pty/build/Release/pty.node`,
@@ -3767,9 +3765,9 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
       ? path.join(stageAppDir, WINDOWS_SERVER_RESOURCE_SOURCE_DIR, WINDOWS_SERVER_ASAR_RESOURCE)
       : undefined;
   const stagePackageJson: StagePackageJson = {
-    // The package name keys the macOS keychain item that holds safeStorage's key ("almagist
+    // The package name keys the macOS keychain item that holds safeStorage's key ("astrolabe
     // Safe Storage"); renaming it would orphan every secret saved by earlier builds.
-    name: "almagist",
+    name: "astrolabe",
     version: appVersion,
     buildVersion: appVersion,
     t3codeCommitHash: commitHash,
@@ -3777,9 +3775,9 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     ...(macWebAuthn ? { t3codeWebAuthn: macWebAuthn } : {}),
     private: true,
     packageManager: rootPackageJson.packageManager,
-    description: "Almagist desktop build",
+    description: "Astrolabe desktop build",
     license: "MIT",
-    homepage: "https://almagist.app",
+    homepage: "https://astrolabe.sh",
     author: "Mercurian",
     main: "apps/desktop/dist-electron/boot.cjs",
     build: yield* createBuildConfig(
@@ -4104,7 +4102,7 @@ const buildDesktopArtifactCli = Command.make("build-desktop-artifact", {
     Flag.optional,
   ),
 }).pipe(
-  Command.withDescription("Build a desktop artifact for Almagist."),
+  Command.withDescription("Build a desktop artifact for Astrolabe."),
   Command.withHandler((input) => Effect.flatMap(resolveBuildOptions(input), buildDesktopArtifact)),
 );
 
